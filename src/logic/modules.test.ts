@@ -20,6 +20,7 @@ import {
   bookProgress,
   courseProgress,
   defaultWatchFilter,
+  emptyText,
   fmtAudio,
   isStarted,
   lastUpdatedKind,
@@ -1384,5 +1385,51 @@ describe('час риска — «не задан» не становится п
   it('в новых документах полночь — обычное значение', () => {
     const [h] = normHabits([{ id: 'h1', name: 'Сон', riskHour: 0 }], new Date(NOW).toISOString(), 13)
     expect(h!.riskHour).toBe(0)
+  })
+})
+
+describe('категории «Смотреть» — отдельные данные', () => {
+  const showRaw = (id: string, kind: string) => ({ id, title: id, kind, startedAt: '2026-08-01T00:00:00.000Z' })
+
+  it('старый документ без списка получает категории своих записей', () => {
+    const d = normalize({ sectors: [], lib: { shows: [showRaw('a', 'dorama'), showRaw('b', 'anime')] } }, NOW)
+    expect(d.lib.showKinds).toEqual(['dorama', 'anime'])
+  })
+
+  it('заведённая вручную категория живёт без записей', () => {
+    const d = normalize({ sectors: [], lib: { shows: [], showKinds: ['Стендапы'] } }, NOW)
+    expect(d.lib.showKinds).toEqual(['Стендапы'])
+  })
+
+  it('категория используемой записи не теряется, даже если её нет в списке', () => {
+    const d = normalize({ sectors: [], lib: { shows: [showRaw('a', 'Лекции')], showKinds: ['dorama'] } }, NOW)
+    expect(d.lib.showKinds).toContain('Лекции')
+  })
+
+  it('дубли и мусор выкидываются, порядок сохраняется', () => {
+    const d = normalize(
+      { sectors: [], lib: { shows: [], showKinds: ['dorama', 'dorama', '', 42, 'anime'] } },
+      NOW,
+    )
+    expect(d.lib.showKinds).toEqual(['dorama', '42', 'anime'])
+  })
+
+  it('при переполнении первыми остаются категории с записями', () => {
+    const extra = Array.from({ length: 25 }, (_, i) => 'k' + i)
+    const d = normalize({ sectors: [], lib: { shows: [showRaw('a', 'нужная')], showKinds: extra } }, NOW)
+    expect(d.lib.showKinds).toHaveLength(20)
+    expect(d.lib.showKinds).toContain('нужная')
+  })
+
+  it('второй проход normalize ничего не меняет', () => {
+    const once = normalize({ sectors: [], lib: { shows: [showRaw('a', 'dorama')], showKinds: ['Стендапы'] } }, NOW)
+    expect(normalize(once, NOW).lib.showKinds).toEqual(once.lib.showKinds)
+  })
+
+  it('emptyText объясняет причину пустоты, а не только «не нашлось»', () => {
+    expect(emptyText({ virtual: 'watching' })).toContain('Ничего не начато')
+    expect(emptyText({ virtual: 'top' })).toContain('хочу: 10')
+    expect(emptyText({ kind: 'dorama' })).toBe('В этой категории пока пусто')
+    expect(emptyText({ kind: null })).toContain('Ничего не нашлось')
   })
 })

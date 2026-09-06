@@ -3,11 +3,12 @@ import {
   applyShare,
   classifyShare,
   cleanLink,
+  SHARE_MAX_KINDS,
   SHARE_MAX_SHOWS,
   SHARE_MAX_TITLE,
   type ShareDoc,
 } from '../../api/shareLogic'
-import { MAX_SHOWS, MAX_TITLE, MAX_VIDEO_URL } from '../constants'
+import { MAX_SHOW_KINDS, MAX_SHOWS, MAX_TITLE, MAX_VIDEO_URL } from '../constants'
 import { cleanShareUrl } from './links'
 import { normalize } from './normalize'
 import { defaultDoc } from './defaults'
@@ -17,7 +18,7 @@ const NOW_ISO = '2026-09-02T10:00:00.000Z'
 const META = { id: 'x1', nowIso: NOW_ISO }
 
 function emptyDoc(): ShareDoc {
-  return { ideas: [], lib: { videos: [], shows: [], books: [], courses: [] } }
+  return { ideas: [], lib: { videos: [], shows: [], books: [], courses: [], showKinds: [] } }
 }
 
 describe('константы api и приложения не разошлись', () => {
@@ -25,6 +26,7 @@ describe('константы api и приложения не разошлись
     expect(SHARE_MAX_SHOWS).toBe(MAX_SHOWS)
     expect(SHARE_MAX_TITLE).toBe(MAX_TITLE)
     expect(500).toBe(MAX_VIDEO_URL)
+    expect(SHARE_MAX_KINDS).toBe(MAX_SHOW_KINDS)
   })
 })
 
@@ -100,6 +102,8 @@ describe('applyShare — запись в документ', () => {
     )
     expect(doc.lib.shows[0]).toMatchObject({ kind: 'anime', title: 'Наруто', season: 0, episode: 0, priority: 0 })
     expect('dropped' in doc.lib.shows[0]!).toBe(false)
+    // категория записи попадает и в список категорий — иначе чипа у неё не будет
+    expect(doc.lib.showKinds).toEqual(['anime'])
   })
 
   it('дубль «Смотреть» ловится даже с другим следящим хвостом', () => {

@@ -1007,3 +1007,65 @@ describe('полка завершённого — вернуть или убра
     expect(A.returnDone(doneRec({ kind: 'video' }))).toBeNull()
   })
 })
+
+describe('категории «Смотреть» живут отдельно от записей', () => {
+  const A_NOW = { now: NOW }
+  const libWith = (shows: Show[], showKinds: string[] = []) => ({
+    ...defaultDoc(NOW).lib,
+    shows,
+    showKinds,
+  })
+
+  it('сохранение записи заводит её категорию и не дублирует', () => {
+    let s = stateWith({ lib: libWith([]) })
+    s = run(s, { type: 'saveShow', show: show({ id: 'a', kind: 'Стендапы' }), ...A_NOW })
+    expect(s.doc.lib.showKinds).toEqual(['Стендапы'])
+    s = run(s, { type: 'saveShow', show: show({ id: 'b', kind: 'Стендапы' }), ...A_NOW })
+    expect(s.doc.lib.showKinds).toEqual(['Стендапы'])
+  })
+
+  it('удаление последней записи категорию не трогает — это главное в правке', () => {
+    const start = stateWith({ lib: libWith([show({ id: 'a', kind: 'dorama' })], ['dorama']) })
+    const gone = run(start, { type: 'deleteLibItem', kind: 'show', id: 'a', ...A_NOW })
+    expect(gone.doc.lib.shows).toHaveLength(0)
+    expect(gone.doc.lib.showKinds).toEqual(['dorama'])
+  })
+
+  it('категорию можно завести без единой записи и вернуть на прежнее место', () => {
+    let s = stateWith({ lib: libWith([], ['dorama', 'anime']) })
+    s = run(s, { type: 'addShowKind', name: 'Лекции', index: 1, ...A_NOW })
+    expect(s.doc.lib.showKinds).toEqual(['dorama', 'Лекции', 'anime'])
+    // повтор не удваивает
+    s = run(s, { type: 'addShowKind', name: 'Лекции', index: 0, ...A_NOW })
+    expect(s.doc.lib.showKinds).toEqual(['dorama', 'Лекции', 'anime'])
+  })
+
+  it('переименование переносит записи и сливает с существующей категорией', () => {
+    const start = stateWith({
+      lib: libWith([show({ id: 'a', kind: 'Стендап' }), show({ id: 'b', kind: 'Лекции' })], ['Стендап', 'Лекции']),
+    })
+    const renamed = run(start, { type: 'renameShowKind', from: 'Стендап', to: 'Стендапы', ...A_NOW })
+    expect(renamed.doc.lib.showKinds).toEqual(['Стендапы', 'Лекции'])
+    expect(renamed.doc.lib.shows.find((x) => x.id === 'a')!.kind).toBe('Стендапы')
+
+    const merged = run(renamed, { type: 'renameShowKind', from: 'Стендапы', to: 'Лекции', ...A_NOW })
+    expect(merged.doc.lib.showKinds).toEqual(['Лекции'])
+    expect(merged.doc.lib.shows.every((x) => x.kind === 'Лекции')).toBe(true)
+  })
+
+  it('встроенный вид переименовать нельзя — его подпись знает само приложение', () => {
+    const start = stateWith({ lib: libWith([show({ id: 'a', kind: 'dorama' })], ['dorama']) })
+    const after = run(start, { type: 'renameShowKind', from: 'dorama', to: 'Дорамки', ...A_NOW })
+    expect(after.doc.lib.showKinds).toEqual(['dorama'])
+    expect(after.doc.lib.shows[0]!.kind).toBe('dorama')
+  })
+
+  it('занятую категорию не удаляем, пустую — да', () => {
+    const busy = stateWith({ lib: libWith([show({ id: 'a', kind: 'dorama' })], ['dorama', 'Лекции']) })
+    const kept = run(busy, { type: 'deleteShowKind', name: 'dorama', ...A_NOW })
+    expect(kept.doc.lib.showKinds).toEqual(['dorama', 'Лекции'])
+
+    const dropped = run(busy, { type: 'deleteShowKind', name: 'Лекции', ...A_NOW })
+    expect(dropped.doc.lib.showKinds).toEqual(['dorama'])
+  })
+})

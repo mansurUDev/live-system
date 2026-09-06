@@ -88,6 +88,8 @@ export const MAX_QUOTE = 300
 export const MAX_SHOWS = 50
 /** длина своей категории в «Смотреть» — как категория идеи */
 export const MAX_SHOW_KIND = 24
+/** сколько категорий помещается в ряд чипов, не превращая его в простыню */
+export const MAX_SHOW_KINDS = 20
 /** для сериала/аниме/мультфильма — с большим запасом на нестандартную нумерацию */
 export const MAX_SHOW_NUMBER = 99999
 

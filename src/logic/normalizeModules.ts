@@ -31,6 +31,7 @@ import {
   MAX_REMINDERS,
   MAX_SECTIONS,
   MAX_SHOW_KIND,
+  MAX_SHOW_KINDS,
   MAX_SHOW_NUMBER,
   MAX_SHOWS,
   MAX_SLIPS,
@@ -296,7 +297,7 @@ function showNumber(x: unknown): number {
 }
 
 export function emptyLibrary(): Library {
-  return { books: [], courses: [], videos: [], shows: [], done: [] }
+  return { books: [], courses: [], videos: [], shows: [], done: [], showKinds: [] }
 }
 
 export function normLibrary(x: unknown, nowIso: string): Library {
@@ -412,7 +413,19 @@ export function normLibrary(x: unknown, nowIso: string): Library {
       })
     : []
 
-  return { books, courses, videos, shows, done }
+  // Категории — отдельный список, но записи главнее: используемая категория
+  // обязана в нём быть, иначе чип пропал бы у существующего фильма. Поэтому
+  // сначала то, что занято записями, затем остальное — и уже потом обрезка.
+  const declared = Array.isArray(l.showKinds)
+    ? l.showKinds.map((k) => str(k, MAX_SHOW_KIND)).filter(Boolean)
+    : []
+  const used = new Set(shows.map((s) => s.kind))
+  const showKinds: string[] = []
+  for (const k of [...declared.filter((k) => used.has(k)), ...shows.map((s) => s.kind), ...declared]) {
+    if (!showKinds.includes(k)) showKinds.push(k)
+  }
+
+  return { books, courses, videos, shows, done, showKinds: showKinds.slice(0, MAX_SHOW_KINDS) }
 }
 
 export function normIdeas(x: unknown, nowIso: string): Idea[] {

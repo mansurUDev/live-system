@@ -14,8 +14,10 @@ import {
   MAX_ONETIME,
   MAX_REMINDERS,
   MAX_SECTORS,
+  MAX_SHOW_KINDS,
   MAX_SHOWS,
   MAX_VIDEOS,
+  SHOW_KINDS,
   showKindLabel,
 } from '../constants'
 import { moveActTo, type MoveTarget } from '../logic/actLayout'
@@ -162,6 +164,10 @@ export type Action =
       now: number
     }
   | { type: 'deleteLibItem'; kind: 'book' | 'course' | 'video' | 'show'; id: string; now: number }
+  /** категории «Смотреть» живут отдельно от записей */
+  | { type: 'addShowKind'; name: string; index: number; now: number }
+  | { type: 'renameShowKind'; from: string; to: string; now: number }
+  | { type: 'deleteShowKind'; name: string; now: number }
   /** убрать запись с полки завершённого */
   | { type: 'deleteDone'; id: string; now: number }
   /** вернуть завершённое обратно в список: запись собирает креатор действия */
@@ -629,10 +635,16 @@ function coreReducer(doc: Doc, action: Action): Doc {
       // «Смотреть» сортируется по нему, свежее обновление всплывает наверх
       const show = { ...action.show, updatedAt: new Date(action.now).toISOString() }
       const exists = doc.lib.shows.some((s) => s.id === show.id)
+      // единственное место, где категория рождается из записи: у существующего
+      // фильма чип обязан быть, даже если список категорий его не знал
+      const showKinds = doc.lib.showKinds.includes(show.kind)
+        ? doc.lib.showKinds
+        : [...doc.lib.showKinds, show.kind].slice(0, MAX_SHOW_KINDS)
       return {
         ...doc,
         lib: {
           ...doc.lib,
+          showKinds,
           shows: exists
             ? doc.lib.shows.map((s) => (s.id === show.id ? show : s))
             : [...doc.lib.shows, show].slice(0, MAX_SHOWS),
@@ -717,6 +729,40 @@ function coreReducer(doc: Doc, action: Action): Doc {
           done: [rec, ...doc.lib.done].slice(0, MAX_LIB_DONE),
         },
       }
+    }
+
+    case 'addShowKind': {
+      if (doc.lib.showKinds.includes(action.name)) return doc
+      if (doc.lib.showKinds.length >= MAX_SHOW_KINDS) return doc
+      const kinds = [...doc.lib.showKinds]
+      kinds.splice(Math.max(0, Math.min(action.index, kinds.length)), 0, action.name)
+      return { ...doc, lib: { ...doc.lib, showKinds: kinds } }
+    }
+
+    case 'renameShowKind': {
+      // встроенные виды переименовать нельзя: их подписи знает showKindLabel,
+      // и переименование сломало бы соответствие id и человеческого названия
+      if ((SHOW_KINDS as readonly string[]).includes(action.from)) return doc
+      if (!doc.lib.showKinds.includes(action.from) || !action.to) return doc
+      // если такая категория уже есть — это слияние: записи переезжают, дубля нет
+      const kinds = doc.lib.showKinds
+        .map((k) => (k === action.from ? action.to : k))
+        .filter((k, i, all) => all.indexOf(k) === i)
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          showKinds: kinds,
+          shows: doc.lib.shows.map((s) => (s.kind === action.from ? { ...s, kind: action.to } : s)),
+        },
+      }
+    }
+
+    case 'deleteShowKind': {
+      // занятую категорию не убираем: чип пропал бы у существующих записей —
+      // ровно то, от чего ушли, сделав категории отдельными данными
+      if (doc.lib.shows.some((s) => s.kind === action.name)) return doc
+      return { ...doc, lib: { ...doc.lib, showKinds: doc.lib.showKinds.filter((k) => k !== action.name) } }
     }
 
     case 'deleteDone':

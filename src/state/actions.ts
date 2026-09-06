@@ -230,6 +230,16 @@ export const A = {
     now: Date.now(),
   }),
 
+  /** Категории «Смотреть»: заводятся и живут независимо от записей */
+  addShowKind: (name: string, index = Number.MAX_SAFE_INTEGER): Action => ({
+    type: 'addShowKind',
+    name,
+    index,
+    now: Date.now(),
+  }),
+  renameShowKind: (from: string, to: string): Action => ({ type: 'renameShowKind', from, to, now: Date.now() }),
+  deleteShowKind: (name: string): Action => ({ type: 'deleteShowKind', name, now: Date.now() }),
+
   deleteDone: (id: string): Action => ({ type: 'deleteDone', id, now: Date.now() }),
 
   /**

@@ -245,6 +245,21 @@ describe('слияние — правки одной и той же записи
   })
 })
 
+describe('слияние — категории «Смотреть»', () => {
+  it('категория, заведённая на одном устройстве, доезжает до второго', () => {
+    const base = doc()
+    const local = doc((d) => d.lib.showKinds.push('Стендапы'))
+    expect(mergeDoc(base, local, doc(), NOW).lib.showKinds).toContain('Стендапы')
+  })
+
+  it('удалённая категория не воскресает — удаление тоже действие', () => {
+    const base = doc((d) => d.lib.showKinds.push('Лекции'))
+    const local = doc((d) => d.lib.showKinds.push('Лекции'))
+    const cloud = doc() // на втором устройстве категорию убрали
+    expect(mergeDoc(base, local, cloud, NOW).lib.showKinds).not.toContain('Лекции')
+  })
+})
+
 describe('слияние — «Отменить» после удаления', () => {
   it('возврат записи переживает слияние: удаление уже уехало в облако', () => {
     // база = облако без записи (удаление подтвердилось), локально её вернули

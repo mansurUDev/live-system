@@ -12,11 +12,13 @@ interface Props {
   initial?: Show
   /** заготовка из «Поделиться»: название и ссылка */
   prefill?: { title?: string; link?: string; kind?: string }
+  /** свои категории — чтобы не печатать заново уже заведённую */
+  customKinds?: string[]
   onCancel: () => void
   onSave: (show: Show) => void
 }
 
-export function ShowModal({ usedColors, initial, prefill, onCancel, onSave }: Props) {
+export function ShowModal({ usedColors, initial, prefill, customKinds = [], onCancel, onSave }: Props) {
   // категория берётся из правки, затем из догадки «Поделиться», иначе фильм
   const seedKind = initial?.kind ?? prefill?.kind ?? 'film'
   const builtinInitial = (SHOW_KINDS as readonly string[]).includes(seedKind)
@@ -82,6 +84,18 @@ export function ShowModal({ usedColors, initial, prefill, onCancel, onSave }: Pr
               }}
             >
               {SHOW_KIND_LABELS[k]}
+            </button>
+          ))}
+          {customKinds.map((k) => (
+            <button
+              key={k}
+              style={chipBtn(custom === null && kind === k, '#60a5fa')}
+              onClick={() => {
+                setKind(k)
+                setCustom(null)
+              }}
+            >
+              {k}
             </button>
           ))}
           <button style={chipBtn(custom !== null, '#60a5fa')} onClick={() => setCustom((c) => c ?? '')}>

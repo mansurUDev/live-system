@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MAX_SHOWS, SHOW_KINDS, premiumStyle, showKindLabel } from '../../constants'
 import { copyText } from '../../logic/clipboard'
-import { defaultWatchFilter, isStarted, isTop, visibleShows } from '../../logic/library'
+import { defaultWatchFilter, emptyText, visibleShows } from '../../logic/library'
 import type { WatchFilter } from '../../logic/library'
 import { useData } from '../../state/DataProvider'
 import { useNow } from '../../state/NowProvider'
@@ -13,6 +13,7 @@ import { C, chipBtn, input, pageStyle } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
+import { KindModal } from '../modals/KindModal'
 import { ShowModal } from '../modals/ShowModal'
 import { DoneShelf, Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
@@ -41,6 +42,9 @@ export function WatchTab() {
   const [editing, setEditing] = useState<Show | null>(null)
   const [finishing, setFinishing] = useState<Finishing>(null)
   const menu = useContextMenu<Show>()
+  const kindMenu = useContextMenu<string>()
+  // null — модалка закрыта; { name: undefined } — новая категория
+  const [kindForm, setKindForm] = useState<{ name?: string } | null>(null)
   const [query, setQuery] = useState('')
   // вкладка открывается на «Смотрю» — обычно возвращаешься досмотреть начатое;
   // при коротком списке фильтров нет и выбирать нечего
@@ -53,33 +57,16 @@ export function WatchTab() {
   const usedColors = [...lib.books, ...lib.courses, ...lib.videos, ...lib.shows].map((x) => x.color)
   const done = lib.done.filter((d) => d.kind === 'show')
 
-  // чипы только под категории, которые реально есть в очереди: сперва встроенные
-  // виды в привычном порядке, затем свои («Стендапы», «Лекции»…) по алфавиту
-  const presentKinds = useMemo(() => {
-    const inList = new Set(lib.shows.map((s) => s.kind))
-    const builtin = SHOW_KINDS.filter((k) => inList.has(k))
-    const custom = [...inList]
-      .filter((k) => !(SHOW_KINDS as readonly string[]).includes(k))
-      .sort((a, b) => a.localeCompare(b, 'ru'))
-    return [...builtin, ...custom]
-  }, [lib.shows])
-
-  // полки «Смотрю» и «Мой топ» неудаляемые, но пустыми не показываются
-  const hasStarted = lib.shows.some(isStarted)
-  const hasTop = lib.shows.some(isTop)
+  // категории — самостоятельный список: пустая полка остаётся на месте, чип
+  // исчезает только когда категорию удалили руками
+  const kinds = lib.showKinds
   const premium = premiumStyle(state.doc.premiumStyle)
 
-  // выбранная полка могла опустеть (последнюю запись удалили) — тогда «Все»
+  // «Смотрю» и «Мой топ» не удаляются никогда — они не категории, а признак
+  // самой записи; сбрасываем фильтр только если категорию убрали из списка
   const active: WatchFilter = useMemo(
-    () =>
-      'virtual' in filter
-        ? (filter.virtual === 'watching' ? hasStarted : hasTop)
-          ? filter
-          : { kind: null }
-        : filter.kind !== null && !presentKinds.includes(filter.kind)
-          ? { kind: null }
-          : filter,
-    [filter, hasStarted, hasTop, presentKinds],
+    () => ('virtual' in filter || filter.kind === null || kinds.includes(filter.kind) ? filter : { kind: null }),
+    [filter, kinds],
   )
   const isActive = (f: WatchFilter) =>
     'virtual' in f ? 'virtual' in active && active.virtual === f.virtual : !('virtual' in active) && active.kind === f.kind
@@ -160,6 +147,28 @@ export function WatchTab() {
     })
   }
 
+  const deleteKind = (name: string) => {
+    const used = lib.shows.filter((x) => x.kind === name).length
+    if (used) {
+      toast(`В категории ${used} ${used === 1 ? 'запись' : used < 5 ? 'записи' : 'записей'} — сначала перенеси или убери их`)
+      return
+    }
+    const index = kinds.indexOf(name)
+    dispatch(A.deleteShowKind(name))
+    toast('Категория удалена', {
+      action: { label: 'Отменить', onClick: () => dispatch(A.addShowKind(name, index)) },
+    })
+  }
+
+  const kindMenuItems = (name: string): CtxEntry[] => [
+    // встроенные виды переименовывать нечего: их подписи знает само приложение
+    ...((SHOW_KINDS as readonly string[]).includes(name)
+      ? []
+      : [{ icon: '✎', label: 'Переименовать', onClick: () => setKindForm({ name }) }]),
+    'sep' as const,
+    { icon: '🗑', label: 'Удалить категорию', danger: true, onClick: () => deleteKind(name) },
+  ]
+
   return (
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Shelf
@@ -176,53 +185,56 @@ export function WatchTab() {
       {lib.shows.length ? (
         <>
           {showFilters && (
-            <>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Найти по названию"
-                aria-label="Поиск по названию"
-                style={{ ...input, marginTop: 0 }}
-              />
-              {(presentKinds.length > 1 || hasStarted || hasTop) && (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {/* полки идут первыми: к начатому возвращаешься чаще, чем к виду */}
-                  {hasStarted && (
-                    <button
-                      style={chipBtn(isActive({ virtual: 'watching' }), premium.a)}
-                      onClick={() => setFilter({ virtual: 'watching' })}
-                    >
-                      Смотрю
-                    </button>
-                  )}
-                  {hasTop && (
-                    <button
-                      style={chipBtn(isActive({ virtual: 'top' }), premium.a)}
-                      onClick={() => setFilter({ virtual: 'top' })}
-                    >
-                      Мой топ
-                    </button>
-                  )}
-                  {presentKinds.map((k) => (
-                    <button
-                      key={k}
-                      style={chipBtn(isActive({ kind: k }), '#fbbf24')}
-                      onClick={() => setFilter({ kind: k })}
-                    >
-                      {showKindLabel(k)}
-                    </button>
-                  ))}
-                  {/* «Все» — последним: сначала выбор конкретного вида, сброс — в конце ряда */}
-                  <button style={chipBtn(isActive({ kind: null }), '#fbbf24')} onClick={() => setFilter({ kind: null })}>
-                    Все
-                  </button>
-                </div>
-              )}
-            </>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Найти по названию"
+              aria-label="Поиск по названию"
+              style={{ ...input, marginTop: 0 }}
+            />
           )}
 
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {/* полки идут первыми: к начатому возвращаешься чаще, чем к виду */}
+              <button
+                style={chipBtn(isActive({ virtual: 'watching' }), premium.a)}
+                onClick={() => setFilter({ virtual: 'watching' })}
+              >
+                Смотрю
+              </button>
+              <button
+                style={chipBtn(isActive({ virtual: 'top' }), premium.a)}
+                onClick={() => setFilter({ virtual: 'top' })}
+              >
+                Мой топ
+              </button>
+              {kinds.map((k) => (
+                <button
+                  key={k}
+                  className="ctx-target"
+                  {...kindMenu.bind(k)}
+                  style={chipBtn(isActive({ kind: k }), '#fbbf24')}
+                  onClick={() => setFilter({ kind: k })}
+                >
+                  {showKindLabel(k)}
+                </button>
+              ))}
+              <button
+                style={{ ...chipBtn(false, '#fbbf24'), padding: '6px 10px' }}
+                aria-label="Новая категория"
+                title="Новая категория"
+                onClick={() => setKindForm({})}
+              >
+                +
+              </button>
+              {/* «Все» — последним: сначала выбор конкретного вида, сброс — в конце ряда */}
+              <button style={chipBtn(isActive({ kind: null }), '#fbbf24')} onClick={() => setFilter({ kind: null })}>
+                Все
+              </button>
+            </div>
+
           {nothingFound ? (
-            <Empty text="Ничего не нашлось — попробуй другой запрос или вид" />
+            <Empty text={query.trim() ? 'Ничего не нашлось — попробуй другой запрос' : emptyText(active)} />
           ) : (
             <>
               {shelves.top.length > 0 && (
@@ -281,6 +293,40 @@ export function WatchTab() {
 
       <DoneShelf items={done} title="Просмотрено" now={now} onReturn={returnDone} onDelete={deleteDone} />
 
+      {kindMenu.state &&
+        (() => {
+          // категорию могли удалить с другого устройства, пока меню открыто
+          const name = kinds.includes(kindMenu.state.data) ? kindMenu.state.data : null
+          return name ? (
+            <ContextMenu
+              x={kindMenu.state.x}
+              y={kindMenu.state.y}
+              items={kindMenuItems(name)}
+              onClose={kindMenu.close}
+            />
+          ) : null
+        })()}
+
+      {kindForm && (
+        <KindModal
+          initial={kindForm.name}
+          existing={kinds}
+          onCancel={() => setKindForm(null)}
+          onSave={(name) => {
+            if (kindForm.name) {
+              dispatch(A.renameShowKind(kindForm.name, name))
+              // фильтр держался за старое имя — переводим на новое
+              setFilter((f) => ('virtual' in f || f.kind !== kindForm.name ? f : { kind: name }))
+              toast('Переименовано')
+            } else {
+              dispatch(A.addShowKind(name))
+              setFilter({ kind: name })
+            }
+            setKindForm(null)
+          }}
+        />
+      )}
+
       {menu.state &&
         (() => {
           // меню держит снимок записи с момента открытия; действовать надо по
@@ -295,6 +341,7 @@ export function WatchTab() {
       {showForm && (
         <ShowModal
           usedColors={usedColors}
+          customKinds={kinds.filter((k) => !(SHOW_KINDS as readonly string[]).includes(k))}
           onCancel={() => setShowForm(false)}
           onSave={(show) => {
             dispatch(A.saveShow(show))
@@ -306,6 +353,7 @@ export function WatchTab() {
       {editing && (
         <ShowModal
           usedColors={usedColors}
+          customKinds={kinds.filter((k) => !(SHOW_KINDS as readonly string[]).includes(k))}
           initial={editing}
           onCancel={() => setEditing(null)}
           onSave={(edited) => {

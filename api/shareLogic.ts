@@ -14,6 +14,7 @@
 export const SHARE_MAX_SHOWS = 50
 export const SHARE_MAX_TITLE = 80
 export const SHARE_MAX_URL = 500
+export const SHARE_MAX_KINDS = 20
 
 export type ShareKind = 'video' | 'show' | 'idea'
 export type ShareHint = 'auto' | ShareKind
@@ -159,6 +160,8 @@ export interface ShareDoc {
     }[]
     books: { color: string }[]
     courses: { color: string }[]
+    /** категории «Смотреть» — отдельный список; у старых документов его ещё нет */
+    showKinds?: string[]
   }
 }
 
@@ -244,6 +247,13 @@ export function applyShare(
       startedAt: meta.nowIso,
       updatedAt: meta.nowIso,
     })
+    // категория записи обязана быть в списке категорий, иначе на устройстве
+    // чип у неё появится только после следующей нормализации
+    const kind = target.showKind ?? 'film'
+    if (!Array.isArray(doc.lib.showKinds)) doc.lib.showKinds = []
+    if (!doc.lib.showKinds.includes(kind) && doc.lib.showKinds.length < SHARE_MAX_KINDS) {
+      doc.lib.showKinds.push(kind)
+    }
     return { changed: true, kind: 'show', message: `🍿 В «Смотреть»: «${title}»` }
   }
 

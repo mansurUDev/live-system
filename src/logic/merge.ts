@@ -519,6 +519,9 @@ export function mergeDoc(base: Doc, local: Doc, cloud: Doc, now: number = Date.n
         mergeFields(x, y, z),
       ).list,
       shows: mergeById<Show>(base.lib.shows, local.lib.shows, cloud.lib.shows, mergeShow).list,
+      // список категорий — множество: удалённая на одном устройстве не воскресает,
+      // заведённая на другом доезжает. Порядок после слияния задаёт облако.
+      showKinds: set3(base.lib.showKinds, local.lib.showKinds, cloud.lib.showKinds),
       done: mergeById<LibDone>(
         base.lib.done,
         local.lib.done,
