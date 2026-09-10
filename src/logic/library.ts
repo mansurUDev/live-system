@@ -87,19 +87,31 @@ export interface ShowShelves {
  * полкой. Виртуальные отдельным полем, а не строкой-категорией: свои категории
  * пользователь называет как угодно, и «Смотрю» могло бы совпасть с настоящей.
  */
-export type WatchFilter = { kind: string | null } | { virtual: 'top' | 'watching' }
+export type WatchFilter = { kind: string | null } | { virtual: 'top' | 'watching' | 'finished' }
 
-/** Уже начал смотреть — есть хоть какая-то позиция. Брошенное не считается. */
+/** Досмотренное: живёт на своей полке и не мешается ни в категориях, ни в очереди */
+export function isFinished(s: Show): boolean {
+  return !!s.finishedAt
+}
+
+/** Уже начал смотреть — есть хоть какая-то позиция. Брошенное и досмотренное не считаются. */
 export function isStarted(s: Show): boolean {
-  return !s.dropped && (s.season > 0 || s.episode > 0 || s.minute > 0)
+  return !s.dropped && !s.finishedAt && (s.season > 0 || s.episode > 0 || s.minute > 0)
 }
 
 /** «Мой топ» — то, что хочется больше всего; полка неудаляемая, она из приоритета */
 export function isTop(s: Show): boolean {
-  return !s.dropped && s.priority === 10
+  return !s.dropped && !s.finishedAt && s.priority === 10
 }
 
 const byFreshness = (a: Show, b: Show) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0)
+
+/** На полке «Просмотрено» порядок задаёт дата завершения, а не последняя правка */
+const byFinished = (a: Show, b: Show) => {
+  const x = a.finishedAt ?? ''
+  const y = b.finishedAt ?? ''
+  return x < y ? 1 : x > y ? -1 : 0
+}
 
 /**
  * Что показывать в списке «Смотреть»: по категории или по виртуальной полке,
@@ -117,11 +129,16 @@ export function visibleShows(shows: Show[], query: string, filter: WatchFilter):
   const found = (list: Show[]) => list.filter((s) => !q || s.title.toLowerCase().includes(q))
 
   if ('virtual' in filter) {
+    if (filter.virtual === 'finished') {
+      return { top: [], rest: found(shows.filter(isFinished)).sort(byFinished), dropped: [] }
+    }
     const picked = shows.filter(filter.virtual === 'top' ? isTop : isStarted)
     return { top: [], rest: found(picked).sort(byFreshness), dropped: [] }
   }
 
-  const matches = found(shows.filter((s) => filter.kind === null || s.kind === filter.kind))
+  const matches = found(
+    shows.filter((s) => !s.finishedAt && (filter.kind === null || s.kind === filter.kind)),
+  )
   const alive = matches.filter((s) => !s.dropped)
   return {
     top: alive.filter((s) => s.priority === 10).sort(byFreshness),
@@ -141,9 +158,13 @@ export function visibleShows(shows: Show[], query: string, filter: WatchFilter):
  */
 export function emptyText(filter: WatchFilter): string {
   if ('virtual' in filter) {
-    return filter.virtual === 'watching'
-      ? 'Ничего не начато — отметь серию или минуту в карточке, и запись появится здесь'
-      : 'Пока ничего с «хочу: 10» — поставь приоритет в карточке, и запись попадёт сюда'
+    if (filter.virtual === 'watching') {
+      return 'Ничего не начато — отметь серию или минуту в карточке, и запись появится здесь'
+    }
+    if (filter.virtual === 'finished') {
+      return 'Пока ничего не досмотрено — нажми «Досмотрел» в карточке, и запись переедет сюда'
+    }
+    return 'Пока ничего с «хочу: 10» — поставь приоритет в карточке, и запись попадёт сюда'
   }
   return filter.kind === null ? 'Ничего не нашлось — попробуй другой запрос' : 'В этой категории пока пусто'
 }
@@ -161,7 +182,7 @@ export function defaultWatchFilter(shows: Show[]): WatchFilter {
 export function lastUpdatedKind(shows: Show[]): string | null {
   let best: Show | null = null
   for (const s of shows) {
-    if (s.dropped) continue
+    if (s.dropped || s.finishedAt) continue
     if (!best || s.updatedAt > best.updatedAt) best = s
   }
   return best ? best.kind : null

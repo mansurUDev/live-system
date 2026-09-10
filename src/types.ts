@@ -217,6 +217,8 @@ export interface Book {
   targetDate: string
   notes: LibNote[]
   startedAt: string
+  /** момент последней правки позиции или заметки — по нему книга всплывает наверх */
+  updatedAt: string
 }
 
 export interface CourseSection {
@@ -274,6 +276,14 @@ export interface Show {
   priority: number
   /** «не хочу смотреть»: хранится только как true — запись уезжает на нижнюю полку */
   dropped?: boolean
+  /**
+   * момент «Досмотрел». Запись остаётся в списке и уезжает на полку
+   * «Просмотрено» — вместе с рейтингом, ссылкой и категорией; поля нет,
+   * пока не досмотрено
+   */
+  finishedAt?: string
+  /** что запомнилось — только вместе с finishedAt и только непустое */
+  quote?: string
   startedAt: string
   /** момент последнего сохранения — по нему список сортируется, свежее сверху */
   updatedAt: string

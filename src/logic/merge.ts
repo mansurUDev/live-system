@@ -118,6 +118,11 @@ function max3(_base: number, local: number, cloud: number): number {
 }
 
 /** Момент времени, где null — «никогда» и меньше любого значения */
+/** Обязательная дата: побеждает более поздняя — для updatedAt у записей списка */
+function latestIso3(_base: string, local: string, cloud: string): string {
+  return local >= cloud ? local : cloud
+}
+
 function maxIso3(_base: string | null, local: string | null, cloud: string | null): string | null {
   if (local === null) return cloud
   if (cloud === null) return local
@@ -393,6 +398,7 @@ function mergeBook(b: Book, l: Book, c: Book): Book {
   return mergeFields(b, l, c, {
     pageCur: max3,
     audioCur: max3,
+    updatedAt: latestIso3,
     notes: (bn, ln, cn) =>
       unionBy<LibNote>(bn, ln, cn, (n) => n.d + ' ' + n.text, byDesc((n: LibNote) => n.d) as (a: LibNote, b: LibNote) => number),
   })
@@ -424,7 +430,10 @@ function mergeShow(b: Show, l: Show, c: Show): Show {
     minute: () => ahead.minute,
     // список сортируется по этому полю — обновление с любого устройства
     // должно поднять запись наверх, а не проиграть более старому updatedAt
-    updatedAt: (_b, lv, cv) => (lv >= cv ? lv : cv),
+    updatedAt: latestIso3,
+    // finishedAt и quote идут обычным pick3 (правила нет специально): правило
+    // «досмотренное всегда побеждает» не дало бы «Вернуть в список» доехать до
+    // второго устройства — облако воскрешало бы дату при каждой сверке
   })
 }
 

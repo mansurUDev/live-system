@@ -306,6 +306,7 @@ export function normLibrary(x: unknown, nowIso: string): Library {
   const books: Book[] = Array.isArray(l.books)
     ? l.books.slice(0, MAX_BOOKS).map((raw, i) => {
         const b = obj(raw)
+        const startedAt = iso(b.startedAt, nowIso)
         return {
           id: str(b.id, 60, 'b' + i),
           title: str(b.title, MAX_TITLE, 'Книга'),
@@ -319,7 +320,9 @@ export function normLibrary(x: unknown, nowIso: string): Library {
           excerpt: str(b.excerpt, MAX_EXCERPT),
           targetDate: dayKey(b.targetDate),
           notes: notes(b.notes, nowIso),
-          startedAt: iso(b.startedAt, nowIso),
+          startedAt,
+          // документы до этой правки поля не знают — свежесть = дате начала
+          updatedAt: iso(b.updatedAt, startedAt),
         }
       })
     : []
@@ -375,6 +378,10 @@ export function normLibrary(x: unknown, nowIso: string): Library {
         const rating = Number.isFinite(rawRating) ? Math.round(Math.min(10, Math.max(0, rawRating)) * 10) / 10 : 0
         const rawPriority = Number(s.priority)
         const priority = Number.isInteger(rawPriority) && rawPriority >= 1 && rawPriority <= 10 ? rawPriority : 0
+        // цитата бывает только у досмотренного: без finishedAt ей не к чему относиться
+        const finishedAt = isoOrNull(s.finishedAt)
+        // trim: пробельная цитата — та же пустая, поля быть не должно
+        const quote = finishedAt ? str(s.quote, MAX_QUOTE).trim() : ''
         return {
           id: str(s.id, 60, 'sh' + i),
           title: str(s.title, MAX_TITLE, 'Без названия'),
@@ -389,6 +396,8 @@ export function normLibrary(x: unknown, nowIso: string): Library {
           priority,
           // поле только когда осмысленно — как pinned у кнопок трекера
           ...(s.dropped === true ? { dropped: true as const } : null),
+          ...(finishedAt ? { finishedAt } : null),
+          ...(quote ? { quote } : null),
           startedAt,
           // документы до этой правки поля не знают — свежесть = дате добавления
           updatedAt: iso(s.updatedAt, startedAt),

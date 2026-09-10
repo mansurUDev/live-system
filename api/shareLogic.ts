@@ -11,7 +11,7 @@
  * расхождением следит тест.
  */
 
-export const SHARE_MAX_SHOWS = 50
+export const SHARE_MAX_SHOWS = 100
 export const SHARE_MAX_TITLE = 80
 export const SHARE_MAX_URL = 500
 export const SHARE_MAX_KINDS = 20

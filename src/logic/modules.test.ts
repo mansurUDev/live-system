@@ -22,7 +22,9 @@ import {
   defaultWatchFilter,
   emptyText,
   fmtAudio,
+  isFinished,
   isStarted,
+  isTop,
   lastUpdatedKind,
   parseAudio,
   readingPlan,
@@ -473,6 +475,7 @@ describe('библиотека', () => {
     excerpt: '',
     notes: [],
     startedAt: new Date(NOW).toISOString(),
+    updatedAt: new Date(NOW).toISOString(),
     ...patch,
   })
 
@@ -1159,6 +1162,44 @@ describe('visibleShows — поиск, фильтр по виду, свежее 
     expect(v.dropped).toHaveLength(0)
   })
 
+  it('полка «Просмотрено» — только досмотренные, свежее завершение выше', () => {
+    const list = [
+      sh('old', { finishedAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-05-01T00:00:00.000Z' }),
+      sh('new', { finishedAt: '2026-03-01T00:00:00.000Z', updatedAt: '2026-02-01T00:00:00.000Z' }),
+      sh('watching', { episode: 3 }),
+    ]
+    const v = visibleShows(list, '', { virtual: 'finished' })
+    // порядок задаёт дата просмотра, а не последняя правка карточки
+    expect(v.rest.map((s) => s.id)).toEqual(['new', 'old'])
+    expect(v.top).toHaveLength(0)
+    expect(v.dropped).toHaveLength(0)
+  })
+
+  it('досмотренное не попадает в категории, «Смотрю» и «Мой топ»', () => {
+    const list = [
+      sh('live', { kind: 'anime' }),
+      sh('done', { kind: 'anime', finishedAt: '2026-03-01T00:00:00.000Z', episode: 12, priority: 10 }),
+    ]
+    expect(visibleShows(list, '', { kind: 'anime' }).rest.map((s) => s.id)).toEqual(['live'])
+    expect(visibleShows(list, '', { kind: null }).rest.map((s) => s.id)).toEqual(['live'])
+    expect(visibleShows(list, '', { virtual: 'watching' }).rest).toHaveLength(0)
+    expect(visibleShows(list, '', { virtual: 'top' }).rest).toHaveLength(0)
+  })
+
+  it('isFinished, isStarted и isTop у досмотренного; lastUpdatedKind его пропускает', () => {
+    const done = sh('a', { finishedAt: '2026-03-01T00:00:00.000Z', episode: 5, priority: 10 })
+    expect(isFinished(done)).toBe(true)
+    expect(isStarted(done)).toBe(false)
+    expect(isTop(done)).toBe(false)
+    expect(isFinished(sh('b'))).toBe(false)
+
+    const list = [
+      sh('live', { kind: 'anime', updatedAt: '2026-01-01T00:00:00.000Z' }),
+      sh('done', { kind: 'dorama', updatedAt: '2026-04-01T00:00:00.000Z', finishedAt: '2026-04-01T00:00:00.000Z' }),
+    ]
+    expect(lastUpdatedKind(list)).toBe('anime')
+  })
+
   it('поиск работает и внутри виртуальных полок', () => {
     const list = [sh('a', { title: 'Наруто', episode: 3 }), sh('b', { title: 'Блич', episode: 1 })]
     expect(visibleShows(list, 'нару', { virtual: 'watching' }).rest.map((s) => s.id)).toEqual(['a'])
@@ -1339,6 +1380,7 @@ describe('сводка на 30 дней', () => {
       id: 'b1', title: 'Атомные привычки', author: '', color: '#2dd4bf',
       pageCur: 100, pageTotal: 300, audioCur: 0, audioTotal: 0, audioLink: '',
       excerpt: '', targetDate: '2026-03-25', notes: [], startedAt: new Date(NOW).toISOString(),
+      updatedAt: new Date(NOW).toISOString(),
     }] }
     void books
     const items = agenda(d, NOW)
@@ -1356,6 +1398,7 @@ describe('сводка на 30 дней', () => {
       id: 'b1', title: 'Книга', author: '', color: '#2dd4bf',
       pageCur: 0, pageTotal: 100, audioCur: 0, audioTotal: 0, audioLink: '',
       excerpt: '', targetDate: '2026-03-17', notes: [], startedAt: new Date(NOW).toISOString(),
+      updatedAt: new Date(NOW).toISOString(),
     }] }
     const items = agenda(d, NOW)
     // книга 17-го, расход 22-го, напоминание — через 29 дней от последней отметки
@@ -1426,9 +1469,61 @@ describe('категории «Смотреть» — отдельные дан�
     expect(normalize(once, NOW).lib.showKinds).toEqual(once.lib.showKinds)
   })
 
+  it('finishedAt хранится ISO, quote — только вместе с ним и только непустая', () => {
+    const d = normalize(
+      {
+        sectors: [],
+        lib: {
+          shows: [
+            { title: 'Досмотрел', kind: 'anime', finishedAt: '2026-03-01T10:00:00Z', quote: 'Финал вытянул' },
+            { title: 'С пустой цитатой', kind: 'anime', finishedAt: '2026-03-02T00:00:00.000Z', quote: '   ' },
+          ],
+        },
+      },
+      NOW,
+    )
+    expect(d.lib.shows[0]!.finishedAt).toBe('2026-03-01T10:00:00.000Z')
+    expect(d.lib.shows[0]!.quote).toBe('Финал вытянул')
+    // пустая строка — не поле: optional-поля хранятся только когда осмысленны
+    expect('quote' in d.lib.shows[1]!).toBe(false)
+  })
+
+  it('мусорный finishedAt и quote без finishedAt выбрасываются', () => {
+    const d = normalize(
+      {
+        sectors: [],
+        lib: {
+          shows: [
+            { title: 'Мусор', kind: 'film', finishedAt: 'вчера', quote: 'висит без даты' },
+            { title: 'Только цитата', kind: 'film', quote: 'тоже без даты' },
+          ],
+        },
+      },
+      NOW,
+    )
+    for (const show of d.lib.shows) {
+      expect('finishedAt' in show).toBe(false)
+      expect('quote' in show).toBe(false)
+    }
+  })
+
+  it('нормализация досмотренного — неподвижная точка', () => {
+    const once = normalize(
+      {
+        sectors: [],
+        lib: {
+          shows: [{ title: 'Досмотрел', kind: 'dorama', rating: 8.4, finishedAt: '2026-03-01T10:00:00Z', quote: 'Хорошо' }],
+        },
+      },
+      NOW,
+    )
+    expect(normalize(once, NOW)).toEqual(once)
+  })
+
   it('emptyText объясняет причину пустоты, а не только «не нашлось»', () => {
     expect(emptyText({ virtual: 'watching' })).toContain('Ничего не начато')
     expect(emptyText({ virtual: 'top' })).toContain('хочу: 10')
+    expect(emptyText({ virtual: 'finished' })).toContain('не досмотрено')
     expect(emptyText({ kind: 'dorama' })).toBe('В этой категории пока пусто')
     expect(emptyText({ kind: null })).toContain('Ничего не нашлось')
   })

@@ -245,6 +245,36 @@ describe('слияние — правки одной и той же записи
   })
 })
 
+describe('слияние — полка «Просмотрено»', () => {
+  const FIN = '2026-08-19T08:00:00.000Z'
+
+  it('досмотрел на одном устройстве — досмотрено везде', () => {
+    const base = doc((d) => d.lib.shows.push(show('sh1')))
+    const local = doc((d) => d.lib.shows.push(show('sh1', { finishedAt: FIN, quote: 'Финал вытянул' })))
+    const cloud = doc((d) => d.lib.shows.push(show('sh1')))
+    const merged = mergeDoc(base, local, cloud, NOW)
+    expect(merged.lib.shows[0]!.finishedAt).toBe(FIN)
+    expect(merged.lib.shows[0]!.quote).toBe('Финал вытянул')
+
+    // и наоборот: досмотрели во втором устройстве, локально запись нетронута
+    const other = mergeDoc(base, doc((d) => d.lib.shows.push(show('sh1'))), local, NOW)
+    expect(other.lib.shows[0]!.finishedAt).toBe(FIN)
+  })
+
+  it('вернул в список после синхронизации — finishedAt не воскресает', () => {
+    // база = облако: досмотренная запись уже уехала на второе устройство
+    const base = doc((d) => d.lib.shows.push(show('sh1', { finishedAt: FIN, quote: 'Хорошо' })))
+    const local = doc((d) => d.lib.shows.push(show('sh1')))
+    const cloud = doc((d) => d.lib.shows.push(show('sh1', { finishedAt: FIN, quote: 'Хорошо' })))
+    const merged = mergeDoc(base, local, cloud, NOW)
+    expect(merged.lib.shows[0]!.finishedAt).toBeUndefined()
+    expect(merged.lib.shows[0]!.quote).toBeUndefined()
+    // эхо: свой же результат вернулся из облака — запись остаётся в очереди
+    const echoed = mergeDoc(base, clone(merged), clone(merged), NOW)
+    expect(echoed.lib.shows[0]!.finishedAt).toBeUndefined()
+  })
+})
+
 describe('слияние — категории «Смотреть»', () => {
   it('категория, заведённая на одном устройстве, доезжает до второго', () => {
     const base = doc()
@@ -257,6 +287,35 @@ describe('слияние — категории «Смотреть»', () => {
     const local = doc((d) => d.lib.showKinds.push('Лекции'))
     const cloud = doc() // на втором устройстве категорию убрали
     expect(mergeDoc(base, local, cloud, NOW).lib.showKinds).not.toContain('Лекции')
+  })
+})
+
+describe('слияние — книги', () => {
+  const book = (over: Partial<Doc['lib']['books'][number]> = {}) => ({
+    id: 'b1',
+    title: 'Атомные привычки',
+    author: 'Джеймс Клир',
+    color: '#22d3ee',
+    pageCur: 10,
+    pageTotal: 300,
+    audioCur: 0,
+    audioTotal: 0,
+    audioLink: '',
+    excerpt: '',
+    targetDate: '',
+    notes: [],
+    startedAt: '2026-08-01T00:00:00.000Z',
+    updatedAt: '2026-08-01T00:00:00.000Z',
+    ...over,
+  })
+
+  it('свежий updatedAt побеждает, позиция — дальше пройденное', () => {
+    const base = doc((d) => d.lib.books.push(book()))
+    const local = doc((d) => d.lib.books.push(book({ pageCur: 120, updatedAt: '2026-08-18T10:00:00.000Z' })))
+    const cloud = doc((d) => d.lib.books.push(book({ pageCur: 80, updatedAt: '2026-08-19T07:00:00.000Z' })))
+    const merged = mergeDoc(base, local, cloud, NOW)
+    expect(merged.lib.books[0]!.pageCur).toBe(120)
+    expect(merged.lib.books[0]!.updatedAt).toBe('2026-08-19T07:00:00.000Z')
   })
 })
 

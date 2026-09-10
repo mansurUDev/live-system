@@ -18,13 +18,13 @@ import {
   MAX_SHOWS,
   MAX_VIDEOS,
   SHOW_KINDS,
-  showKindLabel,
 } from '../constants'
 import { moveActTo, type MoveTarget } from '../logic/actLayout'
 import { convert, money } from '../logic/currency'
 import { rollMonth } from '../logic/finance'
 import { resetQuit, toggleToday } from '../logic/habits'
 import { moveIdeaTo, toggleIdeaPin } from '../logic/ideaOrder'
+import { moveTo } from '../logic/listOrder'
 import { mergeDoc } from '../logic/merge'
 import { kindLabel, pct, summary } from '../logic/pct'
 import { markDone } from '../logic/reminders'
@@ -153,11 +153,14 @@ export type Action =
   | { type: 'saveCourse'; course: Course; now: number }
   | { type: 'saveVideo'; video: Video; now: number }
   | { type: 'saveShow'; show: Show; now: number }
+  | { type: 'finishShow'; id: string; quote: string; now: number }
+  | { type: 'unfinishShow'; id: string; now: number }
+  | { type: 'moveBook'; id: string; index: number; now: number }
   | { type: 'toggleSection'; courseId: string; sectionId: string; now: number }
   | { type: 'addNote'; kind: 'book' | 'course'; id: string; note: LibNote; now: number }
   | {
       type: 'finishLibItem'
-      kind: 'book' | 'course' | 'video' | 'show'
+      kind: 'book' | 'course' | 'video'
       id: string
       doneId: string
       quote: string
@@ -592,17 +595,25 @@ function coreReducer(doc: Doc, action: Action): Doc {
     }
 
     case 'saveBook': {
-      const exists = doc.lib.books.some((b) => b.id === action.book.id)
+      // порядок книг задаёт человек, но правка позиции — это «сейчас читаю»,
+      // поэтому книга всплывает наверх; новая тоже встаёт первой
+      const book = { ...action.book, updatedAt: new Date(action.now).toISOString() }
+      const exists = doc.lib.books.some((b) => b.id === book.id)
+      if (!exists && doc.lib.books.length >= MAX_BOOKS) return doc
       return {
         ...doc,
         lib: {
           ...doc.lib,
-          books: exists
-            ? doc.lib.books.map((b) => (b.id === action.book.id ? action.book : b))
-            : [...doc.lib.books, action.book].slice(0, MAX_BOOKS),
+          books: [book, ...doc.lib.books.filter((b) => b.id !== book.id)],
         },
       }
     }
+
+    case 'moveBook':
+      return {
+        ...doc,
+        lib: { ...doc.lib, books: moveTo(doc.lib.books, doc.lib.books.map((b) => b.id), action.id, action.index) },
+      }
 
     case 'saveCourse': {
       const exists = doc.lib.courses.some((c) => c.id === action.course.id)
@@ -675,12 +686,17 @@ function coreReducer(doc: Doc, action: Action): Doc {
         list.map((x) =>
           x.id === action.id ? { ...x, notes: [action.note, ...x.notes].slice(0, MAX_NOTES) } : x,
         )
+      if (action.kind === 'course') return { ...doc, lib: { ...doc.lib, courses: put(doc.lib.courses) } }
+      // заметка — та же работа с книгой, что и позиция: книга всплывает наверх
+      const stamp = new Date(action.now).toISOString()
+      const books = put(doc.lib.books).map((b) => (b.id === action.id ? { ...b, updatedAt: stamp } : b))
+      const moved = books.find((b) => b.id === action.id)
       return {
         ...doc,
-        lib:
-          action.kind === 'book'
-            ? { ...doc.lib, books: put(doc.lib.books) }
-            : { ...doc.lib, courses: put(doc.lib.courses) },
+        lib: {
+          ...doc.lib,
+          books: moved ? [moved, ...books.filter((b) => b.id !== action.id)] : books,
+        },
       }
     }
 
@@ -690,9 +706,7 @@ function coreReducer(doc: Doc, action: Action): Doc {
           ? doc.lib.books.find((b) => b.id === action.id)
           : action.kind === 'course'
             ? doc.lib.courses.find((c) => c.id === action.id)
-            : action.kind === 'video'
-              ? doc.lib.videos.find((v) => v.id === action.id)
-              : doc.lib.shows.find((s) => s.id === action.id)
+            : doc.lib.videos.find((v) => v.id === action.id)
       if (!item) return doc
 
       const byline =
@@ -700,12 +714,9 @@ function coreReducer(doc: Doc, action: Action): Doc {
           ? (item as Book).author
           : action.kind === 'course'
             ? (item as Course).platform
-            : action.kind === 'video'
-              ? (item as Video).channel
-              : showKindLabel((item as Show).kind)
-      // у видео и шоу нет startedAt-до-начала — очередь на посмотреть начинается с момента добавления
-      const startedAt =
-        action.kind === 'video' ? (item as Video).addedAt : (item as Book | Course | Show).startedAt
+            : (item as Video).channel
+      // у видео нет startedAt-до-начала — очередь на посмотреть начинается с момента добавления
+      const startedAt = action.kind === 'video' ? (item as Video).addedAt : (item as Book | Course).startedAt
 
       const rec: LibDone = {
         id: action.doneId,
@@ -725,8 +736,46 @@ function coreReducer(doc: Doc, action: Action): Doc {
           courses:
             action.kind === 'course' ? doc.lib.courses.filter((c) => c.id !== action.id) : doc.lib.courses,
           videos: action.kind === 'video' ? doc.lib.videos.filter((v) => v.id !== action.id) : doc.lib.videos,
-          shows: action.kind === 'show' ? doc.lib.shows.filter((s) => s.id !== action.id) : doc.lib.shows,
           done: [rec, ...doc.lib.done].slice(0, MAX_LIB_DONE),
+        },
+      }
+    }
+
+    case 'finishShow': {
+      // досмотренное остаётся в списке — с рейтингом, ссылкой и категорией,
+      // просто уезжает на полку «Просмотрено»
+      const stamp = new Date(action.now).toISOString()
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          shows: doc.lib.shows.map((s) => {
+            if (s.id !== action.id) return s
+            // «не хочу смотреть» снимается: досмотренное — это уже не брошенное
+            const { dropped: _dropped, quote: _quote, ...rest } = s
+            return {
+              ...rest,
+              finishedAt: stamp,
+              updatedAt: stamp,
+              ...(action.quote ? { quote: action.quote } : null),
+            }
+          }),
+        },
+      }
+    }
+
+    case 'unfinishShow': {
+      const stamp = new Date(action.now).toISOString()
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          shows: doc.lib.shows.map((s) => {
+            if (s.id !== action.id) return s
+            // цитата — впечатление на момент завершения; вернули в очередь — она ни к чему
+            const { finishedAt: _finishedAt, quote: _quote, ...rest } = s
+            return { ...rest, updatedAt: stamp }
+          }),
         },
       }
     }
@@ -774,7 +823,8 @@ function coreReducer(doc: Doc, action: Action): Doc {
       const lib = { ...doc.lib, done: doc.lib.done.filter((d) => d.id !== action.doneId) }
       switch (action.target) {
         case 'books':
-          return { ...doc, lib: { ...lib, books: [...lib.books, action.item].slice(0, MAX_BOOKS) } }
+          // возврат с полки — событие «сейчас»: книга встаёт первой
+          return { ...doc, lib: { ...lib, books: [action.item, ...lib.books].slice(0, MAX_BOOKS) } }
         case 'courses':
           return { ...doc, lib: { ...lib, courses: [...lib.courses, action.item].slice(0, MAX_COURSES) } }
         case 'videos':

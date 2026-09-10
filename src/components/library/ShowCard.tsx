@@ -24,6 +24,8 @@ interface Props {
   onSave: (show: Show) => void
   onCopyLink: () => void
   onFinish: () => void
+  /** вернуть досмотренное обратно в очередь */
+  onUnfinish: () => void
   onDelete: () => void
   /** «не хочу смотреть» — запись уезжает на нижнюю полку, не удаляясь */
   onDrop: () => void
@@ -31,7 +33,7 @@ interface Props {
   premium?: string | null
 }
 
-export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, onDelete, onDrop, premium }: Props) {
+export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, onUnfinish, onDelete, onDrop, premium }: Props) {
   const now = useNow()
   const [season, setSeason] = useState(String(show.season || ''))
   const [episode, setEpisode] = useState(String(show.episode || ''))
@@ -41,6 +43,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const isFilm = show.kind === 'film'
+  const finished = !!show.finishedAt
 
   const savePosition = () => {
     const s = parseInt(season.replace(/\s/g, ''), 10)
@@ -83,22 +86,44 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
             {show.title}
           </div>
           <div style={{ fontSize: 13, color: C.muted, marginTop: 1 }}>
-            {showKindLabel(show.kind)} · {positionText}
+            {showKindLabel(show.kind)} · {finished ? `просмотрено ${fmtD(show.finishedAt!, now)}` : positionText}
             {show.rating > 0 && (
               <span style={{ color: '#fbbf24', marginLeft: 7 }}>★ {show.rating}</span>
             )}
-            {show.priority > 0 && (
+            {!finished && show.priority > 0 && (
               <span style={{ fontFamily: MONO, color: C.faint, marginLeft: 7 }}>хочу: {show.priority}</span>
             )}
           </div>
+          {show.quote && (
+            <div
+              style={{
+                marginTop: 7,
+                paddingLeft: 9,
+                borderLeft: `2px solid ${show.color}88`,
+                fontSize: 13.5,
+                color: C.text,
+                fontStyle: 'italic',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {show.quote}
+            </div>
+          )}
         </div>
         <button
           className="show-row-x"
-          aria-label={show.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть'}
-          title={show.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть — уедет на нижнюю полку'}
+          aria-label={finished || show.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть'}
+          title={
+            finished
+              ? 'Вернуть в очередь — уйдёт с полки «Просмотрено»'
+              : show.dropped
+                ? 'Вернуть в очередь'
+                : 'Не хочу смотреть — уедет на нижнюю полку'
+          }
           onClick={(e) => {
             e.stopPropagation()
-            onDrop()
+            if (finished) onUnfinish()
+            else onDrop()
           }}
           style={{
             flex: 'none',
@@ -113,14 +138,14 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
             padding: 0,
           }}
         >
-          {show.dropped ? '↩' : '✕'}
+          {finished || show.dropped ? '↩' : '✕'}
         </button>
       </div>
 
       {open && (
         <div style={{ marginTop: 14, borderTop: '1px dashed rgba(148,163,184,.25)', paddingTop: 12 }}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {!isFilm && (
+            {!isFilm && !finished && (
               <>
                 <div style={{ flex: '1 1 90px' }}>
                   <div style={fieldLabel}>Сезон</div>
@@ -144,6 +169,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                 </div>
               </>
             )}
+            {!finished && (
             <div style={{ flex: '1 1 90px' }}>
               <div style={fieldLabel}>Минута</div>
               <input
@@ -154,6 +180,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                 style={{ ...input, fontFamily: MONO }}
               />
             </div>
+            )}
             <div style={{ flex: '1 1 90px' }}>
               <div style={fieldLabel}>Рейтинг</div>
               <input
@@ -165,6 +192,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                 style={{ ...input, fontFamily: MONO }}
               />
             </div>
+            {!finished && (
             <div style={{ flex: '1 1 90px' }}>
               <div style={fieldLabel}>Хочу (1–10)</div>
               <input
@@ -176,14 +204,15 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                 style={{ ...input, fontFamily: MONO }}
               />
             </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={savePosition}>
-              Сохранить позицию
+              {finished ? 'Сохранить' : 'Сохранить позицию'}
             </button>
-            <button className="h-ghost-bright" style={btnCancelSm} onClick={onFinish}>
-              Досмотрел
+            <button className="h-ghost-bright" style={btnCancelSm} onClick={finished ? onUnfinish : onFinish}>
+              {finished ? 'Вернуть в список' : 'Досмотрел'}
             </button>
             {show.link && (
               <>
@@ -219,7 +248,10 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
             )}
           </div>
 
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>добавлено {fmtD(show.startedAt, now)}</div>
+          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>
+            добавлено {fmtD(show.startedAt, now)}
+            {finished && ` · просмотрено ${fmtD(show.finishedAt!, now)}`}
+          </div>
         </div>
       )}
     </div>

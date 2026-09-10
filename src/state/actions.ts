@@ -215,7 +215,7 @@ export const A = {
     note: { d: new Date().toISOString(), text },
     now: Date.now(),
   }),
-  finishLibItem: (kind: 'book' | 'course' | 'video' | 'show', id: string, quote: string): Action => ({
+  finishLibItem: (kind: 'book' | 'course' | 'video', id: string, quote: string): Action => ({
     type: 'finishLibItem',
     kind,
     id,
@@ -223,6 +223,17 @@ export const A = {
     quote,
     now: Date.now(),
   }),
+
+  /**
+   * «Смотреть» — своя пара действий: запись не переезжает на полку
+   * завершённого, а получает finishedAt и остаётся в списке, сохраняя рейтинг,
+   * ссылку и категорию.
+   */
+  finishShow: (id: string, quote: string): Action => ({ type: 'finishShow', id, quote, now: Date.now() }),
+  unfinishShow: (id: string): Action => ({ type: 'unfinishShow', id, now: Date.now() }),
+
+  /** Ручной порядок книг: index — позиция в списке книг */
+  moveBook: (id: string, index: number): Action => ({ type: 'moveBook', id, index, now: Date.now() }),
   deleteLibItem: (kind: 'book' | 'course' | 'video' | 'show', id: string): Action => ({
     type: 'deleteLibItem',
     kind,
@@ -311,6 +322,7 @@ export const A = {
     targetDate: '',
     notes: [],
     startedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   }),
   newCourse: (title: string, platform: string, color: string, sections: string[]): Course => ({
     id: uid('c'),

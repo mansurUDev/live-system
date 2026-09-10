@@ -85,7 +85,7 @@ export const MAX_BYLINE = 60
 export const MAX_EXCERPT = 400
 export const MAX_QUOTE = 300
 
-export const MAX_SHOWS = 50
+export const MAX_SHOWS = 100
 /** длина своей категории в «Смотреть» — как категория идеи */
 export const MAX_SHOW_KIND = 24
 /** сколько категорий помещается в ряд чипов, не превращая его в простыню */

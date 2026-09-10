@@ -5,6 +5,8 @@ import { btnAccent, btnGhost, C, fieldLabel, input } from '../../theme'
 
 interface Props {
   title: string
+  /** куда уедет запись — у книг полка одна, у «Смотреть» другая */
+  hint?: string
   onCancel: () => void
   onConfirm: (quote: string) => void
 }
@@ -13,7 +15,7 @@ interface Props {
  * Завершение книги или курса. Цитата не обязательна, но именно она потом делает
  * полку живой — поэтому её спрашивают в момент, когда впечатление ещё свежее.
  */
-export function FinishModal({ title, onCancel, onConfirm }: Props) {
+export function FinishModal({ title, hint, onCancel, onConfirm }: Props) {
   const [quote, setQuote] = useState('')
 
   return (
@@ -34,7 +36,7 @@ export function FinishModal({ title, onCancel, onConfirm }: Props) {
     >
       <div style={{ marginTop: 12, fontSize: 15, color: C.textBright, overflowWrap: 'anywhere' }}>«{title}»</div>
       <div style={{ fontSize: 13.5, color: C.muted, marginTop: 4 }}>
-        Уедет на полку «Прочитано и изучено» с датами начала и конца.
+        {hint ?? 'Уедет на полку «Прочитано и изучено» с датами начала и конца.'}
       </div>
 
       <div style={{ marginTop: 14 }}>

@@ -506,13 +506,40 @@ describe('полка «Смотреть»', () => {
     expect(s.doc.lib.shows[0]!.updatedAt).toBe(new Date(later).toISOString())
   })
 
-  it('finishLibItem(show) переезжает в lib.done с byline = метка вида', () => {
-    let s = stateWith({ lib: lib([show()]) })
-    s = run(s, { type: 'finishLibItem', kind: 'show', id: 'sh1', doneId: 'ld1', quote: '', now: NOW })
-    expect(s.doc.lib.shows).toHaveLength(0)
-    expect(s.doc.lib.done).toHaveLength(1)
-    expect(s.doc.lib.done[0]!.kind).toBe('show')
-    expect(s.doc.lib.done[0]!.byline).toBe('Сериал')
+  it('finishShow ставит finishedAt и updatedAt, снимает dropped, quote только непустая', () => {
+    const later = NOW + 60_000
+    let s = stateWith({ lib: lib([show({ dropped: true })]) })
+    s = run(s, { type: 'finishShow', id: 'sh1', quote: 'Хорошо кончилось', now: later })
+    const done = s.doc.lib.shows[0]!
+    // запись осталась в списке — с рейтингом, ссылкой и категорией
+    expect(s.doc.lib.shows).toHaveLength(1)
+    expect(s.doc.lib.done).toHaveLength(0)
+    expect(done.finishedAt).toBe(new Date(later).toISOString())
+    expect(done.updatedAt).toBe(new Date(later).toISOString())
+    expect(done.dropped).toBeUndefined()
+    expect(done.quote).toBe('Хорошо кончилось')
+
+    const noQuote = run(stateWith({ lib: lib([show()]) }), { type: 'finishShow', id: 'sh1', quote: '', now: later })
+    expect('quote' in noQuote.doc.lib.shows[0]!).toBe(false)
+  })
+
+  it('unfinishShow убирает finishedAt и quote, штампует updatedAt', () => {
+    const later = NOW + 60_000
+    let s = stateWith({ lib: lib([show({ finishedAt: '2026-01-01T00:00:00.000Z', quote: 'Впечатление' })]) })
+    s = run(s, { type: 'unfinishShow', id: 'sh1', now: later })
+    const back = s.doc.lib.shows[0]!
+    expect('finishedAt' in back).toBe(false)
+    expect('quote' in back).toBe(false)
+    expect(back.updatedAt).toBe(new Date(later).toISOString())
+  })
+
+  it('saveShow из карточки не теряет finishedAt', () => {
+    const later = NOW + 60_000
+    const finished = show({ finishedAt: '2026-01-01T00:00:00.000Z', rating: 8.4 })
+    let s = stateWith({ lib: lib([finished]) })
+    s = run(s, { type: 'saveShow', show: { ...finished, rating: 9 }, now: later })
+    expect(s.doc.lib.shows[0]!.finishedAt).toBe('2026-01-01T00:00:00.000Z')
+    expect(s.doc.lib.shows[0]!.rating).toBe(9)
   })
 
   it('deleteLibItem(show) убирает из очереди, не трогая видео', () => {

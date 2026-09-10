@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { MAX_SHOWS, SHOW_KINDS, premiumStyle, showKindLabel } from '../../constants'
 import { copyText } from '../../logic/clipboard'
-import { defaultWatchFilter, emptyText, visibleShows } from '../../logic/library'
+import { defaultWatchFilter, emptyText, isFinished, visibleShows } from '../../logic/library'
 import type { WatchFilter } from '../../logic/library'
 import { useData } from '../../state/DataProvider'
-import { useNow } from '../../state/NowProvider'
 import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
@@ -15,9 +14,9 @@ import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
 import { KindModal } from '../modals/KindModal'
 import { ShowModal } from '../modals/ShowModal'
-import { DoneShelf, Empty, Shelf } from '../library/LibraryParts'
+import { Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
-import type { LibDone, Show } from '../../types'
+import type { Show } from '../../types'
 
 type Finishing = { id: string; title: string } | null
 
@@ -33,7 +32,6 @@ const FILTERS_FROM = 5
 export function WatchTab() {
   const { state, dispatch } = useData()
   const toast = useToast()
-  const now = useNow()
   const isMobile = useIsMobile()
   const lib = state.doc.lib
 
@@ -55,7 +53,6 @@ export function WatchTab() {
 
   // цвета делятся со всей библиотекой, чтобы карточки не повторялись между вкладками
   const usedColors = [...lib.books, ...lib.courses, ...lib.videos, ...lib.shows].map((x) => x.color)
-  const done = lib.done.filter((d) => d.kind === 'show')
 
   // категории — самостоятельный список: пустая полка остаётся на месте, чип
   // исчезает только когда категорию удалили руками
@@ -72,7 +69,7 @@ export function WatchTab() {
     'virtual' in f ? 'virtual' in active && active.virtual === f.virtual : !('virtual' in active) && active.kind === f.kind
 
   const shelves = useMemo(() => visibleShows(lib.shows, query, active), [lib.shows, query, active])
-  const showFilters = lib.shows.length >= FILTERS_FROM
+  const showFilters = lib.shows.length >= FILTERS_FROM || lib.shows.some(isFinished)
   const nothingFound = !shelves.top.length && !shelves.rest.length && !shelves.dropped.length
 
   const copyLink = async (link: string) => {
@@ -107,44 +104,44 @@ export function WatchTab() {
     <div key={s.id} className="ctx-target" {...menu.bind(s)}>
       <ShowCard
         show={s}
-        premium={s.priority === 10 ? state.doc.premiumStyle : null}
+        premium={s.priority === 10 && !s.finishedAt ? state.doc.premiumStyle : null}
         open={openId === s.id}
         onToggle={() => setOpenId((cur) => (cur === s.id ? null : s.id))}
         onSave={(next) => dispatch(A.saveShow(next))}
         onCopyLink={() => copyLink(s.link)}
         onFinish={() => setFinishing({ id: s.id, title: s.title })}
+        onUnfinish={() => unfinish(s)}
         onDrop={() => toggleDrop(s)}
         onDelete={() => deleteShow(s)}
       />
     </div>
   )
 
-  const menuItems = (s: Show): CtxEntry[] => [
-    { icon: '✎', label: 'Редактировать', onClick: () => setEditing(s) },
-    { icon: '✔', label: 'Досмотрел', onClick: () => setFinishing({ id: s.id, title: s.title }) },
-    ...(s.link ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) }] : []),
-    {
-      icon: s.dropped ? '↩' : '✕',
-      label: s.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть',
-      onClick: () => toggleDrop(s),
-    },
-    'sep',
-    { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
-  ]
+  const menuItems = (s: Show): CtxEntry[] =>
+    s.finishedAt
+      ? [
+          { icon: '✎', label: 'Редактировать', onClick: () => setEditing(s) },
+          { icon: '↩', label: 'Вернуть в список', onClick: () => unfinish(s) },
+          ...(s.link ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) }] : []),
+          'sep',
+          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
+        ]
+      : [
+          { icon: '✎', label: 'Редактировать', onClick: () => setEditing(s) },
+          { icon: '✔', label: 'Досмотрел', onClick: () => setFinishing({ id: s.id, title: s.title }) },
+          ...(s.link ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) }] : []),
+          {
+            icon: s.dropped ? '↩' : '✕',
+            label: s.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть',
+            onClick: () => toggleDrop(s),
+          },
+          'sep',
+          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
+        ]
 
-  const returnDone = (d: LibDone) => {
-    const act = A.returnDone(d)
-    if (!act) return
-    dispatch(act)
+  const unfinish = (s: Show) => {
+    dispatch(A.unfinishShow(s.id))
     toast('Снова в очереди — отметь позицию')
-  }
-
-  const deleteDone = (d: LibDone) => {
-    const index = lib.done.findIndex((x) => x.id === d.id)
-    dispatch(A.deleteDone(d.id))
-    toast('Убрано с полки', {
-      action: { label: 'Отменить', onClick: () => dispatch(A.restore('done', d, index)) },
-    })
   }
 
   const deleteKind = (name: string) => {
@@ -207,6 +204,12 @@ export function WatchTab() {
                 onClick={() => setFilter({ virtual: 'top' })}
               >
                 Мой топ
+              </button>
+              <button
+                style={chipBtn(isActive({ virtual: 'finished' }), premium.a)}
+                onClick={() => setFilter({ virtual: 'finished' })}
+              >
+                Просмотрено
               </button>
               {kinds.map((k) => (
                 <button
@@ -291,7 +294,6 @@ export function WatchTab() {
         <Empty text="Сохрани название — посмотришь, когда будет время" />
       )}
 
-      <DoneShelf items={done} title="Просмотрено" now={now} onReturn={returnDone} onDelete={deleteDone} />
 
       {kindMenu.state &&
         (() => {
@@ -376,9 +378,10 @@ export function WatchTab() {
       {finishing && (
         <FinishModal
           title={finishing.title}
+          hint="Останется в списке — на полке «Просмотрено», с рейтингом и ссылкой."
           onCancel={() => setFinishing(null)}
           onConfirm={(quote) => {
-            dispatch(A.finishLibItem('show', finishing.id, quote))
+            dispatch(A.finishShow(finishing.id, quote))
             setFinishing(null)
             setOpenId(null)
             toast('Готово — теперь на полке «Просмотрено»')
