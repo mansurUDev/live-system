@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
+import { InlineNotice } from './InlineNotice'
 import {
   IDEA_CATEGORY_SUGGESTIONS,
   MAX_IDEA_CATEGORY,
@@ -17,12 +18,15 @@ import { useAuth } from '../../state/AuthProvider'
 import { useToast } from '../../state/ToastProvider'
 import { deleteImage, uploadImage } from '../../state/media'
 import { fetchYoutubeMeta } from '../../state/youtube'
+import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import { btnAccent, btnCancelSm, btnGhost, C, chipBtn, errText, fieldLabel, input } from '../../theme'
 import type { Idea, IdeaCheck, IdeaLink } from '../../types'
 
 interface Props {
   idea: Idea | null
+  /** весь список — чтобы не завести вторую такую же идею */
+  ideas: Idea[]
   usedCategories: string[]
   /** ссылка из «Поделиться» — подставляется в поле, дальше как обычно */
   prefillLink?: string
@@ -38,7 +42,7 @@ function hostname(url: string): string {
   }
 }
 
-export function IdeaModal({ idea, prefillLink, usedCategories, onCancel, onCreate }: Props) {
+export function IdeaModal({ idea, ideas, prefillLink, usedCategories, onCancel, onCreate }: Props) {
   const { code } = useAuth()
   const toast = useToast()
 
@@ -52,6 +56,7 @@ export function IdeaModal({ idea, prefillLink, usedCategories, onCancel, onCreat
   const [images, setImages] = useState<string[]>(idea?.images ?? [])
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
 
   const suggestions = [...new Set([...IDEA_CATEGORY_SUGGESTIONS, ...usedCategories])]
 
@@ -124,6 +129,11 @@ export function IdeaModal({ idea, prefillLink, usedCategories, onCancel, onCreat
   const submit = () => {
     const t = title.trim()
     if (!t) return setError('Напиши название')
+    const sameName = findDuplicate(t, ideas.filter((i) => i.id !== idea?.id).map((i) => i.title))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в идеях`)
+    }
     const cat = category.trim().slice(0, MAX_IDEA_CATEGORY) || IDEA_CATEGORY_SUGGESTIONS[2]!
     // пустые после обрезки строки не сохраняем — «только пробелы» не пункт
     const checklist = checks.map((c) => ({ ...c, text: c.text.trim().slice(0, MAX_IDEA_CHECK_TEXT) })).filter((c) => c.text)
@@ -320,6 +330,7 @@ export function IdeaModal({ idea, prefillLink, usedCategories, onCancel, onCreat
         )}
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

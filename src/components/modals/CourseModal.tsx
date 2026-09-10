@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
+import { InlineNotice } from './InlineNotice'
 import { MAX_SECTIONS, PAL } from '../../constants'
 import { mergeSectionLines } from '../../logic/course'
+import { findDuplicate } from '../../logic/text'
 import { uid } from '../../logic/uid'
 import { A } from '../../state/actions'
 import { btnAccent, btnGhost, errText, fieldLabel, input, swatch } from '../../theme'
@@ -10,21 +12,29 @@ import type { Course } from '../../types'
 interface Props {
   /** null — заводим новый курс */
   course: Course | null
+  /** весь список — чтобы не завести второй такой же курс */
+  courses: Course[]
   usedColors: string[]
   onCancel: () => void
   onSave: (course: Course) => void
 }
 
-export function CourseModal({ course, usedColors, onCancel, onSave }: Props) {
+export function CourseModal({ course, courses, usedColors, onCancel, onSave }: Props) {
   const [title, setTitle] = useState(course?.title ?? '')
   const [by, setBy] = useState(course?.platform ?? '')
   const [color, setColor] = useState(course?.color ?? PAL.find((c) => !usedColors.includes(c)) ?? PAL[2]!)
   const [sections, setSections] = useState(course ? course.sections.map((s) => s.text).join('\n') : '')
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
 
   const submit = () => {
     const t = title.trim()
     if (!t) return setError('Напиши название')
+    const sameName = findDuplicate(t, courses.filter((c) => c.id !== course?.id).map((c) => c.title))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в учёбе`)
+    }
 
     const list = sections
       .split('\n')
@@ -106,6 +116,7 @@ export function CourseModal({ course, usedColors, onCancel, onSave }: Props) {
         </div>
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

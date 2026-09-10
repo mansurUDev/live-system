@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
+import { InlineNotice } from './InlineNotice'
 import { CAT_KEYS, CATS, CURRENCIES, MAX_STEPS, MAX_STEP_TEXT, MAX_NAME, MAX_UNIT, PAL } from '../../constants'
 import { makeSector } from '../../logic/defaults'
 import { parseQuickAmounts } from '../../logic/normalize'
+import { findDuplicate } from '../../logic/text'
 import { uid } from '../../logic/uid'
 import { btnAccent, btnGhost, C, chipBtn, errText, fieldLabel, input, swatch } from '../../theme'
 import type { Category, CurrencyCode, Sector, SectorKind } from '../../types'
@@ -20,11 +22,13 @@ const CAT_OPTIONS: { key: Category | null; label: string }[] = [
 
 interface Props {
   usedColors: string[]
+  /** уже заведённые сферы и цели — чтобы не завести вторую такую же */
+  sectors: Sector[]
   onCancel: () => void
   onCreate: (sector: Sector) => void
 }
 
-export function SectorModal({ usedColors, onCancel, onCreate }: Props) {
+export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) {
   const [kind, setKind] = useState<SectorKind>('sphere')
   const [name, setName] = useState('')
   const [color, setColor] = useState(
@@ -38,10 +42,16 @@ export function SectorModal({ usedColors, onCancel, onCreate }: Props) {
   const [stepsText, setStepsText] = useState('')
   const [cat, setCat] = useState<Category | null>(null)
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
 
   const submit = () => {
     const trimmed = name.trim()
     if (!trimmed) return setError('Напиши название')
+    const sameName = findDuplicate(trimmed, sectors.map((x) => x.name))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в колесе`)
+    }
 
     const seed = {
       id: uid('s'),
@@ -303,6 +313,7 @@ export function SectorModal({ usedColors, onCancel, onCreate }: Props) {
         </div>
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

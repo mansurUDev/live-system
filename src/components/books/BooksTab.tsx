@@ -179,6 +179,7 @@ export function BooksTab({ focus }: { focus?: string | null }) {
       {form && (
         <BookModal
           book={form.book}
+          books={lib.books}
           usedColors={usedColors}
           onCancel={() => setForm(null)}
           onSave={(book) => {

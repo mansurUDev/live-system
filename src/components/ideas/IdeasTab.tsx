@@ -4,6 +4,7 @@ import { useAuth } from '../../state/AuthProvider'
 import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { deleteImage } from '../../state/media'
+import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -73,6 +74,12 @@ export function IdeasTab() {
   const toBook = (idea: Idea) => {
     if (state.doc.lib.books.length >= MAX_BOOKS) {
       toast('Слишком много книг — заверши или убери лишние')
+      return
+    }
+    const dup = findDuplicate(idea.title, state.doc.lib.books.map((b) => b.title))
+    if (dup) {
+      // формы здесь нет, показать нечего — остаётся тост
+      toast(`«${dup}» уже есть в «Книгах» — идея осталась на месте`)
       return
     }
     const { books, courses, videos, shows } = state.doc.lib
@@ -243,6 +250,7 @@ export function IdeasTab() {
       {editing && (
         <IdeaModal
           idea={editing.idea}
+          ideas={ideas}
           usedCategories={categories}
           onCancel={() => setEditing(null)}
           onCreate={(idea) => {

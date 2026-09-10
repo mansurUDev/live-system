@@ -342,6 +342,7 @@ export function WatchTab() {
 
       {showForm && (
         <ShowModal
+          shows={lib.shows}
           usedColors={usedColors}
           customKinds={kinds.filter((k) => !(SHOW_KINDS as readonly string[]).includes(k))}
           onCancel={() => setShowForm(false)}
@@ -354,6 +355,7 @@ export function WatchTab() {
 
       {editing && (
         <ShowModal
+          shows={lib.shows}
           usedColors={usedColors}
           customKinds={kinds.filter((k) => !(SHOW_KINDS as readonly string[]).includes(k))}
           initial={editing}

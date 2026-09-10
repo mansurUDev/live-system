@@ -267,6 +267,7 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
 
       {form && (
         <HabitModal
+          habits={habits}
           habit={form.habit}
           usedColors={habits.map((h) => h.color)}
           onCancel={() => setForm(null)}

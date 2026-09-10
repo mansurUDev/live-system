@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
+import { InlineNotice } from './InlineNotice'
 import { CAT_KEYS, CATS, MAX_ACT_NAME, PAL } from '../../constants'
 import { mergeAct } from '../../logic/actLayout'
+import { findDuplicate } from '../../logic/text'
 import { uid } from '../../logic/uid'
 import { plural } from '../../logic/time'
 import {
@@ -38,6 +40,7 @@ export function ActModal({ act, acts, entries, onCancel, onSave, onDelete }: Pro
     act?.nextId && acts.some((a) => a.id === act.nextId) ? act.nextId : null,
   )
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const usageCount = act ? entries.filter((e) => e.actId === act.id).length : 0
@@ -46,6 +49,11 @@ export function ActModal({ act, acts, entries, onCancel, onSave, onDelete }: Pro
   const submit = () => {
     const trimmed = name.trim()
     if (!trimmed) return setError('Напиши название')
+    const sameName = findDuplicate(trimmed, acts.filter((a) => a.id !== act?.id).map((a) => a.name))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть среди кнопок`)
+    }
     onSave(
       mergeAct(act, {
         id: act?.id ?? uid('act'),
@@ -147,6 +155,7 @@ export function ActModal({ act, acts, entries, onCancel, onSave, onDelete }: Pro
         </div>
       )}
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

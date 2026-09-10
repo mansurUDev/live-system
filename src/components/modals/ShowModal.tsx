@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { MAX_SHOW_KIND, PAL, SHOW_KIND_LABELS, SHOW_KINDS } from '../../constants'
 import { cleanShareUrl } from '../../logic/links'
+import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import { btnAccent, btnGhost, C, chipBtn, errText, fieldLabel, input, swatch } from '../../theme'
+import { InlineNotice } from './InlineNotice'
 import type { Show } from '../../types'
 
 interface Props {
   usedColors: string[]
+  /** весь список — чтобы не завести вторую такую же запись; досмотренные тоже считаются */
+  shows: Show[]
   /** запись для правки; без неё модалка создаёт новую */
   initial?: Show
   /** заготовка из «Поделиться»: название и ссылка */
@@ -18,7 +22,7 @@ interface Props {
   onSave: (show: Show) => void
 }
 
-export function ShowModal({ usedColors, initial, prefill, customKinds = [], onCancel, onSave }: Props) {
+export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [], onCancel, onSave }: Props) {
   // категория берётся из правки, затем из догадки «Поделиться», иначе фильм
   const seedKind = initial?.kind ?? prefill?.kind ?? 'film'
   const builtinInitial = (SHOW_KINDS as readonly string[]).includes(seedKind)
@@ -31,6 +35,10 @@ export function ShowModal({ usedColors, initial, prefill, customKinds = [], onCa
   )
   const [link, setLink] = useState(initial?.link ?? prefill?.link ?? '')
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
+
+  // при правке сама запись дублем себе не считается
+  const others = shows.filter((s) => s.id !== initial?.id)
 
   const submit = () => {
     const t = title.trim()
@@ -38,6 +46,18 @@ export function ShowModal({ usedColors, initial, prefill, customKinds = [], onCa
     if (custom !== null && !custom.trim()) return setError('Напиши свою категорию')
     const k = custom !== null ? custom.trim().slice(0, MAX_SHOW_KIND) : kind
     const cleanLink = link.trim() ? cleanShareUrl(link.trim()) : ''
+
+    const sameName = findDuplicate(t, others.map((s) => s.title))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в списке`)
+    }
+    // ссылка вторая по надёжности примета: название могли записать иначе
+    const sameLink = cleanLink ? others.find((s) => s.link && cleanShareUrl(s.link) === cleanLink) : null
+    if (sameLink) {
+      setError('')
+      return setDup(`Эта ссылка уже есть в списке — «${sameLink.title}»`)
+    }
     onSave(initial ? { ...initial, title: t, kind: k, color, link: cleanLink } : A.newShow(t, k, color, cleanLink))
   }
 
@@ -134,6 +154,7 @@ export function ShowModal({ usedColors, initial, prefill, customKinds = [], onCa
         </div>
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

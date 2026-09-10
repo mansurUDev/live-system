@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
+import { InlineNotice } from './InlineNotice'
 import { MAX_HABIT_NAME, MAX_HABIT_NOTE, PAL } from '../../constants'
 import { hasLink } from '../../logic/richText'
+import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import {
   btnAccent,
@@ -30,24 +32,32 @@ const RISK_PRESETS = [15, 21, 22, 23, 0]
 interface Props {
   /** null — создаём новую */
   habit: Habit | null
+  /** весь список — чтобы не завести вторую такую же привычку */
+  habits: Habit[]
   usedColors: string[]
   onCancel: () => void
   onSave: (habit: Habit) => void
   onDelete: (id: string) => void
 }
 
-export function HabitModal({ habit, usedColors, onCancel, onSave, onDelete }: Props) {
+export function HabitModal({ habit, habits, usedColors, onCancel, onSave, onDelete }: Props) {
   const [type, setType] = useState<HabitType>(habit?.type ?? 'do')
   const [name, setName] = useState(habit?.name ?? '')
   const [color, setColor] = useState(habit?.color ?? PAL.find((c) => !usedColors.includes(c)) ?? PAL[1])
   const [riskHour, setRiskHour] = useState<number | null>(habit?.riskHour ?? null)
   const [note, setNote] = useState(habit?.note ?? '')
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const submit = () => {
     const trimmed = name.trim()
     if (!trimmed) return setError('Напиши название')
+    const sameName = findDuplicate(trimmed, habits.filter((h) => h.id !== habit?.id).map((h) => h.name))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в привычках`)
+    }
 
     // тип у заведённой привычки не меняем: у «делаю» и «держусь без» разные
     // счётчики, и подмена обнулила бы накопленное
@@ -190,6 +200,7 @@ export function HabitModal({ habit, usedColors, onCancel, onSave, onDelete }: Pr
         )}
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

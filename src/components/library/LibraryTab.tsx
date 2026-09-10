@@ -184,6 +184,7 @@ export function LibraryTab() {
 
       {courseForm && (
         <CourseModal
+          courses={lib.courses}
           course={courseForm.course}
           usedColors={usedColors}
           onCancel={() => setCourseForm(null)}

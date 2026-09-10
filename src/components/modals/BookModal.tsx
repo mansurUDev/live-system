@@ -3,19 +3,23 @@ import { Modal } from './Modal'
 import { PAL } from '../../constants'
 import { cleanShareUrl, isHttpUrl } from '../../logic/links'
 import { fmtAudio, parseAudio } from '../../logic/library'
+import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import { btnAccent, btnGhost, C, errText, fieldLabel, input, swatch } from '../../theme'
+import { InlineNotice } from './InlineNotice'
 import type { Book } from '../../types'
 
 interface Props {
   /** null — создаём новую книгу */
   book: Book | null
+  /** весь список — чтобы не завести вторую такую же книгу */
+  books: Book[]
   usedColors: string[]
   onCancel: () => void
   onSave: (book: Book) => void
 }
 
-export function BookModal({ book, usedColors, onCancel, onSave }: Props) {
+export function BookModal({ book, books, usedColors, onCancel, onSave }: Props) {
   const [title, setTitle] = useState(book?.title ?? '')
   const [by, setBy] = useState(book?.author ?? '')
   const [color, setColor] = useState(book?.color ?? PAL.find((c) => !usedColors.includes(c)) ?? PAL[2]!)
@@ -23,10 +27,17 @@ export function BookModal({ book, usedColors, onCancel, onSave }: Props) {
   const [audio, setAudio] = useState(book && book.audioTotal > 0 ? fmtAudio(book.audioTotal) : '')
   const [link, setLink] = useState(book?.audioLink ?? '')
   const [error, setError] = useState('')
+  const [dup, setDup] = useState<string | null>(null)
 
   const submit = () => {
     const t = title.trim()
     if (!t) return setError('Напиши название')
+
+    const sameName = findDuplicate(t, books.filter((b) => b.id !== book?.id).map((b) => b.title))
+    if (sameName) {
+      setError('')
+      return setDup(`«${sameName}» уже есть в книгах`)
+    }
 
     const parsedPages = pages.trim() ? parseInt(pages.replace(/\s/g, ''), 10) : 0
     // на создании объём обязателен — без него нет ни прогресса, ни плана по прочтению;
@@ -143,6 +154,7 @@ export function BookModal({ book, usedColors, onCancel, onSave }: Props) {
         </div>
       </div>
 
+      {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
     </Modal>
   )

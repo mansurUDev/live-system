@@ -248,6 +248,25 @@ export const errText: CSSProperties = {
   marginTop: 10,
 }
 
+/**
+ * Заметное, но не тревожное сообщение в форме — например «такая запись уже
+ * есть». Не ошибка ввода: человек всё написал правильно, просто это уже
+ * записано, поэтому не красный, а янтарный.
+ */
+export const noticeBox: CSSProperties = {
+  display: 'flex',
+  gap: 10,
+  alignItems: 'flex-start',
+  marginTop: 12,
+  padding: '9px 11px',
+  borderRadius: 10,
+  border: '1px solid rgba(251,191,36,.45)',
+  background: 'rgba(251,191,36,.10)',
+  color: C.textBright,
+  fontSize: 13.5,
+  lineHeight: 1.45,
+}
+
 /** Основной контейнер страницы; на телефоне поля уже — контенту нужна ширина */
 export function pageStyle(mobile = false): CSSProperties {
   return {

@@ -91,6 +91,7 @@ export function WheelTab({ focus }: { focus?: string | null }) {
 
       {adding && (
         <SectorModal
+          sectors={sectors}
           usedColors={sectors.map((s) => s.color)}
           onCancel={() => setAdding(false)}
           onCreate={(sector) => {

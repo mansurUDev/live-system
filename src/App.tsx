@@ -215,6 +215,7 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 
       {share && shareTo === 'show' && (
         <ShowModal
+          shows={lib.shows}
           usedColors={[...lib.books, ...lib.courses, ...lib.videos, ...lib.shows].map((x) => x.color)}
           prefill={{ title: share.title, link: share.url, kind: guessShowKind(share.url) }}
           onCancel={closeShare}
@@ -229,6 +230,7 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
       {share && shareTo === 'idea' && (
         <IdeaModal
           idea={null}
+          ideas={state.doc.ideas}
           prefillLink={share.url}
           usedCategories={[...new Set(state.doc.ideas.map((i) => i.category))]}
           onCancel={closeShare}
