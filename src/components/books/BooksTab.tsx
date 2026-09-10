@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { MAX_BOOKS } from '../../constants'
 import { copyText } from '../../logic/clipboard'
+import { moveTo } from '../../logic/listOrder'
 import { useData } from '../../state/DataProvider'
 import { useNow } from '../../state/NowProvider'
 import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
+import { useListDrag } from '../../hooks/useListDrag'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { pageStyle } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
@@ -35,6 +37,22 @@ export function BooksTab({ focus }: { focus?: string | null }) {
   const [form, setForm] = useState<BookForm>(null)
   const [finishing, setFinishing] = useState<Finishing>(null)
   const menu = useContextMenu<Book>()
+
+  const scope = useMemo(() => lib.books.map((b) => b.id), [lib.books])
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const ghostRef = useRef<HTMLDivElement | null>(null)
+
+  const drag = useListDrag({
+    ids: scope,
+    scopeRef: listRef,
+    ghostRef,
+    onDrop: (id, index) => dispatch(A.moveBook(id, index)),
+  })
+
+  // пока карточку тянут, список показывает итог заранее — той же функцией,
+  // которой потом сработает редьюсер, поэтому превью и результат не разойдутся
+  const shown = useMemo(() => (drag ? moveTo(lib.books, scope, drag.id, drag.index) : lib.books), [lib.books, scope, drag])
+  const dragged = drag ? lib.books.find((b) => b.id === drag.id) : null
 
   // цвета делятся со всей библиотекой, чтобы карточки не повторялись между вкладками
   const usedColors = [...lib.books, ...lib.courses, ...lib.videos, ...lib.shows].map((x) => x.color)
@@ -91,10 +109,15 @@ export function BooksTab({ focus }: { focus?: string | null }) {
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Shelf title="Книги" subtitle="страница и минута аудио — обе позиции одной книги" onAdd={openAdd} />
       {lib.books.length ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {lib.books.map((b) => (
+        <div ref={listRef} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {shown.map((b) => (
             <FocusFlash key={b.id} active={focus === b.id}>
-            <div className="ctx-target" {...menu.bind(b)}>
+            <div
+              data-drag-id={b.id}
+              className="ctx-target"
+              {...menu.bind(b)}
+              style={{ opacity: drag?.id === b.id ? 0.25 : 1, transition: 'opacity .12s ease' }}
+            >
             <BookCard
               book={b}
               open={openId === b.id}
@@ -115,6 +138,34 @@ export function BooksTab({ focus }: { focus?: string | null }) {
       )}
 
       <DoneShelf items={done} title="Прочитано" now={now} onReturn={returnDone} onDelete={deleteDone} />
+
+      {dragged && drag && (
+        <div
+          ref={ghostRef}
+          style={{
+            position: 'fixed',
+            left: drag.grabRect.left,
+            top: drag.grabRect.top,
+            width: drag.grabRect.width,
+            pointerEvents: 'none',
+            zIndex: 60,
+            opacity: 0.95,
+            filter: 'drop-shadow(0 10px 24px rgba(0,0,0,.55))',
+          }}
+        >
+          <BookCard
+            book={dragged}
+            open={false}
+            onToggle={() => {}}
+            onSave={() => {}}
+            onNote={() => {}}
+            onEdit={() => {}}
+            onCopyLink={() => {}}
+            onFinish={() => {}}
+            onDelete={() => {}}
+          />
+        </div>
+      )}
 
       {menu.state &&
         (() => {

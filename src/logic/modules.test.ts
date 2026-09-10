@@ -479,6 +479,27 @@ describe('библиотека', () => {
     ...patch,
   })
 
+  it('updatedAt книги у старого документа берётся из startedAt, явный сохраняется', () => {
+    const old = normalize(
+      { sectors: [], lib: { books: [{ title: 'Старая книга', startedAt: '2026-01-01T00:00:00.000Z' }] } },
+      NOW,
+    )
+    expect(old.lib.books[0]!.updatedAt).toBe('2026-01-01T00:00:00.000Z')
+
+    const fresh = normalize(
+      {
+        sectors: [],
+        lib: {
+          books: [
+            { title: 'Свежая правка', startedAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-02-15T12:00:00.000Z' },
+          ],
+        },
+      },
+      NOW,
+    )
+    expect(fresh.lib.books[0]!.updatedAt).toBe('2026-02-15T12:00:00.000Z')
+  })
+
   it('разбирает позицию аудио в двух форматах', () => {
     expect(parseAudio('3:15')).toBe(195)
     expect(parseAudio('45')).toBe(45)

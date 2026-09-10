@@ -61,8 +61,30 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
     <div style={plainCard({ padding: '13px 15px' })}>
       <div
         onClick={onToggle}
-        style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}
+        style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}
       >
+        {/* ручка: тянуть можно только за неё — остальная карточка раскрывается по клику */}
+        <span
+          data-drag-handle
+          aria-hidden
+          title="Перетащить"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            marginTop: 1,
+            width: 16,
+            flex: 'none',
+            alignSelf: 'stretch',
+            color: C.faint,
+            fontSize: 13,
+            lineHeight: '20px',
+            textAlign: 'center',
+            cursor: 'grab',
+            touchAction: 'none',
+            userSelect: 'none',
+          }}
+        >
+          ⠿
+        </span>
         <span style={chipSquare(book.color)} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
@@ -217,7 +239,10 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
 
           <NotesBlock notes={book.notes} onAdd={onNote} now={now} />
 
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>начата {fmtD(book.startedAt, now)}</div>
+          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>
+            начата {fmtD(book.startedAt, now)}
+            {book.updatedAt > book.startedAt && ` · обновлена ${fmtD(book.updatedAt, now)}`}
+          </div>
         </div>
       )}
     </div>

@@ -6,7 +6,8 @@ import { normalize } from '../logic/normalize'
 import { runningEntry } from '../logic/segs'
 import { localDateKey } from '../logic/time'
 import { pct } from '../logic/pct'
-import type { Doc, Idea, Sector, Show, Video } from '../types'
+import { MAX_BOOKS } from '../constants'
+import type { Book, Doc, Idea, Sector, Show, Video } from '../types'
 
 const NOW = new Date('2026-03-15T12:00:00').getTime()
 
@@ -547,6 +548,90 @@ describe('полка «Смотреть»', () => {
     const s = run(before, { type: 'deleteLibItem', kind: 'show', id: 'sh1', now: NOW })
     expect(s.doc.lib.shows.map((x) => x.id)).toEqual(['sh2'])
     expect(s.doc.lib.videos).toBe(before.doc.lib.videos)
+  })
+})
+
+describe('книги — свежее сверху и ручной порядок', () => {
+  const book = (over: Partial<Book> = {}): Book => ({
+    id: 'b1',
+    title: 'Атомные привычки',
+    author: 'Джеймс Клир',
+    color: '#22d3ee',
+    pageCur: 0,
+    pageTotal: 300,
+    audioCur: 0,
+    audioTotal: 0,
+    audioLink: '',
+    excerpt: '',
+    targetDate: '',
+    notes: [],
+    startedAt: '2026-08-01T00:00:00.000Z',
+    updatedAt: '2026-08-01T00:00:00.000Z',
+    ...over,
+  })
+  const withBooks = (books: Book[]) => stateWith({ lib: { ...defaultDoc(NOW).lib, books } })
+
+  it('saveBook штампует updatedAt и поднимает книгу наверх', () => {
+    const later = NOW + 60_000
+    const b1 = book()
+    const b2 = book({ id: 'b2', title: 'Выгорание' })
+    let s = withBooks([b1, b2])
+    s = run(s, { type: 'saveBook', book: { ...b2, pageCur: 40 }, now: later })
+    expect(s.doc.lib.books.map((b) => b.id)).toEqual(['b2', 'b1'])
+    expect(s.doc.lib.books[0]!.updatedAt).toBe(new Date(later).toISOString())
+    // соседнюю книгу правка не трогает
+    expect(s.doc.lib.books[1]!.updatedAt).toBe(b1.updatedAt)
+  })
+
+  it('новая книга встаёт первой; при переполнении не добавляется', () => {
+    let s = withBooks([book()])
+    s = run(s, { type: 'saveBook', book: book({ id: 'b2', title: 'Новая' }), now: NOW })
+    expect(s.doc.lib.books.map((b) => b.id)).toEqual(['b2', 'b1'])
+
+    const full = withBooks(Array.from({ length: MAX_BOOKS }, (_, i) => book({ id: 'b' + i })))
+    const after = run(full, { type: 'saveBook', book: book({ id: 'over' }), now: NOW })
+    expect(after.doc.lib.books).toHaveLength(MAX_BOOKS)
+    expect(after.doc.lib.books.some((b) => b.id === 'over')).toBe(false)
+  })
+
+  it('addNote поднимает книгу наверх, курс остаётся на месте', () => {
+    const later = NOW + 60_000
+    let s = withBooks([book(), book({ id: 'b2' })])
+    s = run(s, { type: 'addNote', kind: 'book', id: 'b2', note: { d: new Date(later).toISOString(), text: 'мысль' }, now: later })
+    expect(s.doc.lib.books.map((b) => b.id)).toEqual(['b2', 'b1'])
+    expect(s.doc.lib.books[0]!.notes[0]!.text).toBe('мысль')
+    expect(s.doc.lib.books[0]!.updatedAt).toBe(new Date(later).toISOString())
+  })
+
+  it('moveBook переставляет по индексу', () => {
+    const s = run(withBooks([book(), book({ id: 'b2' }), book({ id: 'b3' })]), {
+      type: 'moveBook',
+      id: 'b3',
+      index: 0,
+      now: NOW,
+    })
+    expect(s.doc.lib.books.map((b) => b.id)).toEqual(['b3', 'b1', 'b2'])
+  })
+
+  it('«Отменить» возвращает книгу на прежнее место, а с полки — наверх', () => {
+    const b2 = book({ id: 'b2' })
+    const restored = run(withBooks([book(), book({ id: 'b3' })]), {
+      type: 'restore',
+      target: 'books',
+      item: b2,
+      index: 1,
+      now: NOW,
+    })
+    expect(restored.doc.lib.books.map((b) => b.id)).toEqual(['b1', 'b2', 'b3'])
+
+    const back = run(withBooks([book()]), {
+      type: 'returnDone',
+      doneId: 'ld1',
+      target: 'books',
+      item: b2,
+      now: NOW,
+    })
+    expect(back.doc.lib.books.map((b) => b.id)).toEqual(['b2', 'b1'])
   })
 })
 
