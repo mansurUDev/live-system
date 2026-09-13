@@ -20,6 +20,8 @@ import {
   MAX_IDEA_TEXT,
   MAX_IDEA_TITLE,
   MAX_IDEAS,
+  MAX_LEVEL_CHECKS,
+  MAX_LEVEL_TEXT,
   MAX_LIB_DONE,
   MAX_MANDATORY,
   MAX_NOTE_TEXT,
@@ -36,6 +38,8 @@ import {
   MAX_SHOWS,
   MAX_SLIPS,
   MAX_SLIP_WHY,
+  MAX_STUDY_DAYS,
+  MAX_STUDY_NOTE,
   MAX_TITLE,
   MAX_VIDEO_NOTE,
   MAX_VIDEO_URL,
@@ -45,6 +49,7 @@ import {
   PAL,
   SHOW_KINDS,
 } from '../constants'
+import { ROADMAP_IDS } from '../roadmap'
 import { monthKeyOf } from './time'
 import type {
   Book,
@@ -55,6 +60,7 @@ import type {
   Idea,
   IdeaCheck,
   IdeaLink,
+  LevelCheck,
   Library,
   LibDone,
   LibNote,
@@ -63,6 +69,8 @@ import type {
   Reminder,
   Show,
   Slip,
+  Study,
+  StudyDay,
   Video,
 } from '../types'
 
@@ -484,4 +492,51 @@ export function normIdeas(x: unknown, nowIso: string): Idea[] {
       createdAt: iso(it.createdAt, nowIso),
     }
   })
+}
+
+/* ── саморазвитие: роадмап и английский ─────────────────────────────── */
+
+export function emptyStudy(): Study {
+  return { roadmap: {}, english: {}, levels: [], startedAt: '' }
+}
+
+/** Пустой день — без отметок и заметки — не хранится: normalize остаётся неподвижной точкой */
+export function isEmptyStudyDay(d: StudyDay): boolean {
+  return !d.grammar && !d.speak && !d.input && !d.note
+}
+
+export function normStudy(x: unknown, nowIso: string): Study {
+  if (!x || typeof x !== 'object') return emptyStudy()
+  const s = obj(x)
+
+  const roadmap: Record<string, string> = {}
+  for (const [k, v] of Object.entries(obj(s.roadmap))) {
+    // отметка по незнакомой теме — от переименованной или удалённой темы, ей не место в документе
+    if (!ROADMAP_IDS.has(k)) continue
+    roadmap[k] = iso(v, nowIso)
+  }
+
+  const days: [string, StudyDay][] = []
+  for (const [k, v] of Object.entries(obj(s.english))) {
+    if (!DAY_KEY_RE.test(k)) continue
+    const d = obj(v)
+    const day: StudyDay = { grammar: !!d.grammar, speak: !!d.speak, input: !!d.input, note: str(d.note, MAX_STUDY_NOTE) }
+    if (isEmptyStudyDay(day)) continue
+    days.push([k, day])
+  }
+  const english = Object.fromEntries(days.sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-MAX_STUDY_DAYS))
+
+  const levels: LevelCheck[] = Array.isArray(s.levels)
+    ? s.levels.slice(0, MAX_LEVEL_CHECKS).map((raw, i) => {
+        const l = obj(raw)
+        return {
+          id: str(l.id, 60, 'lv' + i),
+          d: dayKey(l.d) || nowIso.slice(0, 10),
+          test: str(l.test, MAX_LEVEL_TEXT, 'Замер'),
+          result: str(l.result, MAX_LEVEL_TEXT),
+        }
+      })
+    : []
+
+  return { roadmap, english, levels, startedAt: dayKey(s.startedAt) }
 }

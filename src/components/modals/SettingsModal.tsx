@@ -3,7 +3,7 @@ import { MoneyField } from '../finance/MoneyField'
 import { CURRENCIES, PREMIUM_STYLES } from '../../constants'
 import { useData } from '../../state/DataProvider'
 import { A } from '../../state/actions'
-import { btnGhost, C, chipBtn, fieldLabel } from '../../theme'
+import { fs, btnGhost, C, chipBtn, fieldLabel } from '../../theme'
 import { askDevices } from '../../devices'
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
@@ -29,7 +29,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           {CURRENCIES.map((c) => (
             <button
               key={c.code}
-              style={chipBtn(currency === c.code, '#fbbf24')}
+              style={chipBtn(currency === c.code, 'var(--accent)')}
               onClick={() => dispatch(A.patchDoc({ currency: c.code }))}
             >
               {c.label}
@@ -42,19 +42,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <div style={fieldLabel}>Вкладка «Смотреть»</div>
         <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 6 }}>
           <button
-            style={chipBtn(!hideWatch, '#22d3ee')}
+            style={chipBtn(!hideWatch, 'var(--accent)')}
             onClick={() => dispatch(A.patchDoc({ hideWatch: false }))}
           >
             показывать
           </button>
           <button
-            style={chipBtn(hideWatch, '#22d3ee')}
+            style={chipBtn(hideWatch, 'var(--accent)')}
             onClick={() => dispatch(A.patchDoc({ hideWatch: true }))}
           >
             прятать
           </button>
         </div>
-        <div style={{ fontSize: 12.5, color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
+        <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
           Полка с фильмами спрятана по умолчанию: её не видно ни в панели, ни в меню. Открыть —
           нажатием на точку слева от заголовка «Система жизни», а на большом экране ещё и на слово
           «баланса» под ним. Книг и учёбы (курсы, видео) это не затрагивает: они видны всегда.
@@ -74,7 +74,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        <div style={{ fontSize: 12.5, color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
+        <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
           Рамка карточек «Смотреть», у которых «хочу: 10». Цвет чипа — сам стиль.
         </div>
       </div>
@@ -94,7 +94,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <div style={{ fontSize: 12.5, color: C.faint, marginTop: 14, lineHeight: 1.5 }}>
+      <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 14, lineHeight: 1.5 }}>
         У валюты-основы курс 1, у остальных — её цена в этой основе. Скажем, при основе в сумах
         доллару ставится 12500. По этим курсам расходы в чужой валюте сводятся к валюте
         отображения в дневном лимите и итогах.

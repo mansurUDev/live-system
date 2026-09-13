@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { showKindLabel } from '../../constants'
 import { fmtD } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteLink,
@@ -16,6 +16,7 @@ import {
   premiumCard,
 } from '../../theme'
 import type { Show } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   show: Show
@@ -82,13 +83,13 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
       >
         <span style={chipSquare(show.color)} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
+          <div style={{ fontSize: fs(16), fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
             {show.title}
           </div>
-          <div style={{ fontSize: 13, color: C.muted, marginTop: 1 }}>
+          <div style={{ fontSize: fs(13), color: C.muted, marginTop: 1 }}>
             {showKindLabel(show.kind)} · {finished ? `просмотрено ${fmtD(show.finishedAt!, now)}` : positionText}
             {show.rating > 0 && (
-              <span style={{ color: '#fbbf24', marginLeft: 7 }}>★ {show.rating}</span>
+              <span style={{ color: 'var(--accent)', marginLeft: 7 }}><Icon name="star" size={12} fluid filled /> {show.rating}</span>
             )}
             {!finished && show.priority > 0 && (
               <span style={{ fontFamily: MONO, color: C.faint, marginLeft: 7 }}>хочу: {show.priority}</span>
@@ -100,7 +101,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                 marginTop: 7,
                 paddingLeft: 9,
                 borderLeft: `2px solid ${show.color}88`,
-                fontSize: 13.5,
+                fontSize: fs(13.5),
                 color: C.text,
                 fontStyle: 'italic',
                 overflowWrap: 'anywhere',
@@ -129,21 +130,21 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
             flex: 'none',
             width: 26,
             height: 26,
-            border: '1px solid rgba(148,163,184,.3)',
+            border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
             borderRadius: 7,
             background: 'none',
             color: C.faint,
-            fontSize: 13,
+            fontSize: fs(13),
             cursor: 'pointer',
             padding: 0,
           }}
         >
-          {finished || show.dropped ? '↩' : '✕'}
+          <Icon name={finished || show.dropped ? 'undo' : 'x'} size={15} />
         </button>
       </div>
 
       {open && (
-        <div style={{ marginTop: 14, borderTop: '1px dashed rgba(148,163,184,.25)', paddingTop: 12 }}>
+        <div style={{ marginTop: 14, borderTop: '1px dashed color-mix(in srgb, var(--muted) 25%, transparent)', paddingTop: 12 }}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {!isFilm && !finished && (
               <>
@@ -208,7 +209,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={savePosition}>
+            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={savePosition}>
               {finished ? 'Сохранить' : 'Сохранить позицию'}
             </button>
             <button className="h-ghost-bright" style={btnCancelSm} onClick={finished ? onUnfinish : onFinish}>
@@ -218,7 +219,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
               <>
                 {/* копия ссылки нужнее перехода: внешний браузер открывает её без входа в аккаунт */}
                 <button className="h-ghost-bright" style={btnCancelSm} onClick={onCopyLink}>
-                  ⧉ Ссылка
+                  <Icon name="copy" size={13} fluid /> Ссылка
                 </button>
                 <a
                   href={show.link}
@@ -227,7 +228,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
                   className="h-ghost-bright"
                   style={{ ...btnCancelSm, textDecoration: 'none', display: 'inline-block' }}
                 >
-                  Смотреть ↗
+                  Смотреть <Icon name="external" size={13} fluid />
                 </a>
               </>
             )}
@@ -248,7 +249,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
             )}
           </div>
 
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 10 }}>
             добавлено {fmtD(show.startedAt, now)}
             {finished && ` · просмотрено ${fmtD(show.finishedAt!, now)}`}
           </div>

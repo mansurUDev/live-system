@@ -8,7 +8,7 @@ import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { btnAccent, C, pageStyle, plainCard } from '../../theme'
+import { fs, btnAccent, C, pageStyle, plainCard } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { HabitModal } from '../modals/HabitModal'
@@ -96,22 +96,22 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
     if (t.kind === 'reminder') {
       const r = t.reminder
       return [
-        { icon: '✔', label: 'Готово', onClick: () => { dispatch(A.markReminderDone(r.id)); toast('Отмечено — отсчёт пошёл заново') } },
-        { icon: '✎', label: 'Редактировать', onClick: () => setReminderForm({ reminder: r }) },
+        { icon: 'check', label: 'Готово', onClick: () => { dispatch(A.markReminderDone(r.id)); toast('Отмечено — отсчёт пошёл заново') } },
+        { icon: 'pencil', label: 'Редактировать', onClick: () => setReminderForm({ reminder: r }) },
         'sep',
-        { icon: '🗑', label: 'Удалить', danger: true, onClick: () => deleteReminder(r) },
+        { icon: 'trash', label: 'Удалить', danger: true, onClick: () => deleteReminder(r) },
       ]
     }
     const h = t.habit
     return [
       ...(h.type === 'do'
-        ? [{ icon: '✔', label: isDoneToday(h, now) ? 'Снять отметку' : 'Отметить сегодня', onClick: () => toggle(h) }]
+        ? [{ icon: 'check', label: isDoneToday(h, now) ? 'Снять отметку' : 'Отметить сегодня', onClick: () => toggle(h) } satisfies CtxEntry]
         : []),
       // срыв — только через форму с причиной: журнал без «почему» бесполезен
-      ...(h.type === 'quit' ? [{ icon: '✕', label: 'Сорвался…', onClick: () => setConfirmId(h.id) }] : []),
-      { icon: '✎', label: 'Редактировать', onClick: () => setForm({ habit: h }) },
+      ...(h.type === 'quit' ? [{ icon: 'x', label: 'Сорвался…', onClick: () => setConfirmId(h.id) } satisfies CtxEntry] : []),
+      { icon: 'pencil', label: 'Редактировать', onClick: () => setForm({ habit: h }) },
       'sep',
-      { icon: '🗑', label: 'Удалить', danger: true, onClick: () => deleteHabit(h) },
+      { icon: 'trash', label: 'Удалить', danger: true, onClick: () => deleteHabit(h) },
     ]
   }
 
@@ -119,11 +119,11 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 17, fontWeight: 600, color: C.textBright }}>Делаю каждый день</div>
-          <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>отметь — серия растёт</div>
+          <div style={{ fontSize: fs(17), fontWeight: 600, color: C.textBright }}>Делаю каждый день</div>
+          <div style={{ fontSize: fs(13), color: C.dim, marginTop: 2 }}>отметь — серия растёт</div>
         </div>
         <div style={{ flex: 1 }} />
-        <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={openNew}>
+        <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={openNew}>
           + Привычка
         </button>
       </div>
@@ -147,14 +147,14 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
           ))}
         </div>
       ) : (
-        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: 14 })}>
+        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: fs(14) })}>
           Пока пусто — добавь первую полезную привычку
         </div>
       )}
 
       <div style={{ marginTop: 6 }}>
-        <div style={{ fontSize: 17, fontWeight: 600, color: C.textBright }}>Держусь без</div>
-        <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>счётчик растёт сам — просто держись</div>
+        <div style={{ fontSize: fs(17), fontWeight: 600, color: C.textBright }}>Держусь без</div>
+        <div style={{ fontSize: fs(13), color: C.dim, marginTop: 2 }}>счётчик растёт сам — просто держись</div>
       </div>
 
       {quits.length ? (
@@ -184,7 +184,7 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
           ))}
         </div>
       ) : (
-        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: 14, lineHeight: 1.5 })}>
+        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: fs(14), lineHeight: 1.5 })}>
           Добавь привычку «держусь без» — счётчик начнёт расти с этой секунды
         </div>
       )}
@@ -192,8 +192,8 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
       {logs.length > 0 && (
         <>
           <div style={{ marginTop: 6 }}>
-            <div style={{ fontSize: 17, fontWeight: 600, color: C.textBright }}>Замеры</div>
-            <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>
+            <div style={{ fontSize: fs(17), fontWeight: 600, color: C.textBright }}>Замеры</div>
+            <div style={{ fontSize: fs(13), color: C.dim, marginTop: 2 }}>
               число без оценки — для того, что не полностью в твоей власти
             </div>
           </div>
@@ -214,14 +214,14 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
 
       <div style={{ marginTop: 6, display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 17, fontWeight: 600, color: C.textBright }}>Напоминания</div>
-          <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>
+          <div style={{ fontSize: fs(17), fontWeight: 600, color: C.textBright }}>Напоминания</div>
+          <div style={{ fontSize: fs(13), color: C.dim, marginTop: 2 }}>
             для того, что нужно делать не каждый день, а раз в период — обновить профиль, продлить
             подписку и т.п.
           </div>
         </div>
         <div style={{ flex: 1 }} />
-        <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={openNewReminder}>
+        <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={openNewReminder}>
           + Напоминание
         </button>
       </div>
@@ -245,7 +245,7 @@ export function HabitsTab({ focus }: { focus?: string | null }) {
           ))}
         </div>
       ) : (
-        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: 14, lineHeight: 1.5 })}>
+        <div style={plainCard({ padding: '20px 18px', color: C.faint, fontSize: fs(14), lineHeight: 1.5 })}>
           Например: «Обновить LinkedIn» или «Обновить профиль Upwork» — раз в месяц достаточно
         </div>
       )}

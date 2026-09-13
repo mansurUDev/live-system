@@ -137,15 +137,18 @@ export function clearCode(): void {
   }
 }
 
-const TABS: Tab[] = ['brief', 'wheel', 'track', 'habits', 'fin', 'books', 'lib', 'watch', 'an', 'arch', 'ideas']
+const TABS: Tab[] = [
+  'home', 'path', 'english', 'library', 'tools',
+  'brief', 'wheel', 'track', 'habits', 'fin', 'books', 'lib', 'watch', 'an', 'arch', 'ideas',
+]
 
 /** Последняя открытая вкладка — чтобы перезагрузка не выбрасывала в брифинг */
 export function readTab(): Tab {
   try {
     const raw = storage()?.getItem(TAB_KEY)
-    return TABS.includes(raw as Tab) ? (raw as Tab) : 'brief'
+    return TABS.includes(raw as Tab) ? (raw as Tab) : 'home'
   } catch {
-    return 'brief'
+    return 'home'
   }
 }
 

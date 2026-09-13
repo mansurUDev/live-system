@@ -45,7 +45,9 @@ export interface InstallEnv {
  */
 export function installHint(env: InstallEnv): InstallHint {
   if (env.standalone) return { kind: 'none' }
-  if (env.nativePromptReady) return { kind: 'native' }
+  // родное окно готово, но человек уже закрыл панель — не возвращаем её, пока не попросит сам;
+  // раньше отказ здесь не учитывался, и панель в Chrome не закрывалась вовсе
+  if (env.nativePromptReady && (env.forced || !env.dismissed)) return { kind: 'native' }
   if (env.isIos) {
     if (env.dismissed && !env.forced) return { kind: 'none' }
     return { kind: 'ios', inSafari: env.isSafari }

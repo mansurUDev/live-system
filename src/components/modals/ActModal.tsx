@@ -6,7 +6,7 @@ import { mergeAct } from '../../logic/actLayout'
 import { findDuplicate } from '../../logic/text'
 import { uid } from '../../logic/uid'
 import { plural } from '../../logic/time'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteConfirm,
@@ -136,7 +136,7 @@ export function ActModal({ act, acts, entries, onCancel, onSave, onDelete }: Pro
         <div style={{ marginTop: 13 }}>
           <div style={fieldLabel}>Обычно после неё идёт…</div>
           <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 6 }}>
-            <button style={chipBtn(nextId === null, '#94a3b8')} onClick={() => setNextId(null)}>
+            <button style={chipBtn(nextId === null, 'var(--muted)')} onClick={() => setNextId(null)}>
               нет
             </button>
             {chainTargets.map((a) => (
@@ -149,7 +149,7 @@ export function ActModal({ act, acts, entries, onCancel, onSave, onDelete }: Pro
       )}
 
       {confirmDelete && usageCount > 0 && (
-        <div style={{ marginTop: 12, fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+        <div style={{ marginTop: 12, fontSize: fs(13), color: C.muted, lineHeight: 1.5 }}>
           {usageCount} {plural(usageCount, 'запись', 'записи', 'записей')} по этой кнопке останутся в
           аналитике — они перейдут в категорию «Прочее».
         </div>

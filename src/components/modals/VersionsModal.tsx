@@ -9,7 +9,7 @@ import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { backupCurrent } from '../../state/storage'
 import { A } from '../../state/actions'
-import { btnAccent, btnGhost, C, MONO, plainCard } from '../../theme'
+import { fs, btnAccent, btnGhost, C, MONO, plainCard } from '../../theme'
 import type { Doc } from '../../types'
 
 type Loaded = { enabled: boolean; versions: VersionInfo[] } | null
@@ -136,10 +136,10 @@ function List({
             width: '100%',
             textAlign: 'left',
             fontFamily: 'inherit',
-            fontSize: 14,
+            fontSize: fs(14),
             color: C.text,
             background: 'none',
-            border: '1px solid rgba(148,163,184,.18)',
+            border: '1px solid color-mix(in srgb, var(--muted) 18%, transparent)',
             borderRadius: 10,
             padding: '10px 12px',
             cursor: busy ? 'default' : 'pointer',
@@ -149,7 +149,7 @@ function List({
             {when(v.savedAt)}
             {i === 0 && <span style={{ color: C.faint, marginLeft: 8 }}>текущая</span>}
           </span>
-          <span style={{ fontFamily: MONO, fontSize: 12, color: C.faint }}>{Math.round(v.bytes / 1024)} КБ</span>
+          <span style={{ fontFamily: MONO, fontSize: fs(12), color: C.faint }}>{Math.round(v.bytes / 1024)} КБ</span>
         </button>
       ))}
     </div>
@@ -160,11 +160,11 @@ function Preview({ picked, current }: { picked: NonNullable<Picked>; current: Do
   const diff = diffSummary(current, picked.doc)
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={{ fontSize: 15, color: C.textBright }}>Версия от {when(picked.info.savedAt)}</div>
-      <div style={plainCard({ padding: '12px 14px', marginTop: 10, fontSize: 14, color: C.textSoft, lineHeight: 1.6 })}>
+      <div style={{ fontSize: fs(15), color: C.textBright }}>Версия от {when(picked.info.savedAt)}</div>
+      <div style={plainCard({ padding: '12px 14px', marginTop: 10, fontSize: fs(14), color: C.textSoft, lineHeight: 1.6 })}>
         {diff.length ? diff.join(', ') : 'Содержимое совпадает с текущим'}
       </div>
-      <div style={{ fontSize: 12.5, color: C.faint, marginTop: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 10, lineHeight: 1.5 }}>
         Всё, что записано после этой версии на любом устройстве, будет заменено. Копия текущего состояния
         сохранится в браузере — на случай, если откат окажется лишним.
       </div>
@@ -174,7 +174,7 @@ function Preview({ picked, current }: { picked: NonNullable<Picked>; current: Do
 
 function Note({ text }: { text: string }) {
   return (
-    <div style={plainCard({ padding: 16, marginTop: 12, fontSize: 13.5, color: C.faint, lineHeight: 1.5 })}>{text}</div>
+    <div style={plainCard({ padding: 16, marginTop: 12, fontSize: fs(13.5), color: C.faint, lineHeight: 1.5 })}>{text}</div>
   )
 }
 

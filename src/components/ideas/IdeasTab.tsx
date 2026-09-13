@@ -10,7 +10,7 @@ import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useListDrag } from '../../hooks/useListDrag'
 import { moveIdeaTo } from '../../logic/ideaOrder'
-import { btnAccent, C, chipBtn, pageStyle, plainCard } from '../../theme'
+import { fs, btnAccent, C, chipBtn, pageStyle, plainCard } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { ExpenseModal } from '../modals/ExpenseModal'
@@ -128,36 +128,36 @@ export function IdeasTab() {
   }
 
   const menuItems = (idea: Idea): CtxEntry[] => [
-    { icon: idea.pinned ? '☆' : '★', label: idea.pinned ? 'Открепить' : 'Закрепить наверху', onClick: () => dispatch(A.toggleIdeaPin(idea.id)) },
-    { icon: '✎', label: 'Редактировать', onClick: () => setEditing({ idea }) },
-    { icon: '✔', label: idea.done ? 'Вернуть в работу' : 'Воплощена', onClick: () => dispatch(A.saveIdea({ ...idea, done: !idea.done })) },
+    { icon: idea.pinned ? 'star-off' : 'star', label: idea.pinned ? 'Открепить' : 'Закрепить наверху', onClick: () => dispatch(A.toggleIdeaPin(idea.id)) },
+    { icon: 'pencil', label: 'Редактировать', onClick: () => setEditing({ idea }) },
+    { icon: 'check', label: idea.done ? 'Вернуть в работу' : 'Воплощена', onClick: () => dispatch(A.saveIdea({ ...idea, done: !idea.done })) },
     'sep',
-    { icon: '⇥', label: 'В «Книги»', onClick: () => toBook(idea) },
-    { icon: '⇥', label: 'В расходы', onClick: () => openToExpense(idea) },
+    { icon: 'book', label: 'В «Книги»', onClick: () => toBook(idea) },
+    { icon: 'money', label: 'В расходы', onClick: () => openToExpense(idea) },
     'sep',
-    { icon: '🗑', label: 'Удалить', danger: true, onClick: () => deleteIdea(idea) },
+    { icon: 'trash', label: 'Удалить', danger: true, onClick: () => deleteIdea(idea) },
   ]
 
   return (
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 17, fontWeight: 600, color: C.textBright }}>Идеи</div>
-          <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>заметки, фото и ссылки на будущее</div>
+          <div style={{ fontSize: fs(17), fontWeight: 600, color: C.textBright }}>Идеи</div>
+          <div style={{ fontSize: fs(13), color: C.dim, marginTop: 2 }}>заметки, фото и ссылки на будущее</div>
         </div>
         <div style={{ flex: 1 }} />
-        <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={openAdd}>
+        <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={openAdd}>
           + Идея
         </button>
       </div>
 
       {categories.length > 1 && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button style={chipBtn(filter === null, '#fbbf24')} onClick={() => setFilter(null)}>
+          <button style={chipBtn(filter === null, 'var(--accent)')} onClick={() => setFilter(null)}>
             все
           </button>
           {categories.map((c) => (
-            <button key={c} style={chipBtn(filter === c, '#fbbf24')} onClick={() => setFilter(c)}>
+            <button key={c} style={chipBtn(filter === c, 'var(--accent)')} onClick={() => setFilter(c)}>
               {c}
             </button>
           ))}
@@ -203,7 +203,7 @@ export function IdeasTab() {
           ))}
         </div>
       ) : (
-        <div style={plainCard({ padding: 18, color: C.faint, fontSize: 14 })}>
+        <div style={plainCard({ padding: 18, color: C.faint, fontSize: fs(14) })}>
           {filter ? 'В этой категории пока пусто' : 'Сохрани первую идею — с фото или ссылкой, если есть'}
         </div>
       )}

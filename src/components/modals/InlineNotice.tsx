@@ -1,4 +1,5 @@
 import { iconBtn, noticeBox } from '../../theme'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   text: string
@@ -15,7 +16,7 @@ export function InlineNotice({ text, onClose }: Props) {
     <div role="status" style={noticeBox}>
       <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{text}</span>
       <button style={{ ...iconBtn(22), flex: 'none' }} aria-label="Скрыть" onClick={onClose}>
-        ✕
+        <Icon name="x" size={13} />
       </button>
     </div>
   )

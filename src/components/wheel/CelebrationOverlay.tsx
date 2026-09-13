@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { PAL } from '../../constants'
 import { summary } from '../../logic/pct'
-import { btnGhost, C } from '../../theme'
+import { fs, btnGhost, C } from '../../theme'
 import type { Sector } from '../../types'
 
 const CONFETTI_COUNT = 80
@@ -64,7 +64,7 @@ export function CelebrationOverlay({ sector, onArchive, onKeep }: Props) {
           position: 'fixed',
           inset: 0,
           zIndex: 90,
-          background: 'rgba(3,6,14,.78)',
+          background: 'var(--scrim)',
           backdropFilter: 'blur(5px)',
           WebkitBackdropFilter: 'blur(5px)',
           display: 'flex',
@@ -81,10 +81,10 @@ export function CelebrationOverlay({ sector, onArchive, onKeep }: Props) {
         <div
           style={{
             position: 'relative',
-            background: 'linear-gradient(165deg, rgba(24,34,60,.96), rgba(11,17,33,.98))',
-            border: '1px solid rgba(110,160,255,.3)',
+            background: 'var(--surface)',
+            border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
             borderRadius: 18,
-            boxShadow: '0 24px 80px rgba(0,0,0,.7), 0 0 40px rgba(34,211,238,.12)',
+            boxShadow: '0 24px 80px rgba(0,0,0,.7), 0 0 40px color-mix(in srgb, var(--accent) 12%, transparent)',
             textAlign: 'center',
             padding: '30px 32px',
             width: 'min(460px, 100%)',
@@ -92,16 +92,16 @@ export function CelebrationOverlay({ sector, onArchive, onKeep }: Props) {
             animation: 'popIn .3s ease',
           }}
         >
-          <div style={{ fontSize: 12, letterSpacing: '4px', color: C.dim, textTransform: 'uppercase' }}>
+          <div style={{ fontSize: fs(12), letterSpacing: '4px', color: C.dim, textTransform: 'uppercase' }}>
             миссия выполнена
           </div>
           <div
             style={{
-              fontSize: 30,
+              fontSize: fs(30),
               fontWeight: 700,
               letterSpacing: '2px',
               color: C.cyanBright,
-              textShadow: '0 0 24px rgba(34,211,238,.6)',
+              textShadow: '0 0 24px color-mix(in srgb, var(--accent) 60%, transparent)',
               marginTop: 6,
               textTransform: 'uppercase',
             }}
@@ -110,7 +110,7 @@ export function CelebrationOverlay({ sector, onArchive, onKeep }: Props) {
           </div>
           <div
             style={{
-              fontSize: 19,
+              fontSize: fs(19),
               marginTop: 10,
               fontWeight: 600,
               overflowWrap: 'anywhere',
@@ -120,14 +120,14 @@ export function CelebrationOverlay({ sector, onArchive, onKeep }: Props) {
           >
             «{sector.name}»
           </div>
-          <div style={{ fontSize: 14.5, color: C.muted, marginTop: 5 }}>Итог: {summary(sector)}</div>
+          <div style={{ fontSize: fs(14.5), color: C.muted, marginTop: 5 }}>Итог: {summary(sector)}</div>
 
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 }}>
             <button
               className="h-bright"
               style={{
                 fontFamily: 'inherit',
-                fontSize: 14.5,
+                fontSize: fs(14.5),
                 fontWeight: 600,
                 color: '#04121a',
                 cursor: 'pointer',

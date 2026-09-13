@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Modal } from './Modal'
 import { MAX_QUOTE } from '../../constants'
-import { btnAccent, btnGhost, C, fieldLabel, input } from '../../theme'
+import { fs, btnAccent, btnGhost, C, fieldLabel, input } from '../../theme'
 
 interface Props {
   title: string
@@ -34,8 +34,8 @@ export function FinishModal({ title, hint, onCancel, onConfirm }: Props) {
         </div>
       }
     >
-      <div style={{ marginTop: 12, fontSize: 15, color: C.textBright, overflowWrap: 'anywhere' }}>«{title}»</div>
-      <div style={{ fontSize: 13.5, color: C.muted, marginTop: 4 }}>
+      <div style={{ marginTop: 12, fontSize: fs(15), color: C.textBright, overflowWrap: 'anywhere' }}>«{title}»</div>
+      <div style={{ fontSize: fs(13.5), color: C.muted, marginTop: 4 }}>
         {hint ?? 'Уедет на полку «Прочитано и изучено» с датами начала и конца.'}
       </div>
 

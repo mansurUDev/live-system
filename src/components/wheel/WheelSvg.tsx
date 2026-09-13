@@ -105,8 +105,8 @@ export function WheelSvg({ sectors, selectedId, onSelect, padX = 0 }: Props) {
           ))}
         </defs>
 
-        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={211} fill="none" stroke="rgba(148,163,184,.2)" strokeWidth={1.2} />
-        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={215} fill="none" stroke="rgba(148,163,184,.08)" strokeWidth={1} />
+        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={211} fill="none" stroke="rgba(138,135,127,.2)" strokeWidth={1.2} />
+        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={215} fill="none" stroke="rgba(138,135,127,.08)" strokeWidth={1} />
         {[92, 131, 170].map((r) => (
           <circle
             key={r}
@@ -119,14 +119,14 @@ export function WheelSvg({ sectors, selectedId, onSelect, padX = 0 }: Props) {
             strokeDasharray="2 7"
           />
         ))}
-        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={50} fill="rgba(10,16,32,.55)" stroke="rgba(110,160,255,.25)" strokeWidth={1.2} />
+        <circle cx={WHEEL.cx} cy={WHEEL.cy} r={50} style={{ fill: 'color-mix(in srgb, var(--surface) 72%, transparent)', stroke: 'var(--line-strong)' }} strokeWidth={1.2} />
 
         {items.map((it) => (
           <g key={it.sector.id} onClick={() => onSelect(it.sector.id)} style={{ cursor: 'pointer' }}>
             <path
               d={it.d}
-              fill="rgba(148,163,184,.05)"
-              stroke={it.selected ? it.sector.color : 'rgba(148,163,184,.16)'}
+              fill="rgba(138,135,127,.05)"
+              stroke={it.selected ? it.sector.color : 'rgba(138,135,127,.16)'}
               strokeWidth={it.selected ? 1.6 : 1}
             />
             <g clipPath={`url(#prog-${it.sector.id})`}>
@@ -163,7 +163,7 @@ export function WheelSvg({ sectors, selectedId, onSelect, padX = 0 }: Props) {
             cursor: 'pointer',
             userSelect: 'none',
             WebkitUserSelect: 'none',
-            color: it.selected ? '#eaf6ff' : it.dimmed ? 'rgba(203,213,225,.4)' : '#cbd5e1',
+            color: it.selected ? 'var(--text-bright)' : it.dimmed ? 'var(--dim)' : 'var(--text-soft)',
           }}
         >
           <div style={nameStyle(padX > 0)}>{it.sector.name}</div>
@@ -191,7 +191,7 @@ export function WheelSvg({ sectors, selectedId, onSelect, padX = 0 }: Props) {
             fontSize: 'clamp(15px,4.6cqw,33px)',
             lineHeight: 1,
             color: C.cyanBright,
-            textShadow: '0 0 18px rgba(34,211,238,.6)',
+            textShadow: '0 0 18px color-mix(in srgb, var(--accent) 60%, transparent)',
           }}
         >
           {avg === null ? '—' : avg + '%'}

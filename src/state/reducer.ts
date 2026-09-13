@@ -8,6 +8,7 @@ import {
   MAX_HABITS,
   MAX_HISTORY,
   MAX_IDEAS,
+  MAX_LEVEL_CHECKS,
   MAX_LIB_DONE,
   MAX_MANDATORY,
   MAX_NOTES,
@@ -29,8 +30,9 @@ import { mergeDoc } from '../logic/merge'
 import { kindLabel, pct, summary } from '../logic/pct'
 import { markDone } from '../logic/reminders'
 import { prevEnded, runningEntry } from '../logic/segs'
+import { isEmptyStudyDay } from '../logic/normalizeModules'
 import { withTodaySnapshot } from '../logic/snapshot'
-import { localDateKey, num } from '../logic/time'
+import { localDateKey, monthKeyOf, num } from '../logic/time'
 import { uid } from '../logic/uid'
 import type {
   Activity,
@@ -44,6 +46,7 @@ import type {
   Habit,
   HistoryRec,
   Idea,
+  LevelCheck,
   LibDone,
   LibNote,
   MandatoryExpense,
@@ -51,6 +54,7 @@ import type {
   Reminder,
   Sector,
   Show,
+  StudyDay,
   TimeEntry,
   Video,
 } from '../types'
@@ -173,6 +177,22 @@ export type Action =
   | { type: 'deleteShowKind'; name: string; now: number }
   /** убрать запись с полки завершённого */
   | { type: 'deleteDone'; id: string; now: number }
+  // саморазвитие
+  /** отметка темы роадмапа: снять — удалить ключ */
+  | { type: 'toggleRoadmap'; id: string; now: number }
+  /** день английского: патч блоков и заметки; опустевший день удаляется */
+  | { type: 'setStudyDay'; key: string; patch: Partial<StudyDay>; now: number }
+  | { type: 'saveLevel'; item: LevelCheck; now: number }
+  | { type: 'deleteLevel'; id: string; now: number }
+  /** старт плана: от этой даты считается неделя */
+  | { type: 'startPlan'; date: string; now: number }
+  /**
+   * Сброс модулей после смены режима жизни. Колесо — сферы, цели и снимки;
+   * привычки — все, кроме перечисленных; финансы — планка дохода, суммы на
+   * руках и история месяцев. Обязательные и разовые расходы (долги, дни
+   * рождения) не трогаются никогда: их сюда даже нельзя передать.
+   */
+  | { type: 'resetModules'; wheel: boolean; habitsKeep: string[] | null; finance: boolean; now: number }
   /** вернуть завершённое обратно в список: запись собирает креатор действия */
   | ({ type: 'returnDone'; doneId: string; now: number } & RestorePayload)
   // возврат удалённого — «Отменить» в тосте
@@ -931,6 +951,60 @@ function coreReducer(doc: Doc, action: Action): Doc {
           shows: action.kind === 'show' ? doc.lib.shows.filter((s) => s.id !== action.id) : doc.lib.shows,
         },
       }
+
+    case 'toggleRoadmap': {
+      const roadmap = { ...doc.study.roadmap }
+      if (roadmap[action.id]) delete roadmap[action.id]
+      else roadmap[action.id] = new Date(action.now).toISOString()
+      return { ...doc, study: { ...doc.study, roadmap } }
+    }
+
+    case 'setStudyDay': {
+      const prev = doc.study.english[action.key] ?? { grammar: false, speak: false, input: false, note: '' }
+      const day: StudyDay = { ...prev, ...action.patch }
+      const english = { ...doc.study.english }
+      if (isEmptyStudyDay(day)) delete english[action.key]
+      else english[action.key] = day
+      return { ...doc, study: { ...doc.study, english } }
+    }
+
+    case 'saveLevel': {
+      const levels = doc.study.levels.some((l) => l.id === action.item.id)
+        ? doc.study.levels.map((l) => (l.id === action.item.id ? action.item : l))
+        : [action.item, ...doc.study.levels].slice(0, MAX_LEVEL_CHECKS)
+      return { ...doc, study: { ...doc.study, levels } }
+    }
+
+    case 'deleteLevel':
+      return { ...doc, study: { ...doc.study, levels: doc.study.levels.filter((l) => l.id !== action.id) } }
+
+    case 'startPlan':
+      return { ...doc, study: { ...doc.study, startedAt: action.date } }
+
+    case 'resetModules': {
+      let next = doc
+      if (action.wheel) next = { ...next, sectors: [], snapshots: {} }
+      if (action.habitsKeep) {
+        const keep = new Set(action.habitsKeep)
+        next = { ...next, habits: next.habits.filter((h) => keep.has(h.id)) }
+      }
+      if (action.finance) {
+        next = {
+          ...next,
+          fin: {
+            ...next.fin,
+            goal: 0,
+            got: 0,
+            monthKey: monthKeyOf(action.now),
+            hist: {},
+            onHand: 0,
+            cushion: 0,
+            nextIncome: '',
+          },
+        }
+      }
+      return next
+    }
 
     case 'dismissCelebration':
       return doc

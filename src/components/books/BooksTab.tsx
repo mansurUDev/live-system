@@ -83,11 +83,11 @@ export function BooksTab({ focus }: { focus?: string | null }) {
   }
 
   const menuItems = (b: Book): CtxEntry[] => [
-    { icon: '✎', label: 'Редактировать', onClick: () => setForm({ book: b }) },
-    { icon: '✔', label: 'Дочитал', onClick: () => setFinishing({ id: b.id, title: b.title }) },
-    ...(b.audioLink ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(b.audioLink) }] : []),
+    { icon: 'pencil', label: 'Редактировать', onClick: () => setForm({ book: b }) },
+    { icon: 'check', label: 'Дочитал', onClick: () => setFinishing({ id: b.id, title: b.title }) },
+    ...(b.audioLink ? [{ icon: 'copy', label: 'Скопировать ссылку', onClick: () => copyLink(b.audioLink) } satisfies CtxEntry] : []),
     'sep',
-    { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteBook(b) },
+    { icon: 'trash', label: 'Убрать', danger: true, onClick: () => deleteBook(b) },
   ]
 
   const returnDone = (d: LibDone) => {

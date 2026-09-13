@@ -16,11 +16,13 @@ import type {
   Idea,
   IdeaCheck,
   IdeaLink,
+  LevelCheck,
   MandatoryExpense,
   OneTimeExpense,
   Reminder,
   Sector,
   Show,
+  StudyDay,
   TimeEntry,
   Video,
 } from '../types'
@@ -188,6 +190,19 @@ export const A = {
   newIdeaCheck: (text: string): IdeaCheck => ({ id: uid('ic'), text, done: false }),
 
   patchFinance: (patch: Partial<Finance>): Action => ({ type: 'patchFinance', patch, now: Date.now() }),
+
+  // саморазвитие
+  toggleRoadmap: (id: string): Action => ({ type: 'toggleRoadmap', id, now: Date.now() }),
+  setStudyDay: (key: string, patch: Partial<StudyDay>): Action => ({ type: 'setStudyDay', key, patch, now: Date.now() }),
+  saveLevel: (item: LevelCheck): Action => ({ type: 'saveLevel', item, now: Date.now() }),
+  deleteLevel: (id: string): Action => ({ type: 'deleteLevel', id, now: Date.now() }),
+  newLevel: (d: string, test: string, result: string): LevelCheck => ({ id: uid('lv'), d, test, result }),
+  startPlan: (date: string): Action => ({ type: 'startPlan', date, now: Date.now() }),
+  resetModules: (opts: { wheel: boolean; habitsKeep: string[] | null; finance: boolean }): Action => ({
+    type: 'resetModules',
+    ...opts,
+    now: Date.now(),
+  }),
 
   addIncome: (amount: number): Action => ({ type: 'addIncome', amount, now: Date.now() }),
   rollFinanceMonth: (): Action => ({ type: 'rollFinanceMonth', now: Date.now() }),

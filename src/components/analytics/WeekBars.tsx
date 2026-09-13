@@ -1,5 +1,5 @@
 import { fmtDur } from '../../logic/time'
-import { C, plainCard, sectionLabel } from '../../theme'
+import { fs, C, plainCard, sectionLabel } from '../../theme'
 
 const LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
@@ -8,7 +8,7 @@ export function WeekBars({ totals }: { totals: number[] }) {
 
   return (
     <div style={plainCard({ padding: '16px 18px' })}>
-      <div style={sectionLabel}>По дням недели</div>
+      <div className="sz-label" style={sectionLabel}>По дням недели</div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 130, marginTop: 14 }}>
         {LABELS.map((label, i) => {
           const ms = totals[i] ?? 0
@@ -34,12 +34,12 @@ export function WeekBars({ totals }: { totals: number[] }) {
                         borderRadius: '4px 4px 2px 2px',
                         height: Math.max(3, Math.round((ms / max) * 100)) + '%',
                         background: 'linear-gradient(180deg,#3ce0f8,#0e7c96)',
-                        boxShadow: '0 0 10px rgba(34,211,238,.35)',
+                        boxShadow: '0 0 10px color-mix(in srgb, var(--accent) 35%, transparent)',
                       }
-                    : { width: '100%', borderRadius: 4, height: 3, background: 'rgba(148,163,184,.15)' }
+                    : { width: '100%', borderRadius: 4, height: 3, background: 'var(--bar-track)' }
                 }
               />
-              <div style={{ fontSize: 11.5, color: C.dim }}>{label}</div>
+              <div style={{ fontSize: fs(11.5), color: C.dim }}>{label}</div>
             </div>
           )
         })}

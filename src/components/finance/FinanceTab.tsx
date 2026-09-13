@@ -9,7 +9,7 @@ import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import {
+import { fs,
   btnAccent,
   C,
   fieldLabel,
@@ -130,7 +130,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
     t.kind === 'mandatory'
       ? [
           {
-            icon: '✎',
+            icon: 'pencil',
             label: 'Редактировать',
             onClick: () =>
               setExpenseForm({
@@ -141,18 +141,18 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
           },
           'sep',
           {
-            icon: '🗑',
+            icon: 'trash',
             label: 'Удалить',
             danger: true,
             onClick: () => deleteMandatory(t.exp),
           },
         ]
       : [
-          { icon: '✔', label: 'Оплачено', onClick: () => payExpense(t.exp) },
-          { icon: '✎', label: 'Редактировать', onClick: () => setExpenseForm({ kind: 'oneTime', id: t.exp.id, draft: toDraft(t.exp) }) },
+          { icon: 'check', label: 'Оплачено', onClick: () => payExpense(t.exp) },
+          { icon: 'pencil', label: 'Редактировать', onClick: () => setExpenseForm({ kind: 'oneTime', id: t.exp.id, draft: toDraft(t.exp) }) },
           'sep',
           {
-            icon: '🗑',
+            icon: 'trash',
             label: 'Удалить',
             danger: true,
             onClick: () => deleteOneTime(t.exp),
@@ -163,13 +163,13 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* ── планка дохода ── */}
       <div style={plainCard({ padding: '16px 18px' })}>
-        <div style={sectionLabel}>Планка дохода в месяц</div>
+        <div className="sz-label" style={sectionLabel}>Планка дохода в месяц</div>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '10px 0 6px', flexWrap: 'wrap' }}>
-          <div style={{ fontFamily: MONO, fontSize: 30, fontWeight: 600, lineHeight: 1, color: C.textBright }}>
+          <div style={{ fontFamily: MONO, fontSize: fs(30), fontWeight: 600, lineHeight: 1, color: C.textBright }}>
             {money(fin.got, currency)}
           </div>
-          <div style={{ fontSize: 14, color: C.muted }}>
+          <div style={{ fontSize: fs(14), color: C.muted }}>
             из {money(fin.goal, currency)} в этом месяце
             {fin.goal > 0 && fin.got >= fin.goal ? ' · планка взята' : ''}
           </div>
@@ -179,8 +179,8 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
           style={{
             height: 10,
             borderRadius: 5,
-            background: 'rgba(148,163,184,.12)',
-            border: '1px solid rgba(148,163,184,.15)',
+            background: 'color-mix(in srgb, var(--muted) 12%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--muted) 15%, transparent)',
             overflow: 'hidden',
           }}
         >
@@ -189,8 +189,8 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
               height: '100%',
               width: progress * 100 + '%',
               transition: 'width .55s cubic-bezier(.3,.8,.35,1)',
-              background: 'linear-gradient(90deg,#34d39966,#34d399)',
-              boxShadow: '0 0 12px #34d39966',
+              background: 'linear-gradient(90deg,color-mix(in srgb, var(--ok) 40%, transparent),var(--ok))',
+              boxShadow: '0 0 12px color-mix(in srgb, var(--ok) 40%, transparent)',
               borderRadius: 4,
             }}
           />
@@ -208,9 +208,9 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
                 borderRadius: 5,
                 flex: 'none',
                 background:
-                  m.ok === true ? '#34d399' : m.ok === false ? 'rgba(248,113,113,.35)' : 'rgba(148,163,184,.14)',
-                boxShadow: m.ok === true ? '0 0 9px #34d39966' : 'none',
-                border: m.ok === null ? '1px dashed rgba(148,163,184,.5)' : 'none',
+                  m.ok === true ? 'var(--ok)' : m.ok === false ? 'color-mix(in srgb, var(--danger) 35%, transparent)' : 'color-mix(in srgb, var(--muted) 14%, transparent)',
+                boxShadow: m.ok === true ? '0 0 9px color-mix(in srgb, var(--ok) 40%, transparent)' : 'none',
+                border: m.ok === null ? '1px dashed color-mix(in srgb, var(--muted) 50%, transparent)' : 'none',
                 boxSizing: 'border-box',
               }}
             />
@@ -239,27 +239,27 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
                 aria-label={'Пришло в ' + c.code}
                 style={{
                   fontFamily: 'inherit',
-                  fontSize: 12,
+                  fontSize: fs(12),
                   lineHeight: 1,
                   padding: '6px 9px',
                   borderRadius: 7,
                   cursor: 'pointer',
-                  color: incomeCurrency === c.code ? '#eaf6ff' : C.faint,
-                  border: `1px solid ${incomeCurrency === c.code ? 'rgba(251,191,36,.55)' : 'rgba(148,163,184,.22)'}`,
-                  background: incomeCurrency === c.code ? 'rgba(251,191,36,.14)' : 'rgba(148,163,184,.05)',
+                  color: incomeCurrency === c.code ? 'var(--text-bright)' : C.faint,
+                  border: `1px solid ${incomeCurrency === c.code ? 'color-mix(in srgb, var(--accent) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 22%, transparent)'}`,
+                  background: incomeCurrency === c.code ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'color-mix(in srgb, var(--muted) 5%, transparent)',
                 }}
               >
                 {c.symbol}
               </button>
             ))}
-            <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={addIncome}>
+            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={addIncome}>
               Записать
             </button>
             <button
               onClick={() => setIncomeOpen(false)}
               style={{
                 fontFamily: 'inherit',
-                fontSize: 13,
+                fontSize: fs(13),
                 color: C.muted,
                 background: 'none',
                 border: 'none',
@@ -270,7 +270,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
               отмена
             </button>
             {incomeOk && incomeCurrency !== currency && (
-              <div style={{ fontSize: 12, color: C.faint, flexBasis: '100%' }}>
+              <div style={{ fontSize: fs(12), color: C.faint, flexBasis: '100%' }}>
                 запишется {money(incomeStored, currency)}
               </div>
             )}
@@ -278,7 +278,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
         ) : (
           <button
             className="h-accent"
-            style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px', marginTop: 12 }}
+            style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px', marginTop: 12 }}
             onClick={() => {
               // валюта не залипает между открытиями и не отстаёт от настроек
               setIncomeCurrency(currency)
@@ -316,7 +316,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
 
       {/* ── дневной лимит ── */}
       <div style={plainCard({ padding: '16px 18px' })}>
-        <div style={sectionLabel}>Сколько можно тратить</div>
+        <div className="sz-label" style={sectionLabel}>Сколько можно тратить</div>
 
         <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 150 }}>
@@ -339,7 +339,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
               type="date"
               style={{ ...input, padding: '8px 11px' }}
             />
-            <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+            <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
               {calc.dateOk
                 ? `через ${calc.days} ${plural(calc.days, 'день', 'дня', 'дней')}`
                 : 'не задано — считаю на 30 дней'}
@@ -352,41 +352,41 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
             marginTop: 14,
             padding: '14px 16px',
             borderRadius: 14,
-            background: 'linear-gradient(165deg, rgba(34,211,238,.08), rgba(10,16,32,.5))',
-            border: '1px solid rgba(94,234,255,.28)',
-            boxShadow: '0 0 20px rgba(34,211,238,.1)',
+            background: 'linear-gradient(165deg, color-mix(in srgb, var(--accent) 8%, transparent), color-mix(in srgb, var(--bg) 50%, transparent))',
+            border: '1px solid color-mix(in srgb, var(--accent-bright) 28%, transparent)',
+            boxShadow: '0 0 20px color-mix(in srgb, var(--accent) 10%, transparent)',
           }}
         >
           <div
             style={{
               fontFamily: MONO,
-              fontSize: 38,
+              fontSize: fs(38),
               fontWeight: 600,
               lineHeight: 1,
               color: C.cyanBright,
-              textShadow: '0 0 20px rgba(34,211,238,.5)',
+              textShadow: '0 0 20px color-mix(in srgb, var(--accent) 50%, transparent)',
             }}
           >
             {money(calc.limit, currency)}
           </div>
-          <div style={{ fontSize: 14, color: C.textSoft, marginTop: 4 }}>можно тратить в день</div>
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: fs(14), color: C.textSoft, marginTop: 4 }}>можно тратить в день</div>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 8, lineHeight: 1.5 }}>
             (на руках {money(fin.onHand, currency)} − обязательные {money(calc.mandatory, currency)} − запланированные{' '}
             {money(calc.reservedTotal, currency)} − запас {money(fin.cushion, currency)}) ÷ {calc.days}
           </div>
           {calc.upcomingTotal > calc.reservedTotal && (
-            <div style={{ fontSize: 12, color: C.faint, marginTop: 4, lineHeight: 1.5 }}>
+            <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4, lineHeight: 1.5 }}>
               Ещё {money(calc.upcomingTotal - calc.reservedTotal, currency)} запланировано позже следующего
               поступления — их пока не вычитаю, они лягут на будущую зарплату.
             </div>
           )}
           {calc.limit > 0 && (
-            <div style={{ fontSize: 13, color: C.muted, marginTop: 8 }}>
+            <div style={{ fontSize: fs(13), color: C.muted, marginTop: 8 }}>
               при этом темпе хватит до {fmtD(calc.lastDay, now)}
             </div>
           )}
           {calc.free < 0 && (
-            <div style={{ fontSize: 13, color: C.dangerText, marginTop: 8 }}>
+            <div style={{ fontSize: fs(13), color: C.dangerText, marginTop: 8 }}>
               Обязательства уже больше, чем есть на руках — на свободные траты не остаётся.
             </div>
           )}
@@ -398,9 +398,9 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
               marginTop: 12,
               padding: '9px 12px',
               borderRadius: 10,
-              background: 'rgba(251,191,36,.08)',
-              border: '1px solid rgba(251,191,36,.28)',
-              fontSize: 12.5,
+              background: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--accent) 28%, transparent)',
+              fontSize: fs(12.5),
               color: C.textSoft,
               lineHeight: 1.5,
             }}
@@ -425,7 +425,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
 
       {/* ── обязательные расходы ── */}
       <div style={plainCard({ padding: '16px 18px' })}>
-        <div style={sectionLabel}>Обязательные в месяц · {money(calc.mandatory, currency)}</div>
+        <div className="sz-label" style={sectionLabel}>Обязательные в месяц · {money(calc.mandatory, currency)}</div>
 
 
 
@@ -456,10 +456,10 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
                 cursor: 'pointer',
               }}
             >
-              <span style={{ flex: 1, fontSize: 14.5, color: C.text, overflowWrap: 'anywhere' }}>
+              <span style={{ flex: 1, fontSize: fs(14.5), color: C.text, overflowWrap: 'anywhere' }}>
                 {m.name}
                 {m.day > 0 && (
-                  <span style={{ fontFamily: MONO, fontSize: 12, color: C.faint, marginLeft: 7 }}>
+                  <span style={{ fontFamily: MONO, fontSize: fs(12), color: C.faint, marginLeft: 7 }}>
                     {m.day}-го · {chargeIn(m.day, now)}
                   </span>
                 )}
@@ -470,7 +470,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
             </FocusFlash>
           ))}
           {!fin.mandatory.length && (
-            <div style={{ fontSize: 13.5, color: C.faint }}>
+            <div style={{ fontSize: fs(13.5), color: C.faint }}>
               Стрижка, еда, связь, аренда — то, что уходит каждый месяц
             </div>
           )}
@@ -478,7 +478,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
 
         <button
           className="h-accent"
-          style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px', marginTop: 12 }}
+          style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px', marginTop: 12 }}
           onClick={() => setExpenseForm({ kind: 'mandatory', id: null, draft: null })}
         >
           + Добавить
@@ -487,7 +487,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
 
       {/* ── разовые запланированные ── */}
       <div style={plainCard({ padding: '16px 18px' })}>
-        <div style={sectionLabel}>Запланированные · {money(calc.upcomingTotal, currency)}</div>
+        <div className="sz-label" style={sectionLabel}>Запланированные · {money(calc.upcomingTotal, currency)}</div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
           {calc.upcoming.map((o, i) => (
@@ -522,7 +522,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
             </FocusFlash>
           ))}
           {!fin.oneTime.length && (
-            <div style={{ fontSize: 13.5, color: C.faint }}>
+            <div style={{ fontSize: fs(13.5), color: C.faint }}>
               День рождения, подписка, крупная покупка — то, что известно заранее
             </div>
           )}
@@ -530,7 +530,7 @@ export function FinanceTab({ focus }: { focus?: string | null }) {
 
         <button
           className="h-accent"
-          style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px', marginTop: 12 }}
+          style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px', marginTop: 12 }}
           onClick={() => setExpenseForm({ kind: 'oneTime', id: null, draft: null })}
         >
           + Добавить
@@ -595,11 +595,11 @@ function Amount({
 }) {
   return (
     <span style={{ textAlign: 'right', flex: 'none' }}>
-      <span style={{ display: 'block', fontFamily: MONO, fontSize: big ? 15 : 14, color: color ?? C.textSoft }}>
+      <span style={{ display: 'block', fontFamily: MONO, fontSize: fs(big ? 15 : 14), color: color ?? C.textSoft }}>
         {money(amount, from)}
       </span>
       {from !== to && (
-        <span style={{ display: 'block', fontFamily: MONO, fontSize: 11.5, color: C.faint, marginTop: 1 }}>
+        <span style={{ display: 'block', fontFamily: MONO, fontSize: fs(11.5), color: C.faint, marginTop: 1 }}>
           {approx(amount, from, to, rates)}
         </span>
       )}
@@ -644,8 +644,8 @@ function ExpenseRow({
         gap: 9,
         padding: '9px 11px',
         borderRadius: 10,
-        background: highlight ? 'rgba(251,191,36,.08)' : 'rgba(148,163,184,.05)',
-        border: `1px solid ${highlight ? 'rgba(251,191,36,.35)' : 'rgba(148,163,184,.14)'}`,
+        background: highlight ? 'color-mix(in srgb, var(--accent) 8%, transparent)' : 'color-mix(in srgb, var(--muted) 5%, transparent)',
+        border: `1px solid ${highlight ? 'color-mix(in srgb, var(--accent) 35%, transparent)' : 'color-mix(in srgb, var(--muted) 14%, transparent)'}`,
         opacity: overdue ? 0.5 : 1,
       }}
     >
@@ -659,8 +659,8 @@ function ExpenseRow({
           height: 21,
           flex: 'none',
           borderRadius: 6,
-          border: '1.5px solid rgba(52,211,153,.45)',
-          background: 'rgba(52,211,153,.08)',
+          border: '1.5px solid color-mix(in srgb, var(--ok) 45%, transparent)',
+          background: 'color-mix(in srgb, var(--ok) 8%, transparent)',
           color: 'transparent',
           cursor: 'pointer',
           padding: 0,
@@ -683,8 +683,8 @@ function ExpenseRow({
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14.5, color: C.text, overflowWrap: 'anywhere' }}>{item.name}</div>
-          <div style={{ fontSize: 12.5, color: C.faint, marginTop: 1 }}>
+          <div style={{ fontSize: fs(14.5), color: C.text, overflowWrap: 'anywhere' }}>{item.name}</div>
+          <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 1 }}>
             {item.date ? fmtD(item.date + 'T00:00:00', now) : 'без даты'}
             {left !== null && ' · ' + untilLabel(left)}
             {/* просроченный и бессрочный из лимита тоже не вычитаются: financeCalc
@@ -698,7 +698,7 @@ function ExpenseRow({
           to={currency}
           rates={rates}
           big
-          color={highlight ? '#fbbf24' : undefined}
+          color={highlight ? 'var(--accent)' : undefined}
         />
       </button>
     </div>

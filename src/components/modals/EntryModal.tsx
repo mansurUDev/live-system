@@ -4,7 +4,7 @@ import { actBy } from '../../logic/analytics'
 import { findConflict, resolveEnd } from '../../logic/overlap'
 import { hhmm, localDateKey } from '../../logic/time'
 import { uid } from '../../logic/uid'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteConfirm,
@@ -179,11 +179,11 @@ export function EntryModal({
         </div>
       </div>
 
-      <div style={{ fontSize: 12.5, color: C.faint, marginTop: 8 }}>
+      <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 8 }}>
         Если конец раньше начала — запись уйдёт за полночь.
       </div>
       {wasRunning && (
-        <div style={{ fontSize: 12.5, color: C.cyanBright, marginTop: 4 }}>
+        <div style={{ fontSize: fs(12.5), color: C.cyanBright, marginTop: 4 }}>
           Это идущая запись: оставь «Конец» пустым, чтобы она продолжалась.
         </div>
       )}

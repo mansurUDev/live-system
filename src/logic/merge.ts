@@ -15,6 +15,7 @@ import type {
   Idea,
   IdeaCheck,
   IdeaLink,
+  LevelCheck,
   LibDone,
   LibNote,
   MandatoryExpense,
@@ -27,6 +28,8 @@ import type {
   Snapshot,
   Snapshots,
   Step,
+  Study,
+  StudyDay,
   TimeEntry,
   Video,
 } from '../types'
@@ -488,6 +491,22 @@ export function emptyBase(now: number): Doc {
   return { ...defaultDoc(now), sectors: [], acts: [], snapshots: {} }
 }
 
+/**
+ * Саморазвитие. Отметки роадмапа и дни английского — словари: снятая на одном
+ * устройстве отметка не воскресает (как set3), а спор за момент отметки решает
+ * более поздний. Замеры уровня — обычный список с id.
+ */
+function mergeStudy(base: Study, local: Study, cloud: Study): Study {
+  return {
+    roadmap: mapMerge<string>(base.roadmap, local.roadmap, cloud.roadmap, (_b, l, c) => latestIso3('', l, c)),
+    english: mapMerge<StudyDay>(base.english, local.english, cloud.english, (b, l, c) =>
+      mergeFields(b ?? neutralBase(l, c), l, c),
+    ),
+    levels: mergeById<LevelCheck>(base.levels, local.levels, cloud.levels, (x, y, z) => mergeFields(x, y, z)).list,
+    startedAt: pick3(base.startedAt, local.startedAt, cloud.startedAt),
+  }
+}
+
 export function mergeDoc(base: Doc, local: Doc, cloud: Doc, now: number = Date.now()): Doc {
   // быстрые пути: спорить не о чем, и результат должен быть в точности стороной,
   // иначе слияние породило бы правку и лишнюю отправку
@@ -539,6 +558,7 @@ export function mergeDoc(base: Doc, local: Doc, cloud: Doc, now: number = Date.n
         byDesc((x: LibDone) => x.finishedAt) as (a: LibDone, b: LibDone) => number,
       ).list,
     },
+    study: mergeStudy(base.study, local.study, cloud.study),
   }
 
   // Снимок за сегодня здесь намеренно не пересчитывается, хотя он и производная

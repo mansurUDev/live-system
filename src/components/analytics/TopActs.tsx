@@ -1,6 +1,6 @@
 import { actColor, actName, type TopAct } from '../../logic/analytics'
 import { fmtDur } from '../../logic/time'
-import { C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
+import { fs, C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
 import type { Activity } from '../../types'
 
 interface Props {
@@ -13,7 +13,7 @@ export function TopActs({ top, acts }: Props) {
 
   return (
     <div style={plainCard({ padding: '16px 18px' })}>
-      <div style={sectionLabel}>Топ активностей</div>
+      <div className="sz-label" style={sectionLabel}>Топ активностей</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 13 }}>
         {top.map((t) => {
           const color = actColor(acts, t.actId)
@@ -21,16 +21,16 @@ export function TopActs({ top, acts }: Props) {
             <div key={t.actId}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                 <span style={chipDot(color)} />
-                <span style={{ fontSize: 14, color: C.text, flex: 1, overflowWrap: 'anywhere' }}>
+                <span style={{ fontSize: fs(14), color: C.text, flex: 1, overflowWrap: 'anywhere' }}>
                   {actName(acts, t.actId)}
                 </span>
-                <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.muted }}>{fmtDur(t.ms)}</span>
+                <span style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.muted }}>{fmtDur(t.ms)}</span>
               </div>
               <div
                 style={{
                   height: 6,
                   borderRadius: 3,
-                  background: 'rgba(148,163,184,.1)',
+                  background: 'color-mix(in srgb, var(--muted) 10%, transparent)',
                   marginTop: 5,
                   overflow: 'hidden',
                 }}

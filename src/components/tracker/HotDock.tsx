@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 import { HOT_MAX } from '../../constants'
 import { DOCK, hotDockHeight } from '../../logic/actLayout'
 import { fmtHm } from '../../logic/time'
-import { C, NAV_H } from '../../theme'
+import { fs, C, NAV_H } from '../../theme'
 import type { Activity } from '../../types'
 import { ActTile } from './ActTile'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   hot: Activity[]
@@ -46,7 +47,7 @@ export function HotDock({
   useEffect(() => {
     if (!visible) return
     const dockH = hotDockHeight(Math.max(editing ? 1 : 0, hot.length))
-    document.documentElement.style.setProperty('--toast-bottom', NAV_H + dockH + 10 + 'px')
+    document.documentElement.style.setProperty('--toast-bottom', `calc(${NAV_H + dockH + 10}px + var(--nav-inset, 0px))`)
     return () => {
       document.documentElement.style.removeProperty('--toast-bottom')
     }
@@ -61,14 +62,14 @@ export function HotDock({
         position: 'fixed',
         left: 0,
         right: 0,
-        bottom: `calc(${NAV_H}px + env(safe-area-inset-bottom))`,
+        bottom: `calc(${NAV_H}px + env(safe-area-inset-bottom) + var(--nav-inset, 0px))`,
         zIndex: 60,
         paddingTop: DOCK.padTop,
         paddingBottom: DOCK.padBottom,
         paddingLeft: 10,
         paddingRight: 10,
         background: 'linear-gradient(180deg, rgba(7,11,20,0), rgba(7,11,20,.9) 30%, rgba(7,11,20,.97))',
-        borderTop: '1px solid rgba(110,160,255,.10)',
+        borderTop: '1px solid color-mix(in srgb, var(--muted) 10%, transparent)',
       }}
     >
       <div
@@ -76,14 +77,14 @@ export function HotDock({
           height: DOCK.caption,
           lineHeight: DOCK.caption + 'px',
           marginBottom: DOCK.captionGap,
-          fontSize: 11,
+          fontSize: fs(11),
           letterSpacing: '1.5px',
           color: C.dim,
           textTransform: 'uppercase',
           overflow: 'hidden',
         }}
       >
-        ★ Горячий ряд — под большим пальцем
+        <Icon name="star" size={11} fluid filled style={{ marginRight: 6 }} />Горячий ряд — под большим пальцем
       </div>
       {hot.length ? (
         <div
@@ -93,7 +94,7 @@ export function HotDock({
             gridAutoRows: DOCK.chip,
             gap: DOCK.gap,
             ...(hotRejected
-              ? { outline: '1px dashed rgba(248,113,113,.55)', outlineOffset: 5, borderRadius: 11 }
+              ? { outline: '1px dashed color-mix(in srgb, var(--danger) 55%, transparent)', outlineOffset: 5, borderRadius: 11 }
               : null),
           }}
         >
@@ -120,9 +121,9 @@ export function HotDock({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: `1px dashed ${hotRejected ? 'rgba(248,113,113,.55)' : 'rgba(148,163,184,.32)'}`,
+            border: `1px dashed ${hotRejected ? 'color-mix(in srgb, var(--danger) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 32%, transparent)'}`,
             borderRadius: 11,
-            fontSize: 12.5,
+            fontSize: fs(12.5),
             color: C.faint,
           }}
         >

@@ -2,6 +2,11 @@ export type Category = 'work' | 'health' | 'rest' | 'byt' | 'sleep'
 export type SectorKind = 'sphere' | 'number' | 'steps'
 export type Period = 'day' | 'week' | 'month'
 export type Tab =
+  | 'home'
+  | 'path'
+  | 'english'
+  | 'library'
+  | 'tools'
   | 'brief'
   | 'wheel'
   | 'track'
@@ -358,8 +363,42 @@ export interface Idea {
   createdAt: string
 }
 
+/** Один день практики английского: три блока и заметка */
+export interface StudyDay {
+  /** Мёрфи — юнит письменно */
+  grammar: boolean
+  /** Бебрис / проговорить вслух */
+  speak: boolean
+  /** час живого английского: документация, видео, подкаст */
+  input: boolean
+  /** что нового понял — коротко */
+  note: string
+}
+
+/** Замер уровня: тест или созвон с результатом словами */
+export interface LevelCheck {
+  id: string
+  /** YYYY-MM-DD */
+  d: string
+  /** чем мерил: EF SET, пробный созвон… */
+  test: string
+  /** что вышло: «A2», «B1 (54)», «20 минут без переводчика» */
+  result: string
+}
+
+/** Саморазвитие: роадмап и английский */
+export interface Study {
+  /** роадмап: id темы → ISO момента отметки; снятие отметки удаляет ключ */
+  roadmap: Record<string, string>
+  /** английский по дням, ключ YYYY-MM-DD; пустой день не хранится */
+  english: Record<string, StudyDay>
+  levels: LevelCheck[]
+  /** дата старта плана, YYYY-MM-DD — от неё считается неделя; пусто — план ещё не начат */
+  startedAt: string
+}
+
 /** Текущая версия схемы документа */
-export const DOC_VERSION = 13
+export const DOC_VERSION = 14
 
 export interface Doc {
   v: number
@@ -381,6 +420,7 @@ export interface Doc {
   ideas: Idea[]
   fin: Finance
   lib: Library
+  study: Study
 }
 
 /** Отрезок времени, обрезанный по окну наблюдения */

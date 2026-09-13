@@ -8,7 +8,7 @@ import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { C, chipBtn, input, pageStyle } from '../../theme'
+import { fs, C, chipBtn, input, pageStyle } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
@@ -17,6 +17,7 @@ import { ShowModal } from '../modals/ShowModal'
 import { Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
 import type { Show } from '../../types'
+import { Icon } from '../shell/Icon'
 
 type Finishing = { id: string; title: string } | null
 
@@ -120,23 +121,23 @@ export function WatchTab() {
   const menuItems = (s: Show): CtxEntry[] =>
     s.finishedAt
       ? [
-          { icon: '✎', label: 'Редактировать', onClick: () => setEditing(s) },
-          { icon: '↩', label: 'Вернуть в список', onClick: () => unfinish(s) },
-          ...(s.link ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) }] : []),
+          { icon: 'pencil', label: 'Редактировать', onClick: () => setEditing(s) },
+          { icon: 'undo', label: 'Вернуть в список', onClick: () => unfinish(s) },
+          ...(s.link ? [{ icon: 'copy', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) } satisfies CtxEntry] : []),
           'sep',
-          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
+          { icon: 'trash', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
         ]
       : [
-          { icon: '✎', label: 'Редактировать', onClick: () => setEditing(s) },
-          { icon: '✔', label: 'Досмотрел', onClick: () => setFinishing({ id: s.id, title: s.title }) },
-          ...(s.link ? [{ icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) }] : []),
+          { icon: 'pencil', label: 'Редактировать', onClick: () => setEditing(s) },
+          { icon: 'check', label: 'Досмотрел', onClick: () => setFinishing({ id: s.id, title: s.title }) },
+          ...(s.link ? [{ icon: 'copy', label: 'Скопировать ссылку', onClick: () => copyLink(s.link) } satisfies CtxEntry] : []),
           {
-            icon: s.dropped ? '↩' : '✕',
+            icon: s.dropped ? 'undo' : 'x',
             label: s.dropped ? 'Вернуть в очередь' : 'Не хочу смотреть',
             onClick: () => toggleDrop(s),
           },
           'sep',
-          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
+          { icon: 'trash', label: 'Убрать', danger: true, onClick: () => deleteShow(s) },
         ]
 
   const unfinish = (s: Show) => {
@@ -161,9 +162,9 @@ export function WatchTab() {
     // встроенные виды переименовывать нечего: их подписи знает само приложение
     ...((SHOW_KINDS as readonly string[]).includes(name)
       ? []
-      : [{ icon: '✎', label: 'Переименовать', onClick: () => setKindForm({ name }) }]),
+      : [{ icon: 'pencil', label: 'Переименовать', onClick: () => setKindForm({ name }) } satisfies CtxEntry]),
     'sep' as const,
-    { icon: '🗑', label: 'Удалить категорию', danger: true, onClick: () => deleteKind(name) },
+    { icon: 'trash', label: 'Удалить категорию', danger: true, onClick: () => deleteKind(name) },
   ]
 
   return (
@@ -174,7 +175,7 @@ export function WatchTab() {
         onAdd={openAddShow}
       />
       {state.doc.hideWatch && (
-        <div style={{ fontSize: 12.5, color: C.faint, lineHeight: 1.5 }}>
+        <div style={{ fontSize: fs(12.5), color: C.faint, lineHeight: 1.5 }}>
           Раздел спрятан из навигации — сюда ведёт только точка слева от заголовка. Показать его
           в общем списке можно в настройках.
         </div>
@@ -216,14 +217,14 @@ export function WatchTab() {
                   key={k}
                   className="ctx-target"
                   {...kindMenu.bind(k)}
-                  style={chipBtn(isActive({ kind: k }), '#fbbf24')}
+                  style={chipBtn(isActive({ kind: k }), 'var(--accent)')}
                   onClick={() => setFilter({ kind: k })}
                 >
                   {showKindLabel(k)}
                 </button>
               ))}
               <button
-                style={{ ...chipBtn(false, '#fbbf24'), padding: '6px 10px' }}
+                style={{ ...chipBtn(false, 'var(--accent)'), padding: '6px 10px' }}
                 aria-label="Новая категория"
                 title="Новая категория"
                 onClick={() => setKindForm({})}
@@ -231,7 +232,7 @@ export function WatchTab() {
                 +
               </button>
               {/* «Все» — последним: сначала выбор конкретного вида, сброс — в конце ряда */}
-              <button style={chipBtn(isActive({ kind: null }), '#fbbf24')} onClick={() => setFilter({ kind: null })}>
+              <button style={chipBtn(isActive({ kind: null }), 'var(--accent)')} onClick={() => setFilter({ kind: null })}>
                 Все
               </button>
             </div>
@@ -244,7 +245,7 @@ export function WatchTab() {
                 <div>
                   <div
                     style={{
-                      fontSize: 11.5,
+                      fontSize: fs(11.5),
                       letterSpacing: '2px',
                       color: premium.a,
                       textTransform: 'uppercase',
@@ -274,11 +275,11 @@ export function WatchTab() {
                       border: 'none',
                       padding: 0,
                       cursor: 'pointer',
-                      fontSize: 13,
+                      fontSize: fs(13),
                       color: C.faint,
                     }}
                   >
-                    {droppedOpen ? '▾' : '▸'} Не буду смотреть ({shelves.dropped.length})
+                    <Icon name={droppedOpen ? 'chevron-down' : 'chevron'} size={14} fluid /> Не буду смотреть ({shelves.dropped.length})
                   </button>
                   {droppedOpen && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10, opacity: 0.65 }}>

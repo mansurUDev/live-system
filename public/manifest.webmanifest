@@ -1,14 +1,14 @@
 {
   "name": "Система жизни",
   "short_name": "Система",
-  "description": "Колесо жизни, трекер времени и аналитика по ним",
+  "description": "Путь до фуллстека, английский, книги и идеи — в одном месте",
   "lang": "ru",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#0C0C10",
+  "theme_color": "#0C0C10",
   "icons": [
     {
       "src": "/icon-192.png",

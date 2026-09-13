@@ -142,6 +142,7 @@ describe('слияние — свойства, без которых остал�
     expect(Object.keys(merged).sort()).toEqual(Object.keys(doc()).sort())
     expect(Object.keys(merged.lib).sort()).toEqual(Object.keys(doc().lib).sort())
     expect(Object.keys(merged.fin).sort()).toEqual(Object.keys(doc().fin).sort())
+    expect(Object.keys(merged.study).sort()).toEqual(Object.keys(doc().study).sort())
   })
 })
 

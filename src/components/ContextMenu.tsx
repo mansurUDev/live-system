@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { popoverPos } from '../logic/popover'
-import { C } from '../theme'
+import { fs, C } from '../theme'
+import type { IconName } from '../nav'
+import { Icon } from './shell/Icon'
 
 export interface CtxItem {
   label: string
   /** символ слева — выравнивается в общую колонку */
-  icon?: string
+  icon?: IconName
   /** красный пункт (удаление и прочее необратимое) */
   danger?: boolean
   /**
@@ -98,15 +100,15 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
           maxWidth: 280,
           padding: 6,
           borderRadius: 13,
-          background: 'linear-gradient(165deg, rgba(24,34,60,.97), rgba(11,17,33,.98))',
-          border: '1px solid rgba(110,160,255,.25)',
-          boxShadow: '0 18px 50px rgba(0,0,0,.55), 0 0 24px rgba(34,211,238,.07)',
+          background: 'var(--surface)',
+          border: '1px solid color-mix(in srgb, var(--muted) 25%, transparent)',
+          boxShadow: '0 18px 50px rgba(0,0,0,.55), 0 0 24px color-mix(in srgb, var(--accent) 7%, transparent)',
           animation: 'lpIn .15s ease',
         }}
       >
         {items.map((item, i) =>
           item === 'sep' ? (
-            <div key={'sep' + i} style={{ height: 1, background: 'rgba(148,163,184,.18)', margin: '5px 8px' }} />
+            <div key={'sep' + i} style={{ height: 1, background: 'color-mix(in srgb, var(--muted) 18%, transparent)', margin: '5px 8px' }} />
           ) : (
             <button
               key={item.label}
@@ -130,13 +132,15 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
                 background: 'none',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                fontSize: 14,
+                fontSize: fs(14),
                 textAlign: 'left',
                 color: item.danger || confirmIdx === i ? C.dangerText : C.text,
                 fontWeight: confirmIdx === i ? 600 : 400,
               }}
             >
-              <span style={{ width: 20, textAlign: 'center', flex: 'none', opacity: 0.85 }}>{item.icon ?? ''}</span>
+              <span style={{ width: 'calc(20px * var(--fs, 1))', display: 'grid', placeItems: 'center', flex: 'none', opacity: 0.85 }}>
+                {item.icon && <Icon name={item.icon} size={16} fluid />}
+              </span>
               <span style={{ flex: 1 }}>{confirmIdx === i ? item.confirm : item.label}</span>
             </button>
           ),

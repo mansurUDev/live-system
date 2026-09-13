@@ -3,10 +3,11 @@ import { DAY_MS } from '../../constants'
 import { actBy } from '../../logic/analytics'
 import { addDays, fmtDur, hhmm, startOfDay } from '../../logic/time'
 import { useContextMenu } from '../../hooks/useContextMenu'
-import { btnGhostSm, C, card, chipDot, iconBtn, MONO } from '../../theme'
+import { fs, btnGhostSm, C, card, chipDot, iconBtn, MONO } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import type { Activity, TimeEntry } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   entries: TimeEntry[]
@@ -35,9 +36,9 @@ export function DayView({
   const menu = useContextMenu<TimeEntry>()
 
   const menuItems = (entry: TimeEntry): CtxEntry[] => [
-    { icon: '✎', label: 'Изменить', onClick: () => onEditEntry(entry) },
+    { icon: 'pencil', label: 'Изменить', onClick: () => onEditEntry(entry) },
     'sep',
-    { icon: '🗑', label: 'Удалить', danger: true, confirm: 'Точно удалить?', onClick: () => onDeleteEntry(entry) },
+    { icon: 'trash', label: 'Удалить', danger: true, confirm: 'Точно удалить?', onClick: () => onDeleteEntry(entry) },
   ]
 
   const dayStart = addDays(startOfDay(now), dayOffset)
@@ -65,7 +66,7 @@ export function DayView({
       if (to <= from) continue
 
       const act = actBy(acts, e.actId)
-      const color = act?.color ?? '#64748b'
+      const color = act?.color ?? '#5F5D57'
       const name = act?.name ?? '(удалённая)'
       trackedMs += to - from
 
@@ -97,19 +98,19 @@ export function DayView({
   return (
     <div style={card({ padding: '15px 17px' })}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <button className="h-ghost-bright" style={{ ...iconBtn(30), fontSize: 15 }} onClick={onPrevDay} aria-label="Предыдущий день">
+        <button className="h-ghost-bright" style={{ ...iconBtn(30), fontSize: fs(15) }} onClick={onPrevDay} aria-label="Предыдущий день">
           ‹
         </button>
-        <div style={{ fontSize: 16, fontWeight: 600, color: C.textBright, minWidth: 90, textAlign: 'center' }}>
+        <div style={{ fontSize: fs(16), fontWeight: 600, color: C.textBright, minWidth: 90, textAlign: 'center' }}>
           {dayLabel}
         </div>
         {dayOffset < 0 && (
-          <button className="h-ghost-bright" style={{ ...iconBtn(30), fontSize: 15 }} onClick={onNextDay} aria-label="Следующий день">
+          <button className="h-ghost-bright" style={{ ...iconBtn(30), fontSize: fs(15) }} onClick={onNextDay} aria-label="Следующий день">
             ›
           </button>
         )}
         <div style={{ flex: 1 }} />
-        <div style={{ fontSize: 13, color: C.muted }}>Отслежено: {fmtDur(trackedMs)}</div>
+        <div style={{ fontSize: fs(13), color: C.muted }}>Отслежено: {fmtDur(trackedMs)}</div>
       </div>
 
       {/* Обёртка без обрезки: сама полоса режет содержимое по краям суток, и
@@ -122,7 +123,7 @@ export function DayView({
             height: 38,
             borderRadius: 8,
             background: 'rgba(6,10,20,.85)',
-            border: '1px solid rgba(110,160,255,.14)',
+            border: '1px solid color-mix(in srgb, var(--muted) 14%, transparent)',
             overflow: 'hidden',
           }}
         >
@@ -158,10 +159,10 @@ export function DayView({
               padding: '4px 9px',
               borderRadius: 7,
               background: 'rgba(8,13,26,.96)',
-              border: '1px solid rgba(148,163,184,.3)',
+              border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
               boxShadow: '0 4px 16px rgba(0,0,0,.4)',
               fontFamily: MONO,
-              fontSize: 12,
+              fontSize: fs(12),
               color: C.textBright,
               whiteSpace: 'nowrap',
               pointerEvents: 'none',
@@ -177,7 +178,7 @@ export function DayView({
           display: 'flex',
           justifyContent: 'space-between',
           fontFamily: MONO,
-          fontSize: 10.5,
+          fontSize: fs(10.5),
           color: C.faint,
           marginTop: 4,
         }}
@@ -197,22 +198,22 @@ export function DayView({
                 {...menu.bind(r.entry)}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '5px 8px', borderRadius: 8 }}
               >
-                <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.muted, flex: 'none', minWidth: 96 }}>
+                <span style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.muted, flex: 'none', minWidth: 96 }}>
                   {r.time}
                 </span>
                 <span style={chipDot(r.color)} />
-                <span style={{ fontSize: 14.5, color: C.text, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                <span style={{ fontSize: fs(14.5), color: C.text, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                   {r.name}
                 </span>
-                <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.muted, flex: 'none' }}>{r.dur}</span>
+                <span style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.muted, flex: 'none' }}>{r.dur}</span>
                 <button
                   className="h-edit"
                   style={{
                     fontFamily: 'inherit',
-                    fontSize: 12,
+                    fontSize: fs(12),
                     color: C.cyanBright,
                     background: 'none',
-                    border: '1px solid rgba(94,234,255,.35)',
+                    border: '1px solid color-mix(in srgb, var(--accent-bright) 35%, transparent)',
                     borderRadius: 7,
                     padding: '3px 9px',
                     cursor: 'pointer',
@@ -221,18 +222,18 @@ export function DayView({
                   onClick={() => onEditEntry(r.entry)}
                   aria-label="Изменить запись"
                 >
-                  ✎
+                  <Icon name="pencil" size={14} fluid />
                 </button>
               </div>
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 13.5, color: C.faint, padding: '4px 2px' }}>За этот день записей нет</div>
+          <div style={{ fontSize: fs(13.5), color: C.faint, padding: '4px 2px' }}>За этот день записей нет</div>
         )}
 
         <button
           className="h-ghost-bright"
-          style={{ ...btnGhostSm, marginTop: 10, border: '1px dashed rgba(148,163,184,.4)', padding: '7px 14px' }}
+          style={{ ...btnGhostSm, marginTop: 10, border: '1px dashed color-mix(in srgb, var(--muted) 40%, transparent)', padding: '7px 14px' }}
           onClick={onAddBackdated}
         >
           + Запись задним числом

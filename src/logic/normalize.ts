@@ -24,7 +24,7 @@ import {
   PREMIUM_IDS,
 } from '../constants'
 import { defaultDoc } from './defaults'
-import { normFinance, normHabits, normIdeas, normLibrary, normReminders } from './normalizeModules'
+import { normFinance, normHabits, normIdeas, normLibrary, normReminders, normStudy } from './normalizeModules'
 import { clamp } from './pct'
 import { DOC_VERSION } from '../types'
 import type {
@@ -344,5 +344,6 @@ export function normalize(input: unknown, now: number = Date.now()): Doc {
     ideas: normIdeas(d.ideas, nowIso),
     fin: normFinance(d.fin, now, currency),
     lib: normLibrary(d.lib, nowIso),
+    study: normStudy(d.study, nowIso),
   }
 }

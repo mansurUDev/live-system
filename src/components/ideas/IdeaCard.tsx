@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { btnCancelSm, btnDeleteConfirm, btnDeleteLink, btnEdit, C, chipDot, plainCard } from '../../theme'
+import { fs, btnCancelSm, btnDeleteConfirm, btnDeleteLink, btnEdit, C, chipDot, plainCard } from '../../theme'
 import { Lightbox } from './Lightbox'
 import type { Idea } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   idea: Idea
@@ -53,9 +54,9 @@ export function IdeaCard({
         // приоритетную видно с одного взгляда, не вчитываясь в список
         ...(idea.pinned
           ? {
-              border: '1px solid rgba(251,191,36,.5)',
-              background: 'linear-gradient(165deg, rgba(251,191,36,.09), rgba(10,16,32,.5))',
-              boxShadow: '0 0 18px rgba(251,191,36,.1)',
+              border: '1px solid color-mix(in srgb, var(--accent) 50%, transparent)',
+              background: 'linear-gradient(165deg, color-mix(in srgb, var(--accent) 9%, transparent), color-mix(in srgb, var(--bg) 50%, transparent))',
+              boxShadow: '0 0 18px color-mix(in srgb, var(--accent) 10%, transparent)',
             }
           : null),
       }}
@@ -72,7 +73,7 @@ export function IdeaCard({
             flex: 'none',
             alignSelf: 'stretch',
             color: C.faint,
-            fontSize: 13,
+            fontSize: fs(13),
             lineHeight: '20px',
             textAlign: 'center',
             cursor: 'grab',
@@ -80,7 +81,7 @@ export function IdeaCard({
             userSelect: 'none',
           }}
         >
-          ⠿
+          <Icon name="grip" size={18} style={{ display: 'block' }} />
         </span>
 
         <button
@@ -91,16 +92,16 @@ export function IdeaCard({
             width: 20,
             height: 20,
             borderRadius: 6,
-            border: `1.5px solid ${idea.done ? C.ok : 'rgba(148,163,184,.4)'}`,
+            border: `1.5px solid ${idea.done ? C.ok : 'color-mix(in srgb, var(--muted) 40%, transparent)'}`,
             background: idea.done ? C.ok : 'transparent',
-            color: '#031018',
-            fontSize: 13,
+            color: 'var(--accent-ink)',
+            fontSize: fs(13),
             lineHeight: '17px',
             cursor: 'pointer',
             flex: 'none',
           }}
         >
-          {idea.done ? '✓' : ''}
+          {idea.done ? <Icon name="check" size={15} stroke={2.6} /> : null}
         </button>
 
         <button
@@ -115,21 +116,21 @@ export function IdeaCard({
             border: 'none',
             background: 'none',
             padding: 0,
-            fontSize: 14,
+            fontSize: fs(14),
             lineHeight: '20px',
             cursor: 'pointer',
-            color: idea.pinned ? '#fbbf24' : C.faint,
-            textShadow: idea.pinned ? '0 0 10px rgba(251,191,36,.65)' : 'none',
+            color: idea.pinned ? 'var(--accent)' : C.faint,
+            textShadow: idea.pinned ? '0 0 10px color-mix(in srgb, var(--accent) 65%, transparent)' : 'none',
           }}
         >
-          {idea.pinned ? '★' : '☆'}
+          <Icon name="star" size={18} fluid filled={!!idea.pinned} />
         </button>
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span
               style={{
-                fontSize: 15.5,
+                fontSize: fs(15.5),
                 fontWeight: 600,
                 color: C.textBright,
                 overflowWrap: 'anywhere',
@@ -138,14 +139,14 @@ export function IdeaCard({
             >
               {idea.title}
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: C.muted }}>
-              <span style={chipDot('#fbbf24')} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: fs(12), color: C.muted }}>
+              <span style={chipDot('var(--accent)')} />
               {idea.category}
             </span>
             {idea.checklist.length > 0 && (
               <span
                 style={{
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontWeight: 600,
                   color: checksDone === idea.checklist.length ? C.ok : C.muted,
                 }}
@@ -159,7 +160,7 @@ export function IdeaCard({
             <>
               <div
                 style={{
-                  fontSize: 14,
+                  fontSize: fs(14),
                   color: C.textSoft,
                   marginTop: 7,
                   overflowWrap: 'anywhere',
@@ -187,7 +188,7 @@ export function IdeaCard({
                     marginTop: 4,
                     cursor: 'pointer',
                     fontFamily: 'inherit',
-                    fontSize: 12.5,
+                    fontSize: fs(12.5),
                     color: C.cyanBright,
                   }}
                 >
@@ -210,20 +211,20 @@ export function IdeaCard({
                       height: 16,
                       flex: 'none',
                       borderRadius: 5,
-                      border: `1.5px solid ${c.done ? C.ok : 'rgba(148,163,184,.4)'}`,
+                      border: `1.5px solid ${c.done ? C.ok : 'color-mix(in srgb, var(--muted) 40%, transparent)'}`,
                       background: c.done ? C.ok : 'transparent',
-                      color: '#031018',
-                      fontSize: 10,
+                      color: 'var(--accent-ink)',
+                      fontSize: fs(10),
                       lineHeight: '13px',
                       cursor: 'pointer',
                       padding: 0,
                     }}
                   >
-                    {c.done ? '✓' : ''}
+                    {c.done ? <Icon name="check" size={12} stroke={3} /> : null}
                   </button>
                   <span
                     style={{
-                      fontSize: 13.5,
+                      fontSize: fs(13.5),
                       color: c.done ? C.faint : C.textSoft,
                       textDecoration: c.done ? 'line-through' : 'none',
                       overflowWrap: 'anywhere',
@@ -273,7 +274,7 @@ export function IdeaCard({
                   href={l.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ fontSize: 13, color: C.cyanBright, overflowWrap: 'anywhere' }}
+                  style={{ fontSize: fs(13), color: C.cyanBright, overflowWrap: 'anywhere' }}
                 >
                   {l.label} <span style={{ color: C.faint }}>· {hostname(l.url)}</span>
                 </a>
@@ -285,7 +286,7 @@ export function IdeaCard({
 
       <div style={{ display: 'flex', gap: 9, marginTop: 11, alignItems: 'center', flexWrap: 'wrap' }}>
         <button className="h-edit" onClick={onEdit} aria-label="Изменить идею" style={btnEdit}>
-          ✎
+          <Icon name="pencil" size={15} fluid />
         </button>
         {/* книга — не идея: у неё есть позиция и срок, им место во вкладке «Книги» */}
         <button className="h-ghost-bright" style={btnCancelSm} onClick={onToBook}>

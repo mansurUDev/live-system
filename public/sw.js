@@ -12,7 +12,7 @@
  * кэша устаревший ответ породил бы конфликт синхронизации на ровном месте.
  */
 
-const CACHE = 'sistema-zhizni-v1'
+const CACHE = 'sistema-zhizni-v2'
 
 /** Оболочка приложения: с ней страница открывается офлайн */
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']

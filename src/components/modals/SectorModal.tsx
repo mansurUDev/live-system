@@ -6,7 +6,7 @@ import { makeSector } from '../../logic/defaults'
 import { parseQuickAmounts } from '../../logic/normalize'
 import { findDuplicate } from '../../logic/text'
 import { uid } from '../../logic/uid'
-import { btnAccent, btnGhost, C, chipBtn, errText, fieldLabel, input, swatch } from '../../theme'
+import { fs, btnAccent, btnGhost, C, chipBtn, errText, fieldLabel, input, swatch } from '../../theme'
 import type { Category, CurrencyCode, Sector, SectorKind } from '../../types'
 
 const TYPES: { key: SectorKind; label: string; hint: string }[] = [
@@ -132,17 +132,17 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
               textAlign: 'left',
               width: '100%',
               fontFamily: 'inherit',
-              color: '#dbe4f5',
+              color: 'var(--text)',
               cursor: 'pointer',
               padding: '9px 13px',
               borderRadius: 11,
-              border: `1px solid ${kind === t.key ? 'rgba(94,234,255,.55)' : 'rgba(148,163,184,.2)'}`,
-              background: kind === t.key ? 'rgba(34,211,238,.1)' : 'rgba(148,163,184,.04)',
-              ...(kind === t.key ? { boxShadow: '0 0 14px rgba(34,211,238,.2)' } : null),
+              border: `1px solid ${kind === t.key ? 'color-mix(in srgb, var(--accent-bright) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 20%, transparent)'}`,
+              background: kind === t.key ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'color-mix(in srgb, var(--muted) 4%, transparent)',
+              ...(kind === t.key ? { boxShadow: '0 0 14px color-mix(in srgb, var(--accent) 20%, transparent)' } : null),
             }}
           >
-            <span style={{ fontWeight: 600, fontSize: 15 }}>{t.label}</span>
-            <span style={{ display: 'block', fontSize: 12.5, color: C.muted, marginTop: 1 }}>{t.hint}</span>
+            <span style={{ fontWeight: 600, fontSize: fs(15) }}>{t.label}</span>
+            <span style={{ display: 'block', fontSize: fs(12.5), color: C.muted, marginTop: 1 }}>{t.hint}</span>
           </button>
         ))}
       </div>
@@ -211,7 +211,7 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
                 alignItems: 'center',
                 gap: 8,
                 fontFamily: 'inherit',
-                fontSize: 13.5,
+                fontSize: fs(13.5),
                 color: isMoney ? C.textBright : C.muted,
                 background: 'none',
                 border: 'none',
@@ -224,7 +224,7 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
                   width: 34,
                   height: 19,
                   borderRadius: 10,
-                  background: isMoney ? 'rgba(94,234,255,.5)' : 'rgba(148,163,184,.25)',
+                  background: isMoney ? 'color-mix(in srgb, var(--accent-bright) 50%, transparent)' : 'color-mix(in srgb, var(--muted) 25%, transparent)',
                   position: 'relative',
                   transition: 'background .15s',
                   flex: 'none',
@@ -238,7 +238,7 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
                     width: 15,
                     height: 15,
                     borderRadius: '50%',
-                    background: '#e2e8f0',
+                    background: 'var(--text)',
                     transition: 'left .15s',
                   }}
                 />
@@ -254,7 +254,7 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
                 {CURRENCIES.map((c) => (
                   <button
                     key={c.code}
-                    style={chipBtn(currency === c.code, '#fbbf24')}
+                    style={chipBtn(currency === c.code, 'var(--accent)')}
                     onClick={() => setCurrency(c.code)}
                   >
                     {c.symbol}
@@ -304,7 +304,7 @@ export function SectorModal({ usedColors, sectors, onCancel, onCreate }: Props) 
           {CAT_OPTIONS.map((o) => (
             <button
               key={o.key ?? 'none'}
-              style={chipBtn(cat === o.key, o.key ? CATS[o.key].color : '#94a3b8')}
+              style={chipBtn(cat === o.key, o.key ? CATS[o.key].color : 'var(--muted)')}
               onClick={() => setCat(o.key)}
             >
               {o.label}

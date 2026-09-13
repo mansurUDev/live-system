@@ -1,18 +1,21 @@
 /*
- * Порт глобальных стилей дизайн-мока «Система жизни».
- * Здесь только то, что нельзя выразить инлайн-стилями: базовые правила документа,
- * @keyframes, :hover и prefers-reduced-motion. Всё остальное живёт в theme.ts.
+ * Глобальные стили «Системы жизни» — редизайн сентября 2026.
+ * Здесь только то, что нельзя выразить инлайн-стилями: базовые правила
+ * документа, @keyframes, :hover/:active и prefers-reduced-motion. Токены и
+ * стили компонентов живут в theme.ts.
  */
 
 html,
 body {
   margin: 0;
   padding: 0;
-  background: #070b14;
-  color: #dbe4f5;
-  font-family: 'Exo 2', sans-serif;
-  color-scheme: dark;
-  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body, system-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: calc(15px * var(--fs, 1));
+  line-height: 1.45;
+  -webkit-font-smoothing: var(--smoothing, antialiased);
+  text-rendering: optimizeLegibility;
 }
 
 /*
@@ -38,30 +41,128 @@ body {
 }
 
 a {
-  color: #67e8f9;
+  color: var(--info);
 }
 a:hover {
-  color: #a5f3fc;
+  color: color-mix(in srgb, var(--info) 75%, var(--text-bright));
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font-family: inherit;
 }
+button {
+  -webkit-tap-highlight-color: transparent;
+}
 
-@keyframes blink {
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ── Фон: узор темы и два плывущих пятна, без JS ── */
+.bg-mist {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-pattern, var(--bg));
+}
+.bg-mist::before,
+.bg-mist::after {
+  content: '';
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: var(--bg-opacity, 0.5);
+  will-change: transform;
+}
+.bg-mist::before {
+  left: -20vmax;
+  top: -25vmax;
+  background: var(--bg-a);
+  animation: var(--bg-anim-a);
+}
+.bg-mist::after {
+  right: -25vmax;
+  bottom: -30vmax;
+  background: var(--bg-b);
+  animation: var(--bg-anim-b);
+}
+@keyframes driftA {
   0%,
   100% {
-    opacity: 1;
+    transform: translate(0, 0) scale(1);
   }
   50% {
-    opacity: 0.25;
+    transform: translate(12vmax, 8vmax) scale(1.12);
+  }
+}
+/* северное сияние: лента медленно качается и поворачивается */
+@keyframes auroraSway {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.7);
+  }
+  50% {
+    transform: translate(18vmax, 6vmax) rotate(40deg) scale(1.3, 0.55);
+  }
+}
+@keyframes driftB {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-10vmax, -12vmax) scale(1.08);
+  }
+}
+
+/* ── Появление контента ── */
+/* карточка поднимается; задержка задаётся через --i (порядковый номер) */
+@keyframes rise {
+  0% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.rise {
+  animation: rise 0.55s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+/* смена экрана: новый приходит снизу и проявляется */
+@keyframes screenIn {
+  0% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.screen-in {
+  animation: screenIn 0.38s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) both;
+}
+@keyframes fadeSwap {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }
 @keyframes popIn {
   0% {
-    transform: scale(0.86);
+    transform: scale(0.9);
     opacity: 0;
   }
   100% {
@@ -89,28 +190,6 @@ textarea {
     opacity: 1;
   }
 }
-@keyframes confettiFall {
-  0% {
-    transform: translateY(-4vh) rotate(0deg);
-  }
-  100% {
-    transform: translateY(115vh) rotate(720deg);
-    opacity: 0.15;
-  }
-}
-/* вспышка при отметке привычки — короткое подтверждение нажатия */
-@keyframes checkFlash {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.14);
-    filter: brightness(1.35);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
 /* всплывающее меню у пальца при долгом нажатии */
 @keyframes lpIn {
   0% {
@@ -120,6 +199,73 @@ textarea {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* ── Отметки и празднования ── */
+/* вспышка при отметке — короткое подтверждение нажатия */
+@keyframes checkFlash {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.14);
+    filter: brightness(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* чек-бокс «выстреливает» */
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop {
+  animation: pop 0.42s var(--spring, cubic-bezier(0.2, 0.8, 0.3, 1.4));
+}
+/* кольцо расходится от отметки */
+@keyframes ringOut {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.ring-out {
+  animation: ringOut 0.6s ease-out;
+}
+/* зачёркивание слева направо */
+@keyframes strike {
+  0% {
+    background-size: 0% 1.5px;
+  }
+  100% {
+    background-size: 100% 1.5px;
+  }
+}
+.strike {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 100% 1.5px;
+  animation: strike 0.35s ease-out;
+}
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-4vh) rotate(0deg);
+  }
+  100% {
+    transform: translateY(115vh) rotate(720deg);
+    opacity: 0.15;
   }
 }
 @keyframes burst {
@@ -135,19 +281,55 @@ textarea {
     opacity: 0;
   }
 }
-/* мягкое дыхание превью-колеса на лендинге */
+/* огонёк серии дышит */
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(3deg);
+  }
+}
+.flame {
+  display: inline-block;
+  animation: flame 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+/* мигание живой точки (облако сохраняет, таймер идёт) */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+/* бегущий блик на скелетоне */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+/* мягкое дыхание — приветственный экран */
 @keyframes heroBreathe {
   0%,
   100% {
     transform: scale(1);
-    filter: brightness(1);
   }
   50% {
-    transform: scale(1.015);
-    filter: brightness(1.06);
+    transform: scale(1.02);
   }
 }
-/* карточки модулей на лендинге проявляются по мере скролла */
 @keyframes cardRise {
   0% {
     transform: translateY(18px);
@@ -158,78 +340,95 @@ textarea {
     opacity: 1;
   }
 }
-/* мягкая подача экрана вместо резкой замены — лендинг ↔ логин */
-@keyframes fadeSwap {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
 /* «вот та самая строка» — переход из сводки в общий список без этой вспышки
    оставляет человека гадать, зачем его сюда привели */
 @keyframes focusFlash {
   0% {
-    box-shadow: 0 0 0 0 rgba(94, 234, 255, 0);
-    background: rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+    background: color-mix(in srgb, var(--accent) 0%, transparent);
   }
   18% {
-    box-shadow: 0 0 0 3px rgba(94, 234, 255, 0.55), 0 0 22px rgba(34, 211, 238, 0.4);
-    background: rgba(34, 211, 238, 0.09);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
   55% {
-    box-shadow: 0 0 0 3px rgba(94, 234, 255, 0.35), 0 0 18px rgba(34, 211, 238, 0.26);
-    background: rgba(34, 211, 238, 0.06);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(94, 234, 255, 0);
-    background: rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+    background: color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 .focus-flash {
   animation: focusFlash 2.2s ease-out;
 }
 
-/* Ховеры мока: в дизайне они заданы атрибутом style-hover, здесь — классами. */
+/* ── Ховеры и нажатия ── */
+.h-press {
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), background 0.2s, border-color 0.2s, color 0.2s;
+}
+.h-press:active {
+  transform: scale(var(--press-scale, 0.97));
+}
+/* темы с жёсткой тенью: кнопка вдавливается туда, где была тень */
+[data-press='shift'] .h-press:active {
+  transform: translate(3px, 3px);
+  --btn-shadow: 1px 1px 0 #111;
+  --ghost-shadow: 0 0 0 #111;
+  --card-shadow: 2px 2px 0 #111;
+  --nav-shadow: 2px 2px 0 #111;
+}
 .h-ghost:hover {
-  border-color: rgba(94, 234, 255, 0.6);
-  color: #e6f6ff;
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  border-color: var(--line-strong);
+  background: var(--surface3);
 }
 .h-ghost-bright:hover {
-  border-color: rgba(94, 234, 255, 0.6);
-  color: #fff;
+  border-color: var(--accent);
+  color: var(--text-bright);
 }
 .h-accent:hover {
-  box-shadow: 0 0 24px rgba(34, 211, 238, 0.6);
+  filter: brightness(1.08);
 }
 .h-bright:hover {
   filter: brightness(1.12);
 }
 .h-amount:hover {
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+  border-color: var(--accent);
 }
 .h-danger:hover {
-  box-shadow: 0 0 14px rgba(248, 113, 113, 0.3);
+  border-color: var(--danger);
 }
 .h-row:hover {
-  background: rgba(148, 163, 184, 0.08);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 .h-row-soft:hover {
-  background: rgba(148, 163, 184, 0.07);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 .h-edit:hover {
-  background: rgba(34, 211, 238, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.h-lift {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), border-color 0.18s;
+}
+@media (hover: hover) {
+  .h-lift:hover {
+    transform: translateY(-2px);
+  }
+  [data-press='shift'] .h-lift:hover {
+    transform: translate(-2px, -2px);
+    --card-shadow: 7px 7px 0 #111;
+    --ghost-shadow: 5px 5px 0 #111;
+  }
 }
 
 /* Контекстное меню: подсветка пунктов; у целей меню глушится системное
    выделение — иначе долгое нажатие на iOS тянет callout вместо нашего меню. */
 .ctx-item:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 .ctx-item-danger:hover {
-  background: rgba(248, 113, 113, 0.12);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
 .ctx-target {
   -webkit-touch-callout: none;
@@ -261,18 +460,20 @@ textarea {
   }
 }
 .show-row-x:hover {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
 }
 
 /* Плитка активности: цвет ховера зависит от цвета кнопки — приходит через CSS-переменные. */
 .h-tile:hover {
   border-color: var(--tile-hov-border);
-  box-shadow: var(--tile-hov-shadow);
   transform: translateY(-1px);
 }
 
 /* Полоса вкладок прокручивается, но самой полосы прокрутки быть не должно */
+.no-scrollbar {
+  scrollbar-width: none;
+}
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -285,11 +486,16 @@ textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.38);
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -299,5 +505,101 @@ textarea {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* полоса прогресса дорастает до значения — приветственный экран */
+@keyframes growBar {
+  0% {
+    width: 0;
+  }
+}
+
+/* смена темы: на полсекунды цвета переходят плавно, потом правило снимается */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease !important;
+}
+
+/* ── Подписи и заголовки с характером темы ── */
+.sz-label::before {
+  content: var(--label-before, '');
+  color: var(--dim);
+}
+.sz-title::after {
+  content: var(--title-after, '');
+  animation: var(--title-after-anim, none);
+  color: var(--accent);
+  margin-left: 0.06em;
+  font-weight: 400;
+}
+
+/* ── Бегущая кромка у главной карточки ── */
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spinAngle {
+  to {
+    --angle: 360deg;
+  }
+}
+.sz-glow {
+  position: relative;
+  isolation: isolate;
+}
+.sz-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), var(--glow-stops));
+  opacity: var(--glow-on, 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spinAngle 5s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Кольца прогресса дорисовываются при появлении ── */
+.sz-ring {
+  transition: stroke-dashoffset 1.2s var(--ease);
+}
+
+/* ── Спокойный режим: фон и рамки стоят на месте ── */
+[data-calm] .bg-mist::before,
+[data-calm] .bg-mist::after,
+[data-calm] .sz-glow::before {
+  animation: none;
+}
+
+/* узел текущей фазы на линии пути */
+@keyframes nodePulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+/* живое превью темы: в узкой карточке кнопка уступает место тексту */
+.sz-preview {
+  container-type: inline-size;
+}
+@container (max-width: 210px) {
+  .sz-preview-btn {
+    display: none !important;
+  }
+}
+@container (max-width: 170px) {
+  .sz-preview-rings {
+    display: none !important;
   }
 }

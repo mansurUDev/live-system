@@ -97,7 +97,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
           {SHOW_KINDS.map((k) => (
             <button
               key={k}
-              style={chipBtn(custom === null && kind === k, '#60a5fa')}
+              style={chipBtn(custom === null && kind === k, 'var(--info)')}
               onClick={() => {
                 setKind(k)
                 setCustom(null)
@@ -109,7 +109,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
           {customKinds.map((k) => (
             <button
               key={k}
-              style={chipBtn(custom === null && kind === k, '#60a5fa')}
+              style={chipBtn(custom === null && kind === k, 'var(--info)')}
               onClick={() => {
                 setKind(k)
                 setCustom(null)
@@ -118,7 +118,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
               {k}
             </button>
           ))}
-          <button style={chipBtn(custom !== null, '#60a5fa')} onClick={() => setCustom((c) => c ?? '')}>
+          <button style={chipBtn(custom !== null, 'var(--info)')} onClick={() => setCustom((c) => c ?? '')}>
             Своя…
           </button>
         </div>

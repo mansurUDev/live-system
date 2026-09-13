@@ -1,7 +1,7 @@
 import { ANALYTICS_CAT_KEYS, catMeta, type CatKey } from '../../logic/analytics'
 import { donutSlice } from '../../logic/wheel'
 import { fmtDur } from '../../logic/time'
-import { C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
+import { fs, C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
 
 interface Props {
   totals: Record<CatKey, number>
@@ -26,11 +26,11 @@ export function DonutCats({ totals, total, untracked }: Props) {
 
   return (
     <div style={plainCard({ padding: '16px 18px' })}>
-      <div style={sectionLabel}>Куда ушло время</div>
+      <div className="sz-label" style={sectionLabel}>Куда ушло время</div>
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
         <div style={{ position: 'relative', width: 168, height: 168, flex: 'none' }}>
           <svg viewBox="-84 -84 168 168" style={{ width: '100%', height: '100%', display: 'block' }}>
-            <circle cx={0} cy={0} r={RADIUS} fill="none" stroke="rgba(148,163,184,.1)" strokeWidth={STROKE} />
+            <circle cx={0} cy={0} r={RADIUS} fill="none" style={{ stroke: 'var(--ring-track)' }} strokeWidth={STROKE} />
             {segments.map((s) =>
               // Единственная категория занимает весь круг — рисуем кольцо целиком,
               // у дуги в этом случае начало совпало бы с концом.
@@ -68,10 +68,10 @@ export function DonutCats({ totals, total, untracked }: Props) {
               pointerEvents: 'none',
             }}
           >
-            <div style={{ fontFamily: MONO, fontSize: 19, fontWeight: 600, color: C.textBright }}>
+            <div style={{ fontFamily: MONO, fontSize: fs(19), fontWeight: 600, color: C.textBright }}>
               {fmtDur(total)}
             </div>
-            <div style={{ fontSize: 10, letterSpacing: '2px', color: C.dim, textTransform: 'uppercase', marginTop: 2 }}>
+            <div style={{ fontSize: fs(10), letterSpacing: '2px', color: C.dim, textTransform: 'uppercase', marginTop: 2 }}>
               отслежено
             </div>
           </div>
@@ -81,9 +81,9 @@ export function DonutCats({ totals, total, untracked }: Props) {
           {legend.map((k) => (
             <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={chipDot(catMeta(k).color)} />
-              <span style={{ fontSize: 14, color: C.text, flex: 1 }}>{catMeta(k).label}</span>
-              <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.muted }}>{fmtDur(totals[k])}</span>
-              <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.faint, minWidth: 38, textAlign: 'right' }}>
+              <span style={{ fontSize: fs(14), color: C.text, flex: 1 }}>{catMeta(k).label}</span>
+              <span style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.muted }}>{fmtDur(totals[k])}</span>
+              <span style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.faint, minWidth: 38, textAlign: 'right' }}>
                 {Math.round((totals[k] / total) * 100)}%
               </span>
             </div>
@@ -93,10 +93,10 @@ export function DonutCats({ totals, total, untracked }: Props) {
 
       <div
         style={{
-          fontSize: 13,
+          fontSize: fs(13),
           color: C.muted,
           marginTop: 12,
-          borderTop: '1px dashed rgba(148,163,184,.2)',
+          borderTop: '1px dashed var(--line)',
           paddingTop: 9,
         }}
       >

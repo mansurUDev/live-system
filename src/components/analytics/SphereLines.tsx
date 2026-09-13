@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { SPHERE_CHART_DAYS } from '../../constants'
 import { addDays, fmtDayMonth, localDateKey, startOfDay } from '../../logic/time'
-import { C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
+import { fs, C, chipDot, MONO, plainCard, sectionLabel } from '../../theme'
 import type { Sector, Snapshots } from '../../types'
 
 interface Props {
@@ -62,14 +62,14 @@ export function SphereLines({ sectors, snapshots, now }: Props) {
 
   return (
     <div style={plainCard({ padding: '16px 18px' })}>
-      <div style={sectionLabel}>Динамика сфер · {SPHERE_CHART_DAYS} дней</div>
+      <div className="sz-label" style={sectionLabel}>Динамика сфер · {SPHERE_CHART_DAYS} дней</div>
 
       {hasData ? (
         <>
           <svg viewBox={`0 0 ${VB_W} ${VB_H}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 10 }}>
-            <line x1={10} y1={16} x2={630} y2={16} stroke="rgba(148,163,184,.12)" strokeWidth={1} strokeDasharray="3 5" />
-            <line x1={10} y1={106} x2={630} y2={106} stroke="rgba(148,163,184,.12)" strokeWidth={1} strokeDasharray="3 5" />
-            <line x1={10} y1={196} x2={630} y2={196} stroke="rgba(148,163,184,.25)" strokeWidth={1} />
+            <line x1={10} y1={16} x2={630} y2={16} style={{ stroke: 'var(--line)' }} strokeWidth={1} strokeDasharray="3 5" />
+            <line x1={10} y1={106} x2={630} y2={106} style={{ stroke: 'var(--line)' }} strokeWidth={1} strokeDasharray="3 5" />
+            <line x1={10} y1={196} x2={630} y2={196} style={{ stroke: 'var(--line-strong)' }} strokeWidth={1} />
             {series.map((l) => (
               <g key={l.id}>
                 {l.runs.map((run, i) => (
@@ -94,7 +94,7 @@ export function SphereLines({ sectors, snapshots, now }: Props) {
               display: 'flex',
               justifyContent: 'space-between',
               fontFamily: MONO,
-              fontSize: 11,
+              fontSize: fs(11),
               color: C.faint,
               marginTop: 2,
             }}
@@ -106,7 +106,7 @@ export function SphereLines({ sectors, snapshots, now }: Props) {
             {series.map((l) => (
               <span
                 key={l.id}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: C.textSoft }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: fs(12.5), color: C.textSoft }}
               >
                 <span style={chipDot(l.color)} />
                 {l.name}
@@ -115,7 +115,7 @@ export function SphereLines({ sectors, snapshots, now }: Props) {
           </div>
         </>
       ) : (
-        <div style={{ fontSize: 13.5, color: C.faint, marginTop: 10 }}>
+        <div style={{ fontSize: fs(13.5), color: C.faint, marginTop: 10 }}>
           График появится после нескольких дней использования — снимок колеса сохраняется раз в день.
         </div>
       )}

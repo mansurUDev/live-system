@@ -894,6 +894,11 @@ describe('предложение установить приложение', () 
     expect(installHint(env({ nativePromptReady: true })).kind).toBe('native')
   })
 
+  it('родное окно тоже уважает отказ: закрытая панель не возвращается сама', () => {
+    expect(installHint(env({ nativePromptReady: true, dismissed: true })).kind).toBe('none')
+    expect(installHint(env({ nativePromptReady: true, dismissed: true, forced: true })).kind).toBe('native')
+  })
+
   it('на iOS инструкция даётся в любом браузере, а не только в Safari', () => {
     const safari = installHint(env({ isIos: true, isSafari: true }))
     expect(safari.kind).toBe('ios')

@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './global.css'
 import App from './App.tsx'
+import { initDisplay } from './themes'
+
+// оформление и размер текста — до первого рендера, иначе экран мигнул бы чужими цветами
+initDisplay()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

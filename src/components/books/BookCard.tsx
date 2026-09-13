@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { bookProgress, fmtAudio, parseAudio, readingPlan } from '../../logic/library'
 import { fmtD, plural, untilLabel } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteLink,
@@ -17,6 +17,7 @@ import {
 } from '../../theme'
 import { DualProgress, NotesBlock } from '../library/LibraryParts'
 import type { Book } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   book: Book
@@ -75,7 +76,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
             flex: 'none',
             alignSelf: 'stretch',
             color: C.faint,
-            fontSize: 13,
+            fontSize: fs(13),
             lineHeight: '20px',
             textAlign: 'center',
             cursor: 'grab',
@@ -83,16 +84,16 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
             userSelect: 'none',
           }}
         >
-          ⠿
+          <Icon name="grip" size={18} style={{ display: 'block' }} />
         </span>
         <span style={chipSquare(book.color)} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
+          <div style={{ fontSize: fs(16), fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
             {book.title}
           </div>
-          {book.author && <div style={{ fontSize: 13, color: C.muted, marginTop: 1 }}>{book.author}</div>}
+          {book.author && <div style={{ fontSize: fs(13), color: C.muted, marginTop: 1 }}>{book.author}</div>}
         </div>
-        <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 600, color: book.color, flex: 'none' }}>
+        <div style={{ fontFamily: MONO, fontSize: fs(18), fontWeight: 600, color: book.color, flex: 'none' }}>
           {pct}%
         </div>
       </div>
@@ -120,7 +121,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
       />
 
       {book.audioTotal === 0 && book.audioCur > 0 && (
-        <div style={{ fontFamily: MONO, fontSize: 12.5, color: C.faint, marginTop: 7 }}>
+        <div style={{ fontFamily: MONO, fontSize: fs(12.5), color: C.faint, marginTop: 7 }}>
           аудио: {fmtAudio(book.audioCur)} — общая длительность не указана
         </div>
       )}
@@ -128,13 +129,13 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
       {plan.kind !== 'none' && (
         <div
           style={{
-            fontSize: 12.5,
+            fontSize: fs(12.5),
             marginTop: 9,
             color: plan.kind === 'overdue' ? C.dangerText : plan.kind === 'done' ? C.ok : C.muted,
           }}
         >
           {plan.kind === 'done'
-            ? '✓ прочитана — план закрыт'
+            ? <><Icon name="check" size={13} fluid stroke={2.4} style={{ marginRight: 4 }} />прочитана — план закрыт</>
             : plan.kind === 'overdue'
               ? `срок прошёл ${plan.daysLate} ${plural(plan.daysLate, 'день', 'дня', 'дней')} назад — осталось ${plan.pagesLeft} с.`
               : `по ${plan.perDay} ${plural(plan.perDay, 'странице', 'страницы', 'страниц')} в день — успеть к ${fmtD(book.targetDate + 'T00:00:00', now)}, ${untilLabel(plan.daysLeft - 1)}`}
@@ -142,7 +143,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
       )}
 
       {open && (
-        <div style={{ marginTop: 14, borderTop: '1px dashed rgba(148,163,184,.25)', paddingTop: 12 }}>
+        <div style={{ marginTop: 14, borderTop: '1px dashed color-mix(in srgb, var(--muted) 25%, transparent)', paddingTop: 12 }}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 110px' }}>
               <div style={fieldLabel}>Страница</div>
@@ -177,7 +178,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
               type="date"
               style={{ ...input, padding: '8px 11px' }}
             />
-            <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+            <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
               покажу, по сколько страниц в день нужно
             </div>
           </div>
@@ -194,20 +195,20 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={savePosition}>
+            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={savePosition}>
               Сохранить позицию
             </button>
             <button className="h-ghost-bright" style={btnCancelSm} onClick={onFinish}>
               Дочитал
             </button>
             <button className="h-edit" onClick={onEdit} aria-label="Изменить книгу" style={btnEdit}>
-              ✎
+              <Icon name="pencil" size={15} fluid />
             </button>
             {book.audioLink && (
               <>
                 {/* копия ссылки нужнее перехода: внешний плеер откроет её со своим аккаунтом */}
                 <button className="h-ghost-bright" style={btnCancelSm} onClick={onCopyLink}>
-                  ⧉ Ссылка
+                  <Icon name="copy" size={13} fluid /> Ссылка
                 </button>
                 <a
                   href={book.audioLink}
@@ -216,7 +217,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
                   className="h-ghost-bright"
                   style={{ ...btnCancelSm, textDecoration: 'none', display: 'inline-block' }}
                 >
-                  Слушать ↗
+                  Слушать <Icon name="external" size={13} fluid />
                 </a>
               </>
             )}
@@ -239,7 +240,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
 
           <NotesBlock notes={book.notes} onAdd={onNote} now={now} />
 
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 10 }}>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 10 }}>
             начата {fmtD(book.startedAt, now)}
             {book.updatedAt > book.startedAt && ` · обновлена ${fmtD(book.updatedAt, now)}`}
           </div>

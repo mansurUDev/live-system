@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { useChangeCode } from '../../hooks/useChangeCode'
 import { useToast } from '../../state/ToastProvider'
-import { btnAccent, btnGhost, C, errText, fieldLabel, input, MONO } from '../../theme'
+import { fs, btnAccent, btnGhost, C, errText, fieldLabel, input, MONO } from '../../theme'
 
 export function ChangeCodeModal({ onClose }: { onClose: () => void }) {
   const changeCode = useChangeCode()
@@ -48,7 +48,7 @@ export function ChangeCodeModal({ onClose }: { onClose: () => void }) {
         </div>
       }
     >
-      <div style={{ marginTop: 12, fontSize: 14, color: C.textSoft, lineHeight: 1.5 }}>
+      <div style={{ marginTop: 12, fontSize: fs(14), color: C.textSoft, lineHeight: 1.5 }}>
         Все записи переедут под новый код. Прежний перестанет открывать их — ни на этом
         устройстве, ни на других.
       </div>
@@ -71,7 +71,7 @@ export function ChangeCodeModal({ onClose }: { onClose: () => void }) {
         />
       </div>
 
-      <div style={{ fontSize: 12.5, color: C.faint, marginTop: 8, lineHeight: 1.5 }}>
+      <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 8, lineHeight: 1.5 }}>
         Запомни его: восстановить нечем — кода нет ни у кого, кроме тебя. Перед сменой
         имеет смысл выгрузить копию через «Экспорт в JSON».
       </div>

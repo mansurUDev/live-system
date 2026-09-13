@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { CURRENCIES, MAX_EXPENSE_NAME } from '../../constants'
 import { inOtherCurrencies } from '../../logic/currency'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteConfirm,
@@ -139,13 +139,13 @@ export function ExpenseModal({ draft, prefill, withDate, docCurrency, rates, onC
         <div style={fieldLabel}>Валюта этого расхода</div>
         <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 6 }}>
           {CURRENCIES.map((c) => (
-            <button key={c.code} style={chipBtn(currency === c.code, '#fbbf24')} onClick={() => setCurrency(c.code)}>
+            <button key={c.code} style={chipBtn(currency === c.code, 'var(--accent)')} onClick={() => setCurrency(c.code)}>
               {c.symbol}
             </button>
           ))}
         </div>
         {amountOk && (
-          <div style={{ fontSize: 12.5, color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
+          <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 7, lineHeight: 1.5 }}>
             ≈ {inOtherCurrencies(amount, currency, rates).join(' · ')}
           </div>
         )}
@@ -162,7 +162,7 @@ export function ExpenseModal({ draft, prefill, withDate, docCurrency, rates, onC
             type="date"
             style={{ ...input, padding: '8px 11px' }}
           />
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
             без даты расход не попадёт в дневной лимит
           </div>
         </div>
@@ -184,7 +184,7 @@ export function ExpenseModal({ draft, prefill, withDate, docCurrency, rates, onC
             aria-label="Число месяца, когда списывается"
             style={{ ...input, width: 90 }}
           />
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
             попадёт в сводку на 30 дней — увидишь заранее, а не по факту списания
           </div>
         </div>

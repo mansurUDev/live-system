@@ -6,23 +6,30 @@ import { useToast } from './state/ToastProvider'
 import { A } from './state/actions'
 import { NowProvider } from './state/NowProvider'
 import { ToastProvider } from './state/ToastProvider'
-import { useEdgeSwipe } from './hooks/useEdgeSwipe'
 import { useIsMobile } from './hooks/useIsMobile'
-import { NAV_H } from './theme'
+import { NAV_H, RAIL_W } from './theme'
 import { useBackup } from './hooks/useBackup'
 import { readTab, writeTab } from './state/storage'
 import { guessShowKind, stashShare, takeShareFromUrl, takeStashedShare, type ShareKind, type SharePayload } from './logic/share'
+import { hasOldModules } from './logic/reset'
+import { localDateKey } from './logic/time'
 import { MAX_IDEAS, MAX_SHOWS, MAX_VIDEOS } from './constants'
-import { BottomNav } from './components/BottomNav'
-import { Header } from './components/Header'
+import { isLibraryTab, isToolTab, primaryOf, readLibrarySub, TAB_LABELS, writeLibrarySub } from './nav'
 import { LandingScreen } from './components/LandingScreen'
 import { LoginScreen } from './components/LoginScreen'
-import { Drawer } from './components/Drawer'
 import { PullToRefresh } from './components/PullToRefresh'
 import { InstallPrompt } from './components/InstallPrompt'
 import { DevicesInfo } from './components/DevicesInfo'
-import { Tabs } from './components/Tabs'
 import { Toasts } from './components/Toasts'
+import { NavBar } from './components/shell/NavBar'
+import { NavRail } from './components/shell/NavRail'
+import { ScreenHeader } from './components/shell/ScreenHeader'
+import { HomeTab } from './components/home/HomeTab'
+import { PathTab } from './components/path/PathTab'
+import { EnglishTab } from './components/english/EnglishTab'
+import { LibraryScreen } from './components/library/LibraryScreen'
+import { ToolsTab } from './components/tools/ToolsTab'
+import { ResetScreen } from './components/reset/ResetScreen'
 import { ChangeCodeModal } from './components/modals/ChangeCodeModal'
 import { SettingsModal } from './components/modals/SettingsModal'
 import { ShareModal } from './components/modals/ShareModal'
@@ -30,36 +37,19 @@ import { IdeaModal } from './components/modals/IdeaModal'
 import { ShowModal } from './components/modals/ShowModal'
 import { VideoModal } from './components/modals/VideoModal'
 import { VersionsModal } from './components/modals/VersionsModal'
-import { BriefTab } from './components/brief/BriefTab'
 import { WheelTab } from './components/wheel/WheelTab'
 import { TrackerTab } from './components/tracker/TrackerTab'
 import { HabitsTab } from './components/habits/HabitsTab'
 import { FinanceTab } from './components/finance/FinanceTab'
-import { BooksTab } from './components/books/BooksTab'
-import { LibraryTab } from './components/library/LibraryTab'
-import { WatchTab } from './components/watch/WatchTab'
-import { IdeasTab } from './components/ideas/IdeasTab'
 import { AnalyticsTab } from './components/analytics/AnalyticsTab'
 import { ArchiveTab } from './components/archive/ArchiveTab'
 import type { Tab } from './types'
 
-const gridLayer: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 0,
-  pointerEvents: 'none',
-  backgroundImage:
-    'linear-gradient(rgba(80,140,255,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(80,140,255,.05) 1px, transparent 1px)',
-  backgroundSize: '44px 44px',
-}
-
-const glowLayer: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 0,
-  pointerEvents: 'none',
-  background:
-    'radial-gradient(90% 55% at 50% -5%, rgba(34,211,238,.10), transparent 60%),radial-gradient(120% 90% at 50% 115%, rgba(96,70,190,.13), transparent 60%)',
+/** Старые и составные значения вкладки приводятся к тому, что реально открывается */
+function resolveTab(t: Tab): Tab {
+  if (t === 'brief') return 'home'
+  if (t === 'library') return readLibrarySub()
+  return t
 }
 
 function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
@@ -68,10 +58,10 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   const toast = useToast()
   const isMobile = useIsMobile()
   const backup = useBackup()
-  const [moreOpen, setMoreOpen] = useState(false)
   const [changingCode, setChangingCode] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [versionsOpen, setVersionsOpen] = useState(false)
+  const [resetOpen, setResetOpen] = useState(false)
   // ссылка, пришедшая через «Поделиться»: сперва спрашиваем, куда её положить
   const [share, setShare] = useState<SharePayload | null>(null)
   const [shareTo, setShareTo] = useState<ShareKind | null>(null)
@@ -80,10 +70,12 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   // человек оказывается перед общим списком, не понимая, зачем его сюда привели.
   const [focus, setFocus] = useState<{ tab: Tab; id: string } | null>(null)
 
-  const go = (t: Tab, focusId?: string) => {
+  const go = (t0: Tab, focusId?: string) => {
+    const t = resolveTab(t0)
+    if (isLibraryTab(t)) writeLibrarySub(t)
     setTab(t)
-    setMoreOpen(false)
     setFocus(focusId ? { tab: t, id: focusId } : null)
+    if (t !== tab) window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   // «Поделиться» могло прийти до входа — ссылка ждала в sessionStorage
@@ -92,13 +84,14 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
     if (pending) setShare(pending)
   }, [])
 
-  const lib = state.doc.lib
+  const doc = state.doc
+  const lib = doc.lib
 
   const pickShare = (kind: ShareKind) => {
     const full =
       (kind === 'video' && lib.videos.length >= MAX_VIDEOS) ||
       (kind === 'show' && lib.shows.length >= MAX_SHOWS) ||
-      (kind === 'idea' && state.doc.ideas.length >= MAX_IDEAS)
+      (kind === 'idea' && doc.ideas.length >= MAX_IDEAS)
     if (full) {
       toast('Список полон — убери лишнее и попробуй снова')
       setShare(null)
@@ -122,79 +115,74 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 
   const focusFor = (t: Tab) => (focus && focus.tab === t ? focus.id : null)
 
-  // свайп от левого края — привычный способ открыть боковую панель
-  useEdgeSwipe(isMobile && !moreOpen, () => setMoreOpen(true))
+  // Первый вход в новую версию: план не начат, а старые модули не пусты —
+  // предлагаем начать заново. Пропуск тоже начинает план, и экран больше не
+  // всплывает сам; вернуться к нему можно из «Ещё». Если сбрасывать нечего,
+  // план начинается молча.
+  const hasOld = hasOldModules(doc)
+  const notStarted = !doc.study.startedAt
+  const autoReset = notStarted && hasOld
+  useEffect(() => {
+    if (notStarted && !hasOld) dispatch(A.startPlan(localDateKey(Date.now())))
+  }, [notStarted, hasOld, dispatch])
+
+  const rootStyle: CSSProperties = {
+    position: 'relative',
+    minHeight: '100vh',
+    overflowX: 'clip',
+    // тосты встают над нижней панелью; на трекере отступ публикует его док
+    ...(tab !== 'track' ? ({ '--toast-bottom': isMobile ? `calc(${NAV_H + 14}px + var(--nav-inset))` : '22px' } as CSSProperties) : null),
+    ...({ '--content-left': isMobile ? '0px' : `calc(${RAIL_W}px + 2 * var(--rail-inset))` } as CSSProperties),
+  }
+
+  const wrap: CSSProperties = { maxWidth: 'calc(1100px * var(--fs, 1))', margin: '0 auto', padding: isMobile ? '0 12px' : '0 24px' }
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', overflowX: 'clip' }}>
-      <div style={gridLayer} />
-      <div style={glowLayer} />
+    <div style={rootStyle}>
+      <div className="bg-mist" />
+      {!isMobile && <NavRail tab={tab} sync={sync} onGo={go} />}
 
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <Header
-          sync={sync}
-          onSecret={() => go('watch')}
-          onExport={backup.onExport}
-          onImport={backup.onImport}
-          onChangeCode={() => setChangingCode(true)}
-          onSettings={() => setSettingsOpen(true)}
-          onHistory={() => setVersionsOpen(true)}
-          onLogout={logout}
-        />
-        <Tabs tab={tab} onChange={go} archiveCount={state.doc.archive.length} hideWatch={state.doc.hideWatch} />
-
-        {tab === 'brief' && <BriefTab onGo={go} />}
-        {tab === 'wheel' && <WheelTab focus={focusFor('wheel')} />}
-        {tab === 'track' && <TrackerTab />}
-        {tab === 'habits' && <HabitsTab focus={focusFor('habits')} />}
-        {tab === 'fin' && <FinanceTab focus={focusFor('fin')} />}
-        {tab === 'books' && <BooksTab focus={focusFor('books')} />}
-        {tab === 'lib' && <LibraryTab />}
-        {tab === 'watch' && <WatchTab />}
-        {tab === 'ideas' && <IdeasTab />}
-        {tab === 'an' && <AnalyticsTab />}
-        {tab === 'arch' && <ArchiveTab />}
+      <div style={{ position: 'relative', zIndex: 1, marginLeft: 'var(--content-left)' }}>
+        <div key={primaryOf(tab) === 'library' ? 'library' : tab} className="screen-in">
+          {tab === 'home' && <HomeTab onGo={go} />}
+          {tab === 'path' && <PathTab />}
+          {tab === 'english' && <EnglishTab />}
+          {isLibraryTab(tab) && <LibraryScreen tab={tab} focus={focusFor('books')} onGo={go} />}
+          {tab === 'tools' && (
+            <ToolsTab
+              sync={sync}
+              onGo={go}
+              onExport={backup.onExport}
+              onImport={backup.onImport}
+              onHistory={() => setVersionsOpen(true)}
+              onChangeCode={() => setChangingCode(true)}
+              onSettings={() => setSettingsOpen(true)}
+              onReset={() => setResetOpen(true)}
+              onLogout={logout}
+            />
+          )}
+          {isToolTab(tab) && (
+            <>
+              <div style={wrap}>
+                <ScreenHeader title={TAB_LABELS[tab]} onBack={() => go('tools')} />
+              </div>
+              {tab === 'wheel' && <WheelTab focus={focusFor('wheel')} />}
+              {tab === 'track' && <TrackerTab />}
+              {tab === 'habits' && <HabitsTab focus={focusFor('habits')} />}
+              {tab === 'fin' && <FinanceTab focus={focusFor('fin')} />}
+              {tab === 'an' && <AnalyticsTab />}
+              {tab === 'arch' && <ArchiveTab />}
+            </>
+          )}
+        </div>
 
         {/* место под нижнюю панель, чтобы она не накрывала последний блок */}
-        {isMobile && <div style={{ height: `calc(${NAV_H + 12}px + env(safe-area-inset-bottom))` }} />}
+        {isMobile && <div style={{ height: `calc(${NAV_H + 18}px + env(safe-area-inset-bottom) + var(--nav-inset))` }} />}
       </div>
 
-      {isMobile && (
-        <BottomNav tab={tab} onGo={go} moreOpen={moreOpen} onToggleMore={() => setMoreOpen((v) => !v)} />
-      )}
-      {isMobile && moreOpen && (
-        <Drawer
-          tab={tab}
-          archiveCount={state.doc.archive.length}
-          hideWatch={state.doc.hideWatch}
-          sync={sync}
-          onGo={go}
-          onClose={() => setMoreOpen(false)}
-          onSecret={() => go('watch')}
-          onExport={() => {
-            setMoreOpen(false)
-            backup.onExport()
-          }}
-          onImport={() => {
-            setMoreOpen(false)
-            backup.onImport()
-          }}
-          onChangeCode={() => {
-            setMoreOpen(false)
-            setChangingCode(true)
-          }}
-          onSettings={() => {
-            setMoreOpen(false)
-            setSettingsOpen(true)
-          }}
-          onHistory={() => {
-            setMoreOpen(false)
-            setVersionsOpen(true)
-          }}
-          onLogout={logout}
-        />
-      )}
+      {isMobile && <NavBar tab={tab} onGo={go} />}
 
+      {(resetOpen || autoReset) && <ResetScreen onClose={() => setResetOpen(false)} />}
       {changingCode && <ChangeCodeModal onClose={() => setChangingCode(false)} />}
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
       {versionsOpen && <VersionsModal onClose={() => setVersionsOpen(false)} />}
@@ -231,9 +219,9 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
       {share && shareTo === 'idea' && (
         <IdeaModal
           idea={null}
-          ideas={state.doc.ideas}
+          ideas={doc.ideas}
           prefillLink={share.url}
-          usedCategories={[...new Set(state.doc.ideas.map((i) => i.category))]}
+          usedCategories={[...new Set(doc.ideas.map((i) => i.category))]}
           onCancel={closeShare}
           onCreate={(idea) => {
             dispatch(A.saveIdea(idea))
@@ -251,7 +239,7 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 
 function Authed() {
   const { code } = useAuth()
-  const [tab, setTab] = useState<Tab>(() => readTab())
+  const [tab, setTab] = useState<Tab>(() => resolveTab(readTab()))
   const [showLanding, setShowLanding] = useState(true)
 
   const changeTab = (t: Tab) => {
@@ -270,7 +258,7 @@ function Authed() {
   return (
     // ключ по коду: смена пользователя поднимает данные заново, а не мешает их
     <DataProvider key={code}>
-      <NowProvider trackerOpen={tab === 'track' || tab === 'brief'}>
+      <NowProvider trackerOpen={tab === 'track'}>
         <Shell tab={tab} setTab={changeTab} />
       </NowProvider>
     </DataProvider>

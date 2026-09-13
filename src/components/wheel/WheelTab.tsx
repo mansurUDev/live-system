@@ -4,7 +4,7 @@ import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { C, pageStyle } from '../../theme'
+import { fs, C, pageStyle } from '../../theme'
 import { SectorModal } from '../modals/SectorModal'
 import { CelebrationOverlay } from './CelebrationOverlay'
 import { SectorPanel } from './SectorPanel'
@@ -48,16 +48,16 @@ export function WheelTab({ focus }: { focus?: string | null }) {
             className="h-accent"
             style={{
               fontFamily: 'inherit',
-              fontSize: 13.5,
+              fontSize: fs(13.5),
               fontWeight: 600,
               color: C.onAccent,
-              background: 'linear-gradient(180deg,#38e0f8,#0ea5c4)',
-              border: '1px solid rgba(94,234,255,.7)',
+              background: 'linear-gradient(180deg,var(--accent),color-mix(in srgb, var(--accent) 80%, black))',
+              border: '1px solid color-mix(in srgb, var(--accent-bright) 70%, transparent)',
               borderRadius: 10,
               padding: '8px 16px',
               cursor: 'pointer',
               letterSpacing: '.4px',
-              boxShadow: '0 0 16px rgba(34,211,238,.35)',
+              boxShadow: '0 0 16px color-mix(in srgb, var(--accent) 35%, transparent)',
             }}
             onClick={openAdd}
           >
@@ -73,13 +73,13 @@ export function WheelTab({ focus }: { focus?: string | null }) {
               onSelect={setSelectedId}
               padX={isMobile ? 140 : 0}
             />
-            <div style={{ fontSize: 13, color: C.dim, letterSpacing: '.5px', marginTop: 4 }}>
+            <div style={{ fontSize: fs(13), color: C.dim, letterSpacing: '.5px', marginTop: 4 }}>
               нажми на любую часть колеса, чтобы отметить прогресс
             </div>
           </>
         ) : (
           <div style={{ margin: '70px 0', textAlign: 'center' }}>
-            <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '1px', color: '#e6efff' }}>Колесо пустое</div>
+            <div style={{ fontSize: fs(22), fontWeight: 600, letterSpacing: '1px', color: '#e6efff' }}>Колесо пустое</div>
             <div style={{ color: C.dim, margin: '6px 0 0' }}>Добавь первую цель — или сферу жизни для оценки</div>
           </div>
         )}

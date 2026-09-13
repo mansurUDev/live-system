@@ -1,8 +1,9 @@
 import { plural } from '../../logic/time'
-import { C, MONO, plainCard } from '../../theme'
+import { fs, C, MONO, plainCard } from '../../theme'
 import { RichText } from '../RichText'
 import { LinkPosition } from './LinkPosition'
 import type { Habit } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   habit: Habit
@@ -37,7 +38,7 @@ export function DoHabitCard({ habit, done, streak, best, days, flash, onToggle, 
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 22,
+            fontSize: fs(22),
             fontWeight: 700,
             color: '#051018',
             border: `1.5px solid ${done ? c : c + '55'}`,
@@ -48,26 +49,26 @@ export function DoHabitCard({ habit, done, streak, best, days, flash, onToggle, 
             ...(flash ? { animation: 'checkFlash .7s ease' } : null),
           }}
         >
-          {done ? '✓' : ''}
+          {done ? <Icon name="check" size={16} stroke={2.6} /> : null}
         </button>
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              fontSize: 15.5,
+              fontSize: fs(15.5),
               fontWeight: 600,
               overflowWrap: 'anywhere',
-              color: done ? C.muted : '#e9f1ff',
+              color: done ? C.muted : 'var(--text-bright)',
               ...(done ? { textDecoration: 'line-through' } : null),
             }}
           >
             {habit.name}
           </div>
-          <div style={{ fontSize: 12.5, color: C.faint, marginTop: 2 }}>
+          <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 2 }}>
             рекорд {best} {plural(best, 'день', 'дня', 'дней')}
           </div>
           {habit.note && (
-            <div style={{ fontSize: 12.5, color: C.muted, marginTop: 4, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+            <div style={{ fontSize: fs(12.5), color: C.muted, marginTop: 4, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
               <RichText text={habit.note} color={c} />
               <LinkPosition habit={habit} onUpdateNote={onUpdateNote} />
             </div>
@@ -75,10 +76,10 @@ export function DoHabitCard({ habit, done, streak, best, days, flash, onToggle, 
         </div>
 
         <div style={{ textAlign: 'center', flex: 'none' }}>
-          <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 600, color: c, textShadow: `0 0 12px ${c}55` }}>
-            {streak > 0 ? '🔥 ' + streak : '—'}
+          <div style={{ fontFamily: MONO, fontSize: fs(20), fontWeight: 600, color: c, textShadow: `0 0 12px ${c}55` }}>
+            {streak > 0 ? <><Icon name="flame" size={18} fluid style={{ marginRight: 4 }} />{streak}</> : '—'}
           </div>
-          <div style={{ fontSize: 10.5, letterSpacing: '1.5px', color: C.dim, textTransform: 'uppercase' }}>
+          <div style={{ fontSize: fs(10.5), letterSpacing: '1.5px', color: C.dim, textTransform: 'uppercase' }}>
             подряд
           </div>
         </div>
@@ -89,17 +90,17 @@ export function DoHabitCard({ habit, done, streak, best, days, flash, onToggle, 
           aria-label="Изменить привычку"
           style={{
             fontFamily: 'inherit',
-            fontSize: 12,
+            fontSize: fs(12),
             color: C.muted,
             background: 'none',
-            border: '1px solid rgba(148,163,184,.3)',
+            border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
             borderRadius: 7,
             padding: '4px 9px',
             cursor: 'pointer',
             flex: 'none',
           }}
         >
-          ✎
+          <Icon name="pencil" size={14} fluid />
         </button>
       </div>
 
@@ -112,7 +113,7 @@ export function DoHabitCard({ habit, done, streak, best, days, flash, onToggle, 
               flex: 1,
               height: 6,
               borderRadius: 3,
-              background: on ? c : 'rgba(148,163,184,.14)',
+              background: on ? c : 'color-mix(in srgb, var(--muted) 14%, transparent)',
               boxShadow: on ? `0 0 7px ${c}66` : 'none',
             }}
           />

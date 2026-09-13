@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { C, iconBtn } from '../../theme'
+import { fs, C, iconBtn } from '../../theme'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   images: string[]
@@ -50,7 +51,7 @@ export function Lightbox({ images, startIndex, onClose }: Props) {
         position: 'fixed',
         inset: 0,
         zIndex: 90,
-        background: 'rgba(3,6,14,.92)',
+        background: 'rgba(6,6,9,.92)',
         backdropFilter: 'blur(4px)',
         WebkitBackdropFilter: 'blur(4px)',
         display: 'flex',
@@ -61,7 +62,7 @@ export function Lightbox({ images, startIndex, onClose }: Props) {
       }}
     >
       <button onClick={onClose} aria-label="Закрыть" style={{ ...iconBtn(36), position: 'absolute', top: 14, right: 14 }}>
-        ✕
+        <Icon name="x" size={20} />
       </button>
 
       {hasMultiple && index > 0 && (
@@ -71,7 +72,7 @@ export function Lightbox({ images, startIndex, onClose }: Props) {
             prev()
           }}
           aria-label="Предыдущее фото"
-          style={{ ...iconBtn(40), position: 'absolute', left: 10, fontSize: 18 }}
+          style={{ ...iconBtn(40), position: 'absolute', left: 10, fontSize: fs(18) }}
         >
           ‹
         </button>
@@ -91,7 +92,7 @@ export function Lightbox({ images, startIndex, onClose }: Props) {
             next()
           }}
           aria-label="Следующее фото"
-          style={{ ...iconBtn(40), position: 'absolute', right: 10, fontSize: 18 }}
+          style={{ ...iconBtn(40), position: 'absolute', right: 10, fontSize: fs(18) }}
         >
           ›
         </button>
@@ -102,7 +103,7 @@ export function Lightbox({ images, startIndex, onClose }: Props) {
           style={{
             position: 'absolute',
             bottom: 16,
-            fontSize: 12.5,
+            fontSize: fs(12.5),
             color: C.muted,
             fontFamily: 'inherit',
           }}

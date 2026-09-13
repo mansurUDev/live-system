@@ -1,5 +1,6 @@
-import { btnAccent, btnCancelSm, btnDeleteConfirm, btnDeleteLink, C, chipSquare, plainCard } from '../../theme'
+import { fs, btnAccent, btnCancelSm, btnDeleteConfirm, btnDeleteLink, C, chipSquare, plainCard } from '../../theme'
 import type { Video } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   video: Video
@@ -40,13 +41,13 @@ export function VideoCard({
             href={video.url}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ fontSize: 15.5, fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}
+            style={{ fontSize: fs(15.5), fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}
           >
             {video.title}
           </a>
-          {video.channel && <div style={{ fontSize: 13, color: C.muted, marginTop: 1 }}>{video.channel}</div>}
+          {video.channel && <div style={{ fontSize: fs(13), color: C.muted, marginTop: 1 }}>{video.channel}</div>}
           {video.note && (
-            <div style={{ fontSize: 13, fontStyle: 'italic', color: C.textSoft, marginTop: 4, overflowWrap: 'anywhere' }}>
+            <div style={{ fontSize: fs(13), fontStyle: 'italic', color: C.textSoft, marginTop: 4, overflowWrap: 'anywhere' }}>
               {video.note}
             </div>
           )}
@@ -56,7 +57,7 @@ export function VideoCard({
       <div style={{ display: 'flex', gap: 9, marginTop: 11, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* копия ссылки нужнее перехода: внешний браузер открывает её без входа в аккаунт */}
         <button className="h-ghost-bright" style={btnCancelSm} onClick={onCopyLink}>
-          ⧉ Ссылка
+          <Icon name="copy" size={13} fluid /> Ссылка
         </button>
         <a
           href={video.url}
@@ -65,9 +66,9 @@ export function VideoCard({
           className="h-ghost-bright"
           style={{ ...btnCancelSm, textDecoration: 'none', display: 'inline-block' }}
         >
-          Смотреть ↗
+          Смотреть <Icon name="external" size={13} fluid />
         </a>
-        <button className="h-accent" style={{ ...btnAccent, fontSize: 13.5, padding: '8px 14px' }} onClick={onFinish}>
+        <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={onFinish}>
           Просмотрено
         </button>
         <button
@@ -76,16 +77,16 @@ export function VideoCard({
           aria-label="Изменить видео"
           style={{
             fontFamily: 'inherit',
-            fontSize: 13,
+            fontSize: fs(13),
             color: C.muted,
             background: 'none',
-            border: '1px solid rgba(148,163,184,.3)',
+            border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
             borderRadius: 9,
             padding: '7px 10px',
             cursor: 'pointer',
           }}
         >
-          ✎
+          <Icon name="pencil" size={14} fluid />
         </button>
         <div style={{ flex: 1 }} />
         {confirmingDelete ? (

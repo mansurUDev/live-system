@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { C, iconBtn, modalCard, modalOverlay } from '../../theme'
+import { fs, C, iconBtn, modalCard, modalOverlay } from '../../theme'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   title: string
@@ -26,9 +27,10 @@ export function Modal({ title, width = 500, onClose, children, footer }: Props) 
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <div
             style={{
-              fontSize: 18,
-              fontWeight: 600,
-              letterSpacing: '.5px',
+              fontSize: fs(18),
+              fontWeight: 700,
+              fontFamily: 'var(--font-display)',
+              letterSpacing: '-.01em',
               color: C.textBright,
               flex: 1,
             }}
@@ -36,7 +38,7 @@ export function Modal({ title, width = 500, onClose, children, footer }: Props) 
             {title}
           </div>
           <button style={iconBtn()} onClick={onClose} aria-label="Закрыть">
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
         {children}

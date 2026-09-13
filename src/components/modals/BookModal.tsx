@@ -5,7 +5,7 @@ import { cleanShareUrl, isHttpUrl } from '../../logic/links'
 import { fmtAudio, parseAudio } from '../../logic/library'
 import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
-import { btnAccent, btnGhost, C, errText, fieldLabel, input, swatch } from '../../theme'
+import { fs, btnAccent, btnGhost, C, errText, fieldLabel, input, swatch } from '../../theme'
 import { InlineNotice } from './InlineNotice'
 import type { Book } from '../../types'
 
@@ -140,7 +140,7 @@ export function BookModal({ book, books, usedColors, onCancel, onSave }: Props) 
           placeholder="https://…"
           style={input}
         />
-        <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+        <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
           куда открыть плеер — на карточке появится кнопка «Слушать»
         </div>
       </div>

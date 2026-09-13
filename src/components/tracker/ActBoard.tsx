@@ -2,11 +2,12 @@ import { useMemo } from 'react'
 import { HOT_MAX } from '../../constants'
 import { splitActs } from '../../logic/actLayout'
 import { fmtHm } from '../../logic/time'
-import { btnGhostSm, C } from '../../theme'
+import { fs, btnGhostSm, C } from '../../theme'
 import type { Zone } from '../../hooks/useTrackerZone'
 import type { Activity } from '../../types'
 import { ActTile } from './ActTile'
 import { CatBands } from './CatBands'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   acts: Activity[]
@@ -76,8 +77,8 @@ export function ActBoard({
       {zone !== 'phone' && (
         <div data-drop-zone="hot">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-            <span style={{ fontSize: 11, letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>
-              ★ Горячий ряд{zone === 'wide' ? ' · Жизненный цикл дня' : ''}
+            <span style={{ fontSize: fs(11), letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>
+              <Icon name="star" size={11} fluid filled style={{ marginRight: 6 }} />Горячий ряд{zone === 'wide' ? ' · Жизненный цикл дня' : ''}
             </span>
             <div style={{ flex: 1 }} />
             {controls}
@@ -90,7 +91,7 @@ export function ActBoard({
                 gridTemplateColumns: `repeat(${HOT_MAX}, 1fr)`,
                 gap: zone === 'wide' ? 10 : 8,
                 ...(hotRejected
-                  ? { outline: '1px dashed rgba(248,113,113,.55)', outlineOffset: 6, borderRadius: 13 }
+                  ? { outline: '1px dashed color-mix(in srgb, var(--danger) 55%, transparent)', outlineOffset: 6, borderRadius: 13 }
                   : null),
               }}
             >
@@ -101,14 +102,14 @@ export function ActBoard({
           ) : (
             <div
               style={{
-                border: `1px dashed ${hotRejected ? 'rgba(248,113,113,.55)' : 'rgba(148,163,184,.28)'}`,
+                border: `1px dashed ${hotRejected ? 'color-mix(in srgb, var(--danger) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 28%, transparent)'}`,
                 borderRadius: 13,
                 padding: '14px 16px',
-                fontSize: 13,
+                fontSize: fs(13),
                 color: C.muted,
               }}
             >
-              Закрепи до {HOT_MAX} кнопок — «Настроить кнопки», затем ★ на плитке
+              Закрепи до {HOT_MAX} кнопок — «Настроить кнопки», затем <Icon name="star" size={13} fluid /> на плитке
             </div>
           )}
         </div>

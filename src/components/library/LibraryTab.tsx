@@ -86,17 +86,17 @@ export function LibraryTab() {
   const menuItems = (t: MenuTarget): CtxEntry[] =>
     t.kind === 'course'
       ? [
-          { icon: '✎', label: 'Редактировать', onClick: () => setCourseForm({ course: t.course }) },
-          { icon: '✔', label: 'Прошёл', onClick: () => setFinishing({ kind: 'course', id: t.course.id, title: t.course.title }) },
+          { icon: 'pencil', label: 'Редактировать', onClick: () => setCourseForm({ course: t.course }) },
+          { icon: 'check', label: 'Прошёл', onClick: () => setFinishing({ kind: 'course', id: t.course.id, title: t.course.title }) },
           'sep',
-          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteCourse(t.course) },
+          { icon: 'trash', label: 'Убрать', danger: true, onClick: () => deleteCourse(t.course) },
         ]
       : [
-          { icon: '✎', label: 'Редактировать', onClick: () => setVideoForm({ video: t.video }) },
-          { icon: '✔', label: 'Просмотрено', onClick: () => setFinishing({ kind: 'video', id: t.video.id, title: t.video.title }) },
-          { icon: '⧉', label: 'Скопировать ссылку', onClick: () => copyLink(t.video.url) },
+          { icon: 'pencil', label: 'Редактировать', onClick: () => setVideoForm({ video: t.video }) },
+          { icon: 'check', label: 'Просмотрено', onClick: () => setFinishing({ kind: 'video', id: t.video.id, title: t.video.title }) },
+          { icon: 'copy', label: 'Скопировать ссылку', onClick: () => copyLink(t.video.url) },
           'sep',
-          { icon: '🗑', label: 'Убрать', danger: true, onClick: () => deleteVideo(t.video) },
+          { icon: 'trash', label: 'Убрать', danger: true, onClick: () => deleteVideo(t.video) },
         ]
 
   const returnDone = (d: LibDone) => {

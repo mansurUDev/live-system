@@ -1,30 +1,30 @@
 import type { CSSProperties } from 'react'
-import { C } from '../theme'
+import { fs, C } from '../theme'
 import type { SyncState } from '../state/useCloudSync'
 
 const VIEW: Record<SyncState, { color: string; label: string; hint: string }> = {
   off: {
-    color: '#64748b',
+    color: 'var(--dim)',
     label: 'Только здесь',
     hint: 'Облако не подключено — данные живут только на этом устройстве',
   },
   denied: {
-    color: '#fbbf24',
+    color: 'var(--accent)',
     label: 'Код не подходит',
     hint: 'Облако работает, но этот код в списке разрешённых не значится — данные останутся на этом устройстве',
   },
   idle: {
-    color: '#34d399',
+    color: 'var(--ok)',
     label: 'В облаке',
     hint: 'Данные синхронизированы — доступны с любого устройства по этому коду',
   },
   saving: {
-    color: '#22d3ee',
+    color: 'var(--accent)',
     label: 'Сохраняю…',
     hint: 'Отправляю изменения в облако',
   },
   error: {
-    color: '#f87171',
+    color: 'var(--danger)',
     label: 'Не сохранилось',
     hint: 'Облако ответило ошибкой — данные пока только на этом устройстве',
   },
@@ -62,10 +62,10 @@ function wrap(compact?: boolean): CSSProperties {
     display: 'inline-flex',
     alignItems: 'center',
     gap: 6,
-    fontSize: compact ? 12.5 : 13,
+    fontSize: fs(compact ? 12.5 : 13),
     color: C.muted,
-    background: 'rgba(148,163,184,.07)',
-    border: '1px solid rgba(148,163,184,.2)',
+    background: 'color-mix(in srgb, var(--muted) 7%, transparent)',
+    border: '1px solid color-mix(in srgb, var(--muted) 20%, transparent)',
     borderRadius: 9,
     padding: compact ? '5px 9px' : '7px 11px',
     whiteSpace: 'nowrap',

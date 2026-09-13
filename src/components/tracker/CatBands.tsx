@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { CATS } from '../../constants'
 import { fmtHm } from '../../logic/time'
-import { C } from '../../theme'
+import { fs, C } from '../../theme'
 import type { Zone } from '../../hooks/useTrackerZone'
 import type { Band } from '../../logic/actLayout'
 import type { Activity } from '../../types'
@@ -44,11 +44,11 @@ function Header({ band, sticky }: { band: Band; sticky: boolean }) {
       <span
         style={{ width: 10, height: 10, borderRadius: 3, background: meta.color, boxShadow: `0 0 8px ${meta.color}88`, flex: 'none' }}
       />
-      <span style={{ fontSize: 11, letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>
+      <span style={{ fontSize: fs(11), letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>
         {meta.label}
       </span>
-      <span style={{ fontSize: 12, color: C.faint }}>{band.acts.length}</span>
-      <div style={{ flex: 1, height: 1, background: 'rgba(148,163,184,.14)' }} />
+      <span style={{ fontSize: fs(12), color: C.faint }}>{band.acts.length}</span>
+      <div style={{ flex: 1, height: 1, background: 'color-mix(in srgb, var(--muted) 14%, transparent)' }} />
     </div>
   )
 }

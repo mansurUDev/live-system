@@ -20,8 +20,9 @@ import { deleteImage, uploadImage } from '../../state/media'
 import { fetchYoutubeMeta } from '../../state/youtube'
 import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
-import { btnAccent, btnCancelSm, btnGhost, C, chipBtn, errText, fieldLabel, input } from '../../theme'
+import { fs, btnAccent, btnCancelSm, btnGhost, C, chipBtn, errText, fieldLabel, input } from '../../theme'
 import type { Idea, IdeaCheck, IdeaLink } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   idea: Idea | null
@@ -187,7 +188,7 @@ export function IdeaModal({ idea, ideas, prefillLink, usedCategories, onCancel, 
         />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
           {suggestions.map((c) => (
-            <button key={c} style={chipBtn(category === c, '#fbbf24')} onClick={() => setCategory(c)}>
+            <button key={c} style={chipBtn(category === c, 'var(--accent)')} onClick={() => setCategory(c)}>
               {c}
             </button>
           ))}
@@ -212,11 +213,11 @@ export function IdeaModal({ idea, ideas, prefillLink, usedCategories, onCancel, 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
             {links.map((l) => (
               <div key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: C.textSoft, overflowWrap: 'anywhere' }}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: fs(13.5), color: C.textSoft, overflowWrap: 'anywhere' }}>
                   {l.label}
                 </span>
                 <button style={btnCancelSm} onClick={() => removeLink(l.id)} aria-label="Убрать ссылку">
-                  ✕
+                  <Icon name="x" size={14} />
                 </button>
               </div>
             ))}
@@ -251,10 +252,10 @@ export function IdeaModal({ idea, ideas, prefillLink, usedCategories, onCancel, 
                   value={c.text}
                   onChange={(e) => renameCheck(c.id, e.target.value)}
                   maxLength={MAX_IDEA_CHECK_TEXT}
-                  style={{ ...input, flex: 1, fontSize: 13.5, padding: '6px 10px' }}
+                  style={{ ...input, flex: 1, fontSize: fs(13.5), padding: '6px 10px' }}
                 />
                 <button style={btnCancelSm} onClick={() => removeCheck(c.id)} aria-label="Убрать пункт">
-                  ✕
+                  <Icon name="x" size={14} />
                 </button>
               </div>
             ))}
@@ -300,11 +301,11 @@ export function IdeaModal({ idea, ideas, prefillLink, usedCategories, onCancel, 
                     border: 'none',
                     background: 'rgba(8,13,26,.9)',
                     color: C.textBright,
-                    fontSize: 11,
+                    fontSize: fs(11),
                     cursor: 'pointer',
                   }}
                 >
-                  ✕
+                  <Icon name="x" size={11} />
                 </button>
               </div>
             ))}

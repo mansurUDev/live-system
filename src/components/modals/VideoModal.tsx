@@ -4,7 +4,7 @@ import { MAX_VIDEO_NOTE, PAL } from '../../constants'
 import { cleanShareUrl } from '../../logic/links'
 import { fetchYoutubeMeta, type YoutubeMeta } from '../../state/youtube'
 import { A } from '../../state/actions'
-import { btnAccent, btnGhost, C, errText, fieldLabel, input } from '../../theme'
+import { fs, btnAccent, btnGhost, C, errText, fieldLabel, input } from '../../theme'
 import type { Video } from '../../types'
 
 interface Props {
@@ -109,7 +109,7 @@ export function VideoModal({ video, usedColors, prefillUrl, onCancel, onCreate }
       {(loadingPreview || preview) && (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 10, minHeight: 46 }}>
           {loadingPreview ? (
-            <div style={{ fontSize: 13, color: C.faint }}>Ищу превью…</div>
+            <div style={{ fontSize: fs(13), color: C.faint }}>Ищу превью…</div>
           ) : preview ? (
             <>
               {preview.thumbnail && (
@@ -120,10 +120,10 @@ export function VideoModal({ video, usedColors, prefillUrl, onCancel, onCreate }
                 />
               )}
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 14, color: C.textBright, overflowWrap: 'anywhere' }}>
+                <div style={{ fontSize: fs(14), color: C.textBright, overflowWrap: 'anywhere' }}>
                   {preview.title || 'Название не найдено'}
                 </div>
-                {preview.channel && <div style={{ fontSize: 12.5, color: C.muted, marginTop: 1 }}>{preview.channel}</div>}
+                {preview.channel && <div style={{ fontSize: fs(12.5), color: C.muted, marginTop: 1 }}>{preview.channel}</div>}
               </div>
             </>
           ) : null}

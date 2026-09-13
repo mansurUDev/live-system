@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { CURRENCIES } from '../../constants'
 import { convert, currencySymbol, humanMoney, money, roundMoney } from '../../logic/currency'
 import { num } from '../../logic/time'
-import { C, input } from '../../theme'
+import { fs, C, input } from '../../theme'
 import type { CurrencyCode, Rates } from '../../types'
 
 interface Props {
@@ -75,7 +75,7 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
   }, [value, pick, currency, rates])
 
   const style: CSSProperties = big
-    ? { ...input, fontSize: 22, fontWeight: 600, padding: '12px 13px' }
+    ? { ...input, fontSize: fs(22), fontWeight: 600, padding: '12px 13px' }
     : input
 
   const parsed = parse(draft)
@@ -86,7 +86,7 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
 
   return (
     <div>
-      {label && <div style={{ fontSize: 13, color: C.muted }}>{label}</div>}
+      {label && <div style={{ fontSize: fs(13), color: C.muted }}>{label}</div>}
       <input
         value={draft}
         onChange={(e) => {
@@ -107,7 +107,7 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
       />
 
       {withPicker && human && (
-        <div style={{ fontSize: 12.5, color: '#fbbf24', marginTop: 4 }}>
+        <div style={{ fontSize: fs(12.5), color: 'var(--accent)', marginTop: 4 }}>
           = {human} {currencySymbol(pick)}
         </div>
       )}
@@ -121,14 +121,14 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
               aria-label={'Вводить в ' + c.code}
               style={{
                 fontFamily: 'inherit',
-                fontSize: 12,
+                fontSize: fs(12),
                 lineHeight: 1,
                 padding: '4px 8px',
                 borderRadius: 7,
                 cursor: 'pointer',
-                color: pick === c.code ? '#eaf6ff' : C.faint,
-                border: `1px solid ${pick === c.code ? 'rgba(251,191,36,.55)' : 'rgba(148,163,184,.22)'}`,
-                background: pick === c.code ? 'rgba(251,191,36,.14)' : 'rgba(148,163,184,.05)',
+                color: pick === c.code ? 'var(--text-bright)' : C.faint,
+                border: `1px solid ${pick === c.code ? 'color-mix(in srgb, var(--accent) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 22%, transparent)'}`,
+                background: pick === c.code ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'color-mix(in srgb, var(--muted) 5%, transparent)',
               }}
             >
               {c.symbol}
@@ -138,7 +138,7 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
       )}
 
       {foreign && currency && (
-        <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>
+        <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>
           запишется {money(parsed === null ? value : toStore(parsed), currency)}
           {(() => {
             const stored = humanMoney(parsed === null ? value : toStore(parsed))
@@ -146,7 +146,7 @@ export function MoneyField({ value, onChange, placeholder, hint, label, big, cur
           })()}
         </div>
       )}
-      {hint && <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>{hint}</div>}
+      {hint && <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>{hint}</div>}
     </div>
   )
 }

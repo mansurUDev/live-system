@@ -5,7 +5,7 @@ import { money } from '../../logic/currency'
 import { parseQuickAmounts } from '../../logic/normalize'
 import { pct, typeLabel } from '../../logic/pct'
 import { fmtD, num } from '../../logic/time'
-import {
+import { fs,
   btnCancelSm,
   btnDeleteConfirm,
   btnDeleteLink,
@@ -21,6 +21,7 @@ import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { StepsList } from './StepsList'
 import type { Category, CurrencyCode, Sector } from '../../types'
+import { Icon } from '../shell/Icon'
 
 const SLIDER_PAD = 14
 
@@ -137,23 +138,23 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={chipSquare(sector.color)} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.15, color: C.textBright, overflowWrap: 'anywhere' }}>
+          <div style={{ fontSize: fs(19), fontWeight: 600, lineHeight: 1.15, color: C.textBright, overflowWrap: 'anywhere' }}>
             {sector.name}
           </div>
-          <div style={{ fontSize: 12, letterSpacing: '1px', color: C.dim, textTransform: 'uppercase', marginTop: 2 }}>
+          <div style={{ fontSize: fs(12), letterSpacing: '1px', color: C.dim, textTransform: 'uppercase', marginTop: 2 }}>
             {typeLabel(sector.kind)}
           </div>
         </div>
         <button className="h-ghost-bright" style={iconBtn()} onClick={onClose} aria-label="Закрыть панель">
-          ✕
+          <Icon name="x" size={18} />
         </button>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '12px 0 6px' }}>
-        <div style={{ fontFamily: MONO, fontSize: 34, fontWeight: 600, lineHeight: 1, color: C.textBright }}>
+        <div style={{ fontFamily: MONO, fontSize: fs(34), fontWeight: 600, lineHeight: 1, color: C.textBright }}>
           {p}%
         </div>
-        <div style={{ fontSize: 13.5, color: C.muted }}>
+        <div style={{ fontSize: fs(13.5), color: C.muted }}>
           {sector.kind === 'sphere'
             ? `оценка ${sector.value} из 10`
             : sector.kind === 'number'
@@ -168,8 +169,8 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
         style={{
           height: 10,
           borderRadius: 5,
-          background: 'rgba(148,163,184,.12)',
-          border: '1px solid rgba(148,163,184,.15)',
+          background: 'color-mix(in srgb, var(--muted) 12%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--muted) 15%, transparent)',
           overflow: 'hidden',
         }}
       >
@@ -187,7 +188,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
 
       {sector.kind === 'sphere' && (
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 14, color: C.textSoft }}>Насколько тебя устраивает эта сфера?</div>
+          <div style={{ fontSize: fs(14), color: C.textSoft }}>Насколько тебя устраивает эта сфера?</div>
           <div
             onPointerDown={onSliderDown}
             onPointerMove={onSliderMove}
@@ -203,7 +204,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                 top: 14,
                 height: 4,
                 borderRadius: 2,
-                background: 'rgba(148,163,184,.2)',
+                background: 'color-mix(in srgb, var(--muted) 20%, transparent)',
               }}
             />
             <div
@@ -229,7 +230,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                 height: 20,
                 marginLeft: -10,
                 borderRadius: '50%',
-                background: '#0b1222',
+                background: 'var(--input-bg)',
                 border: `2px solid ${sector.color}`,
                 boxShadow: `0 0 12px ${sector.color}99`,
                 pointerEvents: 'none',
@@ -244,7 +245,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
               justifyContent: 'space-between',
               padding: '0 10px',
               fontFamily: MONO,
-              fontSize: 11,
+              fontSize: fs(11),
               color: C.faint,
             }}
           >
@@ -256,7 +257,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
             <button className="h-ghost-bright" style={stepBtn} onClick={() => dispatch(A.stepSphere(sector.id, -1))}>
               −
             </button>
-            <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 600, minWidth: 86, textAlign: 'center', color: C.textBright }}>
+            <div style={{ fontFamily: MONO, fontSize: fs(24), fontWeight: 600, minWidth: 86, textAlign: 'center', color: C.textBright }}>
               {sector.value} / 10
             </div>
             <button className="h-ghost-bright" style={stepBtn} onClick={() => dispatch(A.stepSphere(sector.id, 1))}>
@@ -268,7 +269,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
 
       {sector.kind === 'number' && (
         <div style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 14, color: C.textSoft }}>
+          <div style={{ fontSize: fs(14), color: C.textSoft }}>
             {sector.isMoney ? (
               <>
                 Сейчас: {money(sector.current, sector.unit as CurrencyCode)} · осталось{' '}
@@ -300,10 +301,10 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                 autoFocus
                 style={{
                   fontFamily: 'inherit',
-                  fontSize: 14,
-                  color: '#e2e8f0',
+                  fontSize: fs(14),
+                  color: 'var(--text)',
                   background: C.inputBg,
-                  border: '1px solid rgba(120,170,255,.25)',
+                  border: '1px solid color-mix(in srgb, var(--muted) 25%, transparent)',
                   borderRadius: 9,
                   padding: '7px 11px',
                   outline: 'none',
@@ -313,19 +314,19 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                 }}
               />
               <button
-                style={{ ...btnCancelSm, fontSize: 13, borderRadius: 9, padding: '7px 12px' }}
+                style={{ ...btnCancelSm, fontSize: fs(13), borderRadius: 9, padding: '7px 12px' }}
                 onClick={() => {
                   dispatch(A.setQuickAmounts(sector.id, parseQuickAmounts(quickText)))
                   setEditingQuick(false)
                 }}
               >
-                ✓
+                <Icon name="check" size={15} stroke={2.6} />
               </button>
               <button
-                style={{ ...btnCancelSm, fontSize: 13, borderRadius: 9, padding: '7px 12px' }}
+                style={{ ...btnCancelSm, fontSize: fs(13), borderRadius: 9, padding: '7px 12px' }}
                 onClick={() => setEditingQuick(false)}
               >
-                ✕
+                <Icon name="x" size={14} />
               </button>
             </div>
           ) : (
@@ -349,7 +350,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                   setEditingQuick(true)
                 }}
               >
-                ✎
+                <Icon name="pencil" size={14} fluid />
               </button>
             </div>
           )}
@@ -366,10 +367,10 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
               placeholder="своё число, напр. 30 или −10"
               style={{
                 fontFamily: 'inherit',
-                fontSize: 14.5,
-                color: '#e2e8f0',
+                fontSize: fs(14.5),
+                color: 'var(--text)',
                 background: C.inputBg,
-                border: '1px solid rgba(120,170,255,.25)',
+                border: '1px solid color-mix(in srgb, var(--muted) 25%, transparent)',
                 borderRadius: 9,
                 padding: '8px 11px',
                 outline: 'none',
@@ -380,7 +381,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
             />
             <button
               className="h-ghost-bright"
-              style={{ ...btnCancelSm, fontSize: 14, borderRadius: 9, padding: '8px 13px' }}
+              style={{ ...btnCancelSm, fontSize: fs(14), borderRadius: 9, padding: '8px 13px' }}
               onClick={addCustomAmount}
             >
               Добавить
@@ -394,14 +395,14 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
       )}
 
       <div style={{ marginTop: 14 }}>
-        <div style={{ fontSize: 11, letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
+        <div style={{ fontSize: fs(11), letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
           Категория времени
         </div>
         <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 7 }}>
           {catOptions.map((o) => (
             <button
               key={o.key ?? 'none'}
-              style={chipBtn(sector.cat === o.key, o.key ? CATS[o.key].color : '#94a3b8')}
+              style={chipBtn(sector.cat === o.key, o.key ? CATS[o.key].color : 'var(--muted)')}
               onClick={() => dispatch(A.setSectorCat(sector.id, o.key))}
             >
               {o.label}
@@ -417,7 +418,7 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
             marginTop: 14,
             width: '100%',
             fontFamily: 'inherit',
-            fontSize: 14.5,
+            fontSize: fs(14.5),
             fontWeight: 600,
             color: '#04121a',
             cursor: 'pointer',
@@ -433,20 +434,20 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
         </button>
       )}
 
-      <div style={{ marginTop: 16, borderTop: '1px dashed rgba(148,163,184,.25)', paddingTop: 10 }}>
-        <div style={{ fontSize: 11, letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
+      <div style={{ marginTop: 16, borderTop: '1px dashed color-mix(in srgb, var(--muted) 25%, transparent)', paddingTop: 10 }}>
+        <div style={{ fontSize: fs(11), letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
           История изменений
         </div>
         {sector.history.length ? (
           <div style={{ maxHeight: 180, overflow: 'auto', marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {sector.history.slice(0, 14).map((h) => (
-              <div key={h.id} style={{ display: 'flex', gap: 10, fontSize: 13, alignItems: 'baseline' }}>
+              <div key={h.id} style={{ display: 'flex', gap: 10, fontSize: fs(13), alignItems: 'baseline' }}>
                 <span style={{ fontFamily: MONO, color: C.faint, flex: 'none', minWidth: 86 }}>{fmtD(h.d)}</span>
                 <span style={{ color: C.textSoft, overflowWrap: 'anywhere', flex: 1 }}>{h.label || h.p + '%'}</span>
                 {confirmHistoryId === h.id ? (
                   <span style={{ display: 'flex', gap: 5, flex: 'none' }}>
                     <button
-                      style={{ ...btnDeleteConfirm, fontSize: 11, padding: '2px 8px' }}
+                      style={{ ...btnDeleteConfirm, fontSize: fs(11), padding: '2px 8px' }}
                       onClick={() => {
                         const index = sector.history.findIndex((x) => x.id === h.id)
                         dispatch(A.deleteHistoryEntry(sector.id, h.id))
@@ -459,37 +460,37 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
                         })
                       }}
                     >
-                      ✓
+                      <Icon name="check" size={12} stroke={2.6} />
                     </button>
                     <button
-                      style={{ ...btnCancelSm, fontSize: 11, padding: '2px 8px' }}
+                      style={{ ...btnCancelSm, fontSize: fs(11), padding: '2px 8px' }}
                       onClick={() => setConfirmHistoryId(null)}
                     >
-                      ✕
+                      <Icon name="x" size={11} />
                     </button>
                   </span>
                 ) : (
                   <button
                     className="h-ghost-bright"
-                    style={{ ...btnDeleteLink, flex: 'none', fontSize: 12, padding: '2px 4px' }}
+                    style={{ ...btnDeleteLink, flex: 'none', fontSize: fs(12), padding: '2px 4px' }}
                     aria-label="Удалить запись"
                     onClick={() => setConfirmHistoryId(h.id)}
                   >
-                    ✕
+                    <Icon name="x" size={12} />
                   </button>
                 )}
               </div>
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 13, color: C.faint, marginTop: 5 }}>Записей пока нет</div>
+          <div style={{ fontSize: fs(13), color: C.faint, marginTop: 5 }}>Записей пока нет</div>
         )}
       </div>
 
       <div style={{ marginTop: 12, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         {confirmDelete ? (
           <>
-            <span style={{ fontSize: 13, color: C.danger }}>Точно удалить?</span>
+            <span style={{ fontSize: fs(13), color: C.danger }}>Точно удалить?</span>
             <button style={btnDeleteConfirm} onClick={remove}>
               Да, удалить
             </button>
@@ -514,11 +515,11 @@ const catOptions: { key: Category | null; label: string }[] = [
 
 const stepBtn: CSSProperties = {
   fontFamily: 'inherit',
-  fontSize: 18,
+  fontSize: fs(18),
   lineHeight: 1,
-  color: '#cbd5e1',
-  background: 'rgba(148,163,184,.08)',
-  border: '1px solid rgba(148,163,184,.3)',
+  color: 'var(--text-soft)',
+  background: 'color-mix(in srgb, var(--muted) 8%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
   borderRadius: 9,
   width: 34,
   height: 34,
@@ -527,11 +528,11 @@ const stepBtn: CSSProperties = {
 
 const amountBtn: CSSProperties = {
   fontFamily: MONO,
-  fontSize: 14,
+  fontSize: fs(14),
   fontWeight: 600,
   color: C.cyanPale,
-  background: 'rgba(34,211,238,.1)',
-  border: '1px solid rgba(94,234,255,.4)',
+  background: 'color-mix(in srgb, var(--accent) 10%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--accent-bright) 40%, transparent)',
   borderRadius: 9,
   padding: '7px 16px',
   cursor: 'pointer',

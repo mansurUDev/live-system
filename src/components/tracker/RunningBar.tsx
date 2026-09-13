@@ -2,8 +2,9 @@ import { CATS, OTHER } from '../../constants'
 import { useLongPress } from '../../hooks/useLongPress'
 import { fmtClock, hhmm } from '../../logic/time'
 import { actBy } from '../../logic/analytics'
-import { C, card, chipDot, MONO } from '../../theme'
+import { fs, C, card, chipDot, MONO } from '../../theme'
 import type { Activity, TimeEntry } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   running: TimeEntry | null
@@ -56,12 +57,12 @@ export function RunningBar({
     return (
       <div style={style}>
         <div>
-          <div style={{ fontSize: 11, letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>Сейчас</div>
-          <div style={{ fontSize: compact ? 15 : 18, fontWeight: 500, color: C.muted, marginTop: 2 }}>
+          <div style={{ fontSize: fs(11), letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>Сейчас</div>
+          <div style={{ fontSize: fs(compact ? 15 : 18), fontWeight: 500, color: C.muted, marginTop: 2 }}>
             Ничего не отслеживается
           </div>
           {!compact && (
-            <div style={{ fontSize: 13, color: C.faint, marginTop: 2 }}>
+            <div style={{ fontSize: fs(13), color: C.faint, marginTop: 2 }}>
               Нажми кнопку активности — время пойдёт с этого момента
             </div>
           )}
@@ -85,10 +86,10 @@ export function RunningBar({
           }}
         />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 11, letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>Сейчас</div>
+          <div style={{ fontSize: fs(11), letterSpacing: '2.5px', color: C.dim, textTransform: 'uppercase' }}>Сейчас</div>
           <div
             style={{
-              fontSize: compact ? 18 : 21,
+              fontSize: fs(compact ? 18 : 21),
               fontWeight: 600,
               color: C.textBright,
               lineHeight: 1.2,
@@ -98,7 +99,7 @@ export function RunningBar({
             {act?.name ?? 'Удалённая активность'}
           </div>
           {!compact && (
-            <div style={{ fontSize: 12.5, color: C.muted }}>
+            <div style={{ fontSize: fs(12.5), color: C.muted }}>
               {(act && CATS[act.cat] ? CATS[act.cat].label : OTHER.label) + ' · с ' + hhmm(started)}
             </div>
           )}
@@ -108,10 +109,10 @@ export function RunningBar({
       <div
         style={{
           fontFamily: MONO,
-          fontSize: compact ? 26 : 40,
+          fontSize: fs(compact ? 26 : 40),
           fontWeight: 600,
           color: C.cyanBright,
-          textShadow: '0 0 22px rgba(34,211,238,.55)',
+          textShadow: '0 0 22px color-mix(in srgb, var(--accent) 55%, transparent)',
           letterSpacing: '1px',
         }}
       >
@@ -125,10 +126,10 @@ export function RunningBar({
           compact
             ? {
                 fontFamily: 'inherit',
-                fontSize: 16,
+                fontSize: fs(16),
                 color: C.dangerPale,
-                background: 'rgba(248,113,113,.1)',
-                border: '1px solid rgba(248,113,113,.45)',
+                background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--danger) 45%, transparent)',
                 borderRadius: 10,
                 width: 40,
                 height: 40,
@@ -137,10 +138,10 @@ export function RunningBar({
               }
             : {
                 fontFamily: 'inherit',
-                fontSize: 13.5,
+                fontSize: fs(13.5),
                 color: C.dangerPale,
-                background: 'rgba(248,113,113,.1)',
-                border: '1px solid rgba(248,113,113,.45)',
+                background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--danger) 45%, transparent)',
                 borderRadius: 10,
                 padding: '9px 16px',
                 cursor: 'pointer',
@@ -149,7 +150,7 @@ export function RunningBar({
         }
         onClick={onStop}
       >
-        {compact ? '■' : '■ Стоп'}
+        {compact ? <Icon name="stop" size={14} filled /> : <><Icon name="stop" size={13} filled style={{ marginRight: 5 }} />Стоп</>}
       </button>
 
       {prevAct && (
@@ -161,10 +162,10 @@ export function RunningBar({
             compact
               ? {
                   fontFamily: 'inherit',
-                  fontSize: 16,
+                  fontSize: fs(16),
                   color: C.textSoft,
-                  background: 'rgba(148,163,184,.08)',
-                  border: '1px solid rgba(148,163,184,.3)',
+                  background: 'color-mix(in srgb, var(--muted) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
                   borderRadius: 10,
                   width: 40,
                   height: 40,
@@ -173,10 +174,10 @@ export function RunningBar({
                 }
               : {
                   fontFamily: 'inherit',
-                  fontSize: 13.5,
+                  fontSize: fs(13.5),
                   color: C.textSoft,
-                  background: 'rgba(148,163,184,.08)',
-                  border: '1px solid rgba(148,163,184,.3)',
+                  background: 'color-mix(in srgb, var(--muted) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
                   borderRadius: 10,
                   padding: '9px 16px',
                   cursor: 'pointer',
@@ -185,7 +186,7 @@ export function RunningBar({
           }
           onClick={onLate}
         >
-          {compact ? '⤺' : '⤺ Задержался'}
+          {compact ? <Icon name="late" size={16} /> : <><Icon name="late" size={15} style={{ marginRight: 5 }} />Задержался</>}
         </button>
       )}
 
@@ -232,7 +233,7 @@ export function ChainSlot({ variant = 'inline', nextAct, onChain, onLongPress }:
           background: `${color}0e`,
           borderRadius: 12,
           padding: '10px 14px',
-          fontSize: 13.5,
+          fontSize: fs(13.5),
           color: C.textSoft,
           cursor: 'pointer',
           boxSizing: 'border-box',
@@ -246,7 +247,7 @@ export function ChainSlot({ variant = 'inline', nextAct, onChain, onLongPress }:
         </span>
         <span
           style={{
-            fontSize: 10,
+            fontSize: fs(10),
             letterSpacing: '1.5px',
             color: C.dim,
             textTransform: 'uppercase',
@@ -266,7 +267,7 @@ export function ChainSlot({ variant = 'inline', nextAct, onChain, onLongPress }:
       {...lp.handlers}
       style={{
         fontFamily: 'inherit',
-        fontSize: 12.5,
+        fontSize: fs(12.5),
         color: C.textSoft,
         border: `1px solid ${color}55`,
         background: `${color}12`,

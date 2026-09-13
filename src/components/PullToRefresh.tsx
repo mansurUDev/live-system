@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { C } from '../theme'
+import { fs, C } from '../theme'
+import { Icon } from './shell/Icon'
 
 /** Сколько нужно протянуть пальцем, чтобы отпускание перезагрузило страницу */
 const READY_DY = 150
@@ -115,10 +116,10 @@ export function PullToRefresh() {
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,
-          fontSize: 13,
+          fontSize: fs(13),
           color: ready || reloading ? C.cyanBright : C.muted,
-          background: 'linear-gradient(165deg, rgba(24,34,60,.96), rgba(11,17,33,.97))',
-          border: `1px solid ${ready || reloading ? 'rgba(94,234,255,.5)' : 'rgba(148,163,184,.25)'}`,
+          background: 'var(--surface)',
+          border: `1px solid ${ready || reloading ? 'color-mix(in srgb, var(--accent-bright) 50%, transparent)' : 'color-mix(in srgb, var(--muted) 25%, transparent)'}`,
           borderRadius: 999,
           padding: '7px 14px',
           boxShadow: '0 6px 24px rgba(0,0,0,.45)',
@@ -132,7 +133,7 @@ export function PullToRefresh() {
             ...(reloading ? { animation: 'blink 1s ease-in-out infinite' } : null),
           }}
         >
-          {reloading ? '↻' : '↓'}
+          <Icon name={reloading ? 'refresh' : 'arrow-down'} size={18} style={{ display: 'block' }} />
         </span>
         {reloading ? 'Обновляю…' : ready ? 'Отпусти — обновлю' : 'Потяни, чтобы обновить'}
       </span>

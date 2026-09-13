@@ -5,7 +5,7 @@ import { MAX_HABIT_NAME, MAX_HABIT_NOTE, PAL } from '../../constants'
 import { hasLink } from '../../logic/richText'
 import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
-import {
+import { fs,
   btnAccent,
   btnCancelSm,
   btnDeleteConfirm,
@@ -113,17 +113,17 @@ export function HabitModal({ habit, habits, usedColors, onCancel, onSave, onDele
                 textAlign: 'left',
                 width: '100%',
                 fontFamily: 'inherit',
-                color: '#dbe4f5',
+                color: 'var(--text)',
                 cursor: 'pointer',
                 padding: '9px 13px',
                 borderRadius: 11,
-                border: `1px solid ${type === t.key ? 'rgba(94,234,255,.55)' : 'rgba(148,163,184,.2)'}`,
-                background: type === t.key ? 'rgba(34,211,238,.1)' : 'rgba(148,163,184,.04)',
-                ...(type === t.key ? { boxShadow: '0 0 14px rgba(34,211,238,.2)' } : null),
+                border: `1px solid ${type === t.key ? 'color-mix(in srgb, var(--accent-bright) 55%, transparent)' : 'color-mix(in srgb, var(--muted) 20%, transparent)'}`,
+                background: type === t.key ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'color-mix(in srgb, var(--muted) 4%, transparent)',
+                ...(type === t.key ? { boxShadow: '0 0 14px color-mix(in srgb, var(--accent) 20%, transparent)' } : null),
               }}
             >
-              <span style={{ fontWeight: 600, fontSize: 15 }}>{t.label}</span>
-              <span style={{ display: 'block', fontSize: 12.5, color: C.muted, marginTop: 1 }}>{t.hint}</span>
+              <span style={{ fontWeight: 600, fontSize: fs(15) }}>{t.label}</span>
+              <span style={{ display: 'block', fontSize: fs(12.5), color: C.muted, marginTop: 1 }}>{t.hint}</span>
             </button>
           ))}
         </div>
@@ -161,16 +161,16 @@ export function HabitModal({ habit, habits, usedColors, onCancel, onSave, onDele
             Час риска <span style={{ color: C.faint }}>— необязательно</span>
           </div>
           <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 6 }}>
-            <button style={chipBtn(riskHour === null, '#94a3b8')} onClick={() => setRiskHour(null)}>
+            <button style={chipBtn(riskHour === null, 'var(--muted)')} onClick={() => setRiskHour(null)}>
               нет
             </button>
             {RISK_PRESETS.map((hh) => (
-              <button key={hh} style={chipBtn(riskHour === hh, '#f87171')} onClick={() => setRiskHour(hh)}>
+              <button key={hh} style={chipBtn(riskHour === hh, 'var(--danger)')} onClick={() => setRiskHour(hh)}>
                 {hh}:00
               </button>
             ))}
           </div>
-          <div style={{ fontSize: 12, color: C.faint, marginTop: 5, lineHeight: 1.45 }}>
+          <div style={{ fontSize: fs(12), color: C.faint, marginTop: 5, lineHeight: 1.45 }}>
             время, к которому обычно случается срыв или становится поздно — брифинг предупредит за
             пару часов, пока решение ещё можно принять
           </div>
@@ -189,12 +189,12 @@ export function HabitModal({ habit, habits, usedColors, onCancel, onSave, onDele
           placeholder="[Видео урок](https://youtu.be/…)"
           style={{ ...input, resize: 'vertical' }}
         />
-        <div style={{ fontSize: 12, color: C.faint, marginTop: 5, lineHeight: 1.45 }}>
+        <div style={{ fontSize: fs(12), color: C.faint, marginTop: 5, lineHeight: 1.45 }}>
           Ссылка пишется как в телеграме: <span style={{ color: C.textSoft }}>[Ссылка](https://…)</span> — в карточке
           видно только слово «Ссылка», а нажатие на него копирует адрес в буфер. Сам адрес нигде не мозолит глаза.
         </div>
         {note.trim() && !hasLink(note) && note.includes('](') && (
-          <div style={{ fontSize: 12, color: '#fbbf24', marginTop: 5, lineHeight: 1.45 }}>
+          <div style={{ fontSize: fs(12), color: 'var(--accent)', marginTop: 5, lineHeight: 1.45 }}>
             Похоже на ссылку, но адрес не начинается с http:// или https:// — так она останется обычным текстом.
           </div>
         )}

@@ -23,6 +23,8 @@ export function summarize(doc: Doc): DocSummary[] {
       count: doc.fin.mandatory.length + doc.fin.oneTime.length,
       forms: ['расход', 'расхода', 'расходов'],
     },
+    { label: 'путь', count: Object.keys(doc.study.roadmap).length, forms: ['тема', 'темы', 'тем'] },
+    { label: 'английский', count: Object.keys(doc.study.english).length, forms: ['день', 'дня', 'дней'] },
   ]
 }
 

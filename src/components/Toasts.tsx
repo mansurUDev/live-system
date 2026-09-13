@@ -1,4 +1,5 @@
 import { useToastMessage } from '../state/ToastProvider'
+import { fs } from '../theme'
 
 const style: React.CSSProperties = {
   position: 'fixed',
@@ -7,15 +8,17 @@ const style: React.CSSProperties = {
   bottom: 'calc(var(--toast-bottom, 22px) + env(safe-area-inset-bottom))',
   transform: 'translateX(-50%)',
   zIndex: 97,
-  background: 'rgba(14,22,40,.94)',
-  border: '1px solid rgba(94,234,255,.4)',
-  boxShadow: '0 0 18px rgba(34,211,238,.25)',
-  borderRadius: 12,
+  background: 'var(--toast-bg)',
+  border: 'var(--toast-border)',
+  boxShadow: '0 14px 36px rgba(0,0,0,.28)',
+  borderRadius: 'var(--r-row)',
   padding: '10px 18px',
-  fontSize: 14,
-  color: '#dbeafe',
-  backdropFilter: 'blur(8px)',
-  WebkitBackdropFilter: 'blur(8px)',
+  fontSize: fs(14),
+  color: 'var(--toast-ink)',
+  fontWeight: 600,
+  backdropFilter: 'blur(18px) saturate(160%)',
+  WebkitBackdropFilter: 'blur(18px) saturate(160%)',
+  animation: 'sheetUp .32s var(--spring)',
   maxWidth: 'calc(100vw - 40px)',
   boxSizing: 'border-box',
   display: 'flex',
@@ -31,9 +34,10 @@ const actionStyle: React.CSSProperties = {
   border: 'none',
   background: 'none',
   fontFamily: 'inherit',
-  fontSize: 14,
+  fontSize: fs(14),
   fontWeight: 600,
-  color: '#8ff4ff',
+  color: 'inherit',
+  textDecoration: 'underline',
   cursor: 'pointer',
 }
 

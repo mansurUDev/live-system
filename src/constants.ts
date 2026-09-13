@@ -117,6 +117,14 @@ export function showKindFromLabel(label: string): string {
   return found ?? label
 }
 
+/** замеры уровня английского — раз в квартал с большим запасом */
+export const MAX_LEVEL_CHECKS = 60
+export const MAX_LEVEL_TEXT = 60
+/** заметка дня английского: одна мысль */
+export const MAX_STUDY_NOTE = 200
+/** дней английского в документе — два с лишним года */
+export const MAX_STUDY_DAYS = 800
+
 export const MAX_IDEAS = 100
 export const MAX_IDEA_TITLE = 80
 export const MAX_IDEA_CATEGORY = 24

@@ -7,7 +7,7 @@ import { minuteOf, periodRange } from '../../logic/time'
 import { useData } from '../../state/DataProvider'
 import { useNow } from '../../state/NowProvider'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { pageStyle, periodBtn, plainCard } from '../../theme'
+import { fs, pageStyle, periodBtn, plainCard } from '../../theme'
 import { DonutCats } from './DonutCats'
 import { GoalsCard } from './GoalsCard'
 import { HintsCard } from './HintsCard'
@@ -73,7 +73,7 @@ export function AnalyticsTab() {
             padding: '26px 20px',
             textAlign: 'center',
             color: '#8fa0bd',
-            fontSize: 15,
+            fontSize: fs(15),
           })}
         >
           За этот период записей времени нет. Открой «Трекер времени» и нажми кнопку активности.

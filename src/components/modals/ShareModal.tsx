@@ -1,6 +1,6 @@
 import { Modal } from './Modal'
 import { guessShareKind, type ShareKind, type SharePayload } from '../../logic/share'
-import { btnGhost, C, chipBtn, plainCard } from '../../theme'
+import { fs, btnGhost, C, chipBtn, plainCard } from '../../theme'
 
 interface Props {
   share: SharePayload
@@ -40,16 +40,16 @@ export function ShareModal({ share, onPick, onCancel }: Props) {
     >
       <div style={plainCard({ padding: '12px 14px', marginTop: 12 })}>
         {share.title && (
-          <div style={{ fontSize: 15, color: C.textBright, overflowWrap: 'anywhere' }}>{share.title}</div>
+          <div style={{ fontSize: fs(15), color: C.textBright, overflowWrap: 'anywhere' }}>{share.title}</div>
         )}
-        <div style={{ fontSize: 12.5, color: C.faint, marginTop: share.title ? 4 : 0, overflowWrap: 'anywhere' }}>
+        <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: share.title ? 4 : 0, overflowWrap: 'anywhere' }}>
           {share.url}
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
         {ORDER.map((kind) => (
-          <button key={kind} style={chipBtn(kind === guess, '#22d3ee')} onClick={() => onPick(kind)}>
+          <button key={kind} style={chipBtn(kind === guess, 'var(--accent)')} onClick={() => onPick(kind)}>
             {LABELS[kind]}
           </button>
         ))}

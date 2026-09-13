@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { BACKDATE_OFFSETS } from '../../constants'
 import { hhmm } from '../../logic/time'
-import { C, chipDot } from '../../theme'
+import { fs, C, chipDot } from '../../theme'
 
 export interface BackdateTarget {
   id: string
@@ -50,7 +50,7 @@ export function BackdateMenu({ target, onPick, onClose }: Props) {
           top,
           width: MENU_W,
           zIndex: 85,
-          background: 'linear-gradient(165deg, rgba(24,34,60,.97), rgba(11,17,33,.98))',
+          background: 'var(--surface)',
           border: `1px solid ${target.color}55`,
           borderRadius: 14,
           boxShadow: `0 14px 44px rgba(0,0,0,.6), 0 0 18px ${target.color}33`,
@@ -61,12 +61,12 @@ export function BackdateMenu({ target, onPick, onClose }: Props) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px 6px' }}>
           <span style={chipDot(target.color)} />
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
+          <span style={{ fontSize: fs(13.5), fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
             {target.name}
           </span>
         </div>
 
-        <div style={{ fontSize: 11.5, color: C.dim, padding: '0 4px 4px' }}>начать раньше</div>
+        <div style={{ fontSize: fs(11.5), color: C.dim, padding: '0 4px 4px' }}>начать раньше</div>
 
         {BACKDATE_OFFSETS.map((min) => (
           <button
@@ -77,10 +77,10 @@ export function BackdateMenu({ target, onPick, onClose }: Props) {
               justifyContent: 'space-between',
               width: '100%',
               fontFamily: 'inherit',
-              fontSize: 14,
+              fontSize: fs(14),
               color: C.text,
-              background: 'rgba(148,163,184,.06)',
-              border: '1px solid rgba(148,163,184,.18)',
+              background: 'color-mix(in srgb, var(--muted) 6%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--muted) 18%, transparent)',
               borderRadius: 9,
               padding: '10px 12px',
               cursor: 'pointer',

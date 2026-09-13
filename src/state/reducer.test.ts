@@ -1181,3 +1181,99 @@ describe('категории «Смотреть» живут отдельно о
     expect(dropped.doc.lib.showKinds).toEqual(['dorama'])
   })
 })
+
+describe('саморазвитие — роадмап и английский', () => {
+  it('отметка темы ставится и снимается, снятие удаляет ключ', () => {
+    const s0 = stateWith({})
+    const s1 = run(s0, A.toggleRoadmap('js-event-loop'))
+    expect(Object.keys(s1.doc.study.roadmap)).toEqual(['js-event-loop'])
+    const s2 = run(s1, A.toggleRoadmap('js-event-loop'))
+    expect(s2.doc.study.roadmap).toEqual({})
+  })
+
+  it('день английского собирается из патчей, опустевший — исчезает', () => {
+    const s1 = run(stateWith({}), A.setStudyDay('2026-03-15', { grammar: true }), A.setStudyDay('2026-03-15', { note: 'юнит 5' }))
+    expect(s1.doc.study.english['2026-03-15']).toEqual({ grammar: true, speak: false, input: false, note: 'юнит 5' })
+    const s2 = run(s1, A.setStudyDay('2026-03-15', { grammar: false, note: '' }))
+    expect(s2.doc.study.english).toEqual({})
+  })
+
+  it('замер уровня добавляется наверх, правится на месте и удаляется', () => {
+    const a = { id: 'lv1', d: '2026-03-01', test: 'EF SET', result: 'A2' }
+    const b = { id: 'lv2', d: '2026-03-15', test: 'созвон', result: '20 минут' }
+    const s1 = run(stateWith({}), A.saveLevel(a), A.saveLevel(b))
+    expect(s1.doc.study.levels.map((l) => l.id)).toEqual(['lv2', 'lv1'])
+    const s2 = run(s1, A.saveLevel({ ...a, result: 'A2+' }), A.deleteLevel('lv2'))
+    expect(s2.doc.study.levels).toEqual([{ ...a, result: 'A2+' }])
+  })
+})
+
+describe('сброс модулей — колесо, привычки, финансы', () => {
+  const habit = (id: string, name: string) => ({
+    id,
+    type: 'do' as const,
+    name,
+    color: '#34d399',
+    done: [],
+    record: 0,
+    start: new Date(NOW).toISOString(),
+    best: 0,
+    slips: [],
+    riskHour: null,
+    logs: {},
+    note: '',
+    createdAt: new Date(NOW).toISOString(),
+  })
+
+  function loaded(): AppState {
+    const d = defaultDoc(NOW)
+    d.habits = [habit('h1', 'Спорт'), habit('h2', 'Udemy урок')]
+    d.reminders = [{ id: 'r1', name: 'Обновить резюме', intervalDays: 30, lastDone: null, createdAt: new Date(NOW).toISOString() }]
+    d.fin = {
+      ...d.fin,
+      goal: 5_000_000,
+      got: 1_000_000,
+      hist: { '2026-02': true },
+      onHand: 700_000,
+      cushion: 300_000,
+      nextIncome: '2026-04-01',
+      mandatory: [{ id: 'm1', name: 'Интернет', amount: 150_000, currency: 'UZS', day: 5 }],
+      oneTime: [
+        { id: 'o1', name: 'Долг Алишеру', amount: 100, currency: 'USD', date: '' },
+        { id: 'o2', name: 'Д/Р мамы', amount: 500_000, currency: 'UZS', date: '2026-05-10' },
+      ],
+    }
+    return initialState(d)
+  }
+
+  it('колесо: сферы и снимки пусты, архив цел', () => {
+    const s = run(loaded(), A.resetModules({ wheel: true, habitsKeep: null, finance: false }))
+    expect(s.doc.sectors).toEqual([])
+    // редьюсер после любого действия дописывает снимок за сегодня — он пуст
+    expect(Object.values(s.doc.snapshots).every((sn) => sn.sectors.length === 0)).toBe(true)
+    expect(s.doc.habits.length).toBe(2)
+    expect(s.doc.fin.goal).toBe(5_000_000)
+  })
+
+  it('привычки: остаются только перечисленные, напоминания не трогаются', () => {
+    const s = run(loaded(), A.resetModules({ wheel: false, habitsKeep: ['h2'], finance: false }))
+    expect(s.doc.habits.map((h) => h.name)).toEqual(['Udemy урок'])
+    expect(s.doc.reminders.map((r) => r.name)).toEqual(['Обновить резюме'])
+    expect(s.doc.sectors.length).toBe(2)
+  })
+
+  it('финансы: планка и суммы обнулены, обязательные, долги и дни рождения на месте', () => {
+    const s = run(loaded(), { type: 'resetModules', wheel: false, habitsKeep: null, finance: true, now: NOW })
+    const f = s.doc.fin
+    expect([f.goal, f.got, f.onHand, f.cushion, f.nextIncome]).toEqual([0, 0, 0, 0, ''])
+    expect(f.hist).toEqual({})
+    expect(f.monthKey).toBe('2026-03')
+    expect(f.mandatory.map((m) => m.name)).toEqual(['Интернет'])
+    expect(f.oneTime.map((o) => o.name)).toEqual(['Долг Алишеру', 'Д/Р мамы'])
+  })
+
+  it('результат сброса — валидный документ: normalize ничего не меняет', () => {
+    const s = run(loaded(), A.resetModules({ wheel: true, habitsKeep: [], finance: true }))
+    expect(normalize(s.doc, NOW)).toEqual(s.doc)
+  })
+})

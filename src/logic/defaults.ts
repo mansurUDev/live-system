@@ -1,5 +1,5 @@
 import { CURRENCY_CODES, DEFAULT_CURRENCY, DEFAULT_PREMIUM, DEFAULT_QUICK_AMOUNTS } from '../constants'
-import { emptyFinance, emptyLibrary } from './normalizeModules'
+import { emptyFinance, emptyLibrary, emptyStudy } from './normalizeModules'
 import { pct } from './pct'
 import { uid } from './uid'
 import { DOC_VERSION } from '../types'
@@ -88,5 +88,6 @@ export function defaultDoc(now: number = Date.now()): Doc {
     ideas: [],
     fin: emptyFinance(now),
     lib: emptyLibrary(),
+    study: emptyStudy(),
   }
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { DEFAULT_REMINDER_INTERVAL_DAYS, MAX_REMINDER_INTERVAL_DAYS, MAX_REMINDER_NAME, MIN_REMINDER_INTERVAL_DAYS } from '../../constants'
 import { A } from '../../state/actions'
-import { btnAccent, btnCancelSm, btnDeleteConfirm, btnDeleteLink, btnGhost, C, chipBtn, errText, fieldLabel, input } from '../../theme'
+import { fs, btnAccent, btnCancelSm, btnDeleteConfirm, btnDeleteLink, btnGhost, C, chipBtn, errText, fieldLabel, input } from '../../theme'
 import type { Reminder } from '../../types'
 
 const PRESETS = [
@@ -95,7 +95,7 @@ export function ReminderModal({ reminder, onCancel, onSave, onDelete }: Props) {
           {PRESETS.map((p) => (
             <button
               key={p.days}
-              style={chipBtn(intervalText === String(p.days), '#22d3ee')}
+              style={chipBtn(intervalText === String(p.days), 'var(--accent)')}
               onClick={() => {
                 setIntervalText(String(p.days))
                 setError('')
@@ -116,7 +116,7 @@ export function ReminderModal({ reminder, onCancel, onSave, onDelete }: Props) {
           placeholder="30"
           style={{ ...input, marginTop: 8, width: 100 }}
         />
-        <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>дней между отметками</div>
+        <div style={{ fontSize: fs(12), color: C.faint, marginTop: 4 }}>дней между отметками</div>
       </div>
 
       {error && <div style={errText}>{error}</div>}

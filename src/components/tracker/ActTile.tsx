@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
 import { CATS, OTHER } from '../../constants'
 import { useLongPress } from '../../hooks/useLongPress'
-import { C, MONO, actTileShell } from '../../theme'
+import { fs, C, MONO, actTileShell } from '../../theme'
 import type { Activity } from '../../types'
+import { Icon } from '../shell/Icon'
 
 export type TileVariant = 'hotWide' | 'hot' | 'chip' | 'chipPhone' | 'dock'
 
@@ -79,12 +80,12 @@ export function ActTile({
   )
 
   const trailing = editing ? (
-    <span style={{ marginLeft: 'auto', fontSize: 11.5, color: C.cyanBright, flex: 'none' }}>править ▸</span>
+    <span style={{ marginLeft: 'auto', fontSize: fs(11.5), color: C.cyanBright, flex: 'none' }}>править <Icon name="chevron" size={12} fluid /></span>
   ) : running ? (
     <span
       style={{
         marginLeft: 'auto',
-        fontSize: 10.5,
+        fontSize: fs(10.5),
         letterSpacing: '1.5px',
         color: C.cyanBright,
         animation: 'blink 1.4s ease-in-out infinite',
@@ -98,7 +99,7 @@ export function ActTile({
       style={{
         marginLeft: spec.msRight ? 'auto' : 0,
         fontFamily: MONO,
-        fontSize: 10.5,
+        fontSize: fs(10.5),
         color: C.faint,
         flex: 'none',
       }}
@@ -108,11 +109,11 @@ export function ActTile({
   ) : null
 
   const nameStyle: CSSProperties = spec.stack
-    ? { fontSize: spec.font, fontWeight: 600, color: '#e9f1ff', letterSpacing: '.3px', lineHeight: 1.2, overflowWrap: 'anywhere' }
+    ? { fontSize: fs(spec.font), fontWeight: 600, color: 'var(--text-bright)', letterSpacing: '.3px', lineHeight: 1.2, overflowWrap: 'anywhere' }
     : {
-        fontSize: spec.font,
+        fontSize: fs(spec.font),
         fontWeight: 600,
-        color: '#e9f1ff',
+        color: 'var(--text-bright)',
         letterSpacing: '.2px',
         minWidth: 0,
         overflow: 'hidden',
@@ -158,7 +159,7 @@ export function ActTile({
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}>
             {dot}
             {spec.cat && (
-              <span style={{ fontSize: 10.5, letterSpacing: '.8px', color: C.muted, textTransform: 'uppercase' }}>
+              <span style={{ fontSize: fs(10.5), letterSpacing: '.8px', color: C.muted, textTransform: 'uppercase' }}>
                 {(CATS[act.cat] ?? OTHER).label}
               </span>
             )}
@@ -190,14 +191,14 @@ export function ActTile({
             cursor: 'pointer',
             lineHeight: 1,
             fontFamily: 'inherit',
-            fontSize: 13,
-            background: act.pinned ? 'rgba(34,211,238,.16)' : 'rgba(11,17,33,.94)',
-            border: `1px solid ${act.pinned ? 'rgba(94,234,255,.6)' : 'rgba(148,163,184,.32)'}`,
+            fontSize: fs(13),
+            background: act.pinned ? 'color-mix(in srgb, var(--accent) 16%, transparent)' : 'color-mix(in srgb, var(--bg) 94%, transparent)',
+            border: `1px solid ${act.pinned ? 'color-mix(in srgb, var(--accent-bright) 60%, transparent)' : 'color-mix(in srgb, var(--muted) 32%, transparent)'}`,
             color: act.pinned ? C.cyanBright : C.dim,
-            ...(act.pinned ? { boxShadow: '0 0 10px rgba(34,211,238,.35)' } : null),
+            ...(act.pinned ? { boxShadow: '0 0 10px color-mix(in srgb, var(--accent) 35%, transparent)' } : null),
           }}
         >
-          ★
+          <Icon name="star" size={15} filled={!!act.pinned} />
         </button>
       )}
     </div>

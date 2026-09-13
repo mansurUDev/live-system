@@ -3,10 +3,11 @@ import { MAX_SLIP_WHY } from '../../constants'
 import { slipsInDays } from '../../logic/habits'
 import { fmtD, plural } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
-import { btnCancelSm, btnDeleteConfirm, C, input, MONO, plainCard } from '../../theme'
+import { fs, btnCancelSm, btnDeleteConfirm, C, input, MONO, plainCard } from '../../theme'
 import { RichText } from '../RichText'
 import { LinkPosition } from './LinkPosition'
 import type { Habit } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   habit: Habit
@@ -46,24 +47,24 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
           top: 10,
           right: 10,
           fontFamily: 'inherit',
-          fontSize: 12,
+          fontSize: fs(12),
           color: C.muted,
           background: 'none',
-          border: '1px solid rgba(148,163,184,.3)',
+          border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
           borderRadius: 7,
           padding: '3px 8px',
           cursor: 'pointer',
         }}
       >
-        ✎
+        <Icon name="pencil" size={14} fluid />
       </button>
 
-      <div style={{ fontSize: 14.5, fontWeight: 600, color: '#e9f1ff', overflowWrap: 'anywhere', paddingRight: 30 }}>
+      <div style={{ fontSize: fs(14.5), fontWeight: 600, color: 'var(--text-bright)', overflowWrap: 'anywhere', paddingRight: 30 }}>
         {habit.name}
       </div>
 
       {habit.note && (
-        <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+        <div style={{ fontSize: fs(12.5), color: C.muted, marginTop: 6, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
           <RichText text={habit.note} color={c} />
           <LinkPosition habit={habit} onUpdateNote={onUpdateNote} />
         </div>
@@ -73,7 +74,7 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
       <div
         style={{
           fontFamily: MONO,
-          fontSize: 52,
+          fontSize: fs(52),
           fontWeight: 600,
           lineHeight: 1.05,
           color: c,
@@ -83,10 +84,10 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
       >
         {days}
       </div>
-      <div style={{ fontSize: 12, letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
+      <div style={{ fontSize: fs(12), letterSpacing: '2px', color: C.dim, textTransform: 'uppercase' }}>
         {plural(days, 'день', 'дня', 'дней')} без
       </div>
-      <div style={{ fontSize: 12.5, color: C.faint, marginTop: 6 }}>
+      <div style={{ fontSize: fs(12.5), color: C.faint, marginTop: 6 }}>
         рекорд {best} {plural(best, 'день', 'дня', 'дней')}
         {/* ноль после срыва — не чистый лист: сколько раз за месяц, видно всегда */}
         {month > 0 && (
@@ -105,7 +106,7 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
             onClick={() => setJournalOpen((v) => !v)}
             style={{
               fontFamily: 'inherit',
-              fontSize: 12,
+              fontSize: fs(12),
               color: C.muted,
               background: 'none',
               border: 'none',
@@ -113,20 +114,20 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
               padding: 0,
             }}
           >
-            {journalOpen ? 'скрыть журнал' : 'журнал срывов ▸'}
+            {journalOpen ? 'скрыть журнал' : <>журнал срывов <Icon name="chevron" size={13} fluid /></>}
           </button>
           {journalOpen && (
             <div style={{ marginTop: 6, textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 4 }}>
               {recent.map((s) => (
-                <div key={s.d} style={{ fontSize: 12.5, color: C.textSoft, lineHeight: 1.4 }}>
-                  <span style={{ fontFamily: MONO, fontSize: 11.5, color: C.faint, marginRight: 7 }}>
+                <div key={s.d} style={{ fontSize: fs(12.5), color: C.textSoft, lineHeight: 1.4 }}>
+                  <span style={{ fontFamily: MONO, fontSize: fs(11.5), color: C.faint, marginRight: 7 }}>
                     {fmtD(s.d, now)}
                   </span>
                   {s.why || 'без причины'}
                 </div>
               ))}
               {habit.slips.length > recent.length && (
-                <div style={{ fontSize: 11.5, color: C.faint }}>…и ещё {habit.slips.length - recent.length}</div>
+                <div style={{ fontSize: fs(11.5), color: C.faint }}>…и ещё {habit.slips.length - recent.length}</div>
               )}
             </div>
           )}
@@ -135,7 +136,7 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
 
       {confirming ? (
         <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.45 }}>
+          <div style={{ fontSize: fs(13), color: C.textSoft, lineHeight: 1.45 }}>
             Серия {days} {plural(days, 'день', 'дня', 'дней')} обнулится
             {month > 0 ? ` — это будет ${month + 1}-й срыв за месяц` : ''}.
           </div>
@@ -146,7 +147,7 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
             maxLength={MAX_SLIP_WHY}
             placeholder="почему? — гости, устал, стресс…"
             autoFocus
-            style={{ ...input, marginTop: 8, fontSize: 13.5 }}
+            style={{ ...input, marginTop: 8, fontSize: fs(13.5) }}
           />
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 8, flexWrap: 'wrap' }}>
             <button style={btnDeleteConfirm} onClick={confirmBreak}>
@@ -164,10 +165,10 @@ export function QuitHabitCard({ habit, days, best, confirming, onAsk, onCancel, 
           style={{
             marginTop: 12,
             fontFamily: 'inherit',
-            fontSize: 12.5,
+            fontSize: fs(12.5),
             color: C.danger,
             background: 'none',
-            border: '1px solid rgba(248,113,113,.28)',
+            border: '1px solid color-mix(in srgb, var(--danger) 28%, transparent)',
             borderRadius: 8,
             padding: '5px 14px',
             cursor: 'pointer',

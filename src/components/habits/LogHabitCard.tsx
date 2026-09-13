@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { avgLog, fmtClockMin, parseClock, recentLogs } from '../../logic/habits'
 import { localDateKey } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
-import { btnGhostSm, C, input, MONO, plainCard } from '../../theme'
+import { fs, btnGhostSm, C, input, MONO, plainCard } from '../../theme'
 import { RichText } from '../RichText'
 import { LinkPosition } from './LinkPosition'
 import type { Habit } from '../../types'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   habit: Habit
@@ -52,24 +53,24 @@ export function LogHabitCard({ habit, onLog, onEdit, onUpdateNote }: Props) {
           top: 10,
           right: 10,
           fontFamily: 'inherit',
-          fontSize: 12,
+          fontSize: fs(12),
           color: C.muted,
           background: 'none',
-          border: '1px solid rgba(148,163,184,.3)',
+          border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
           borderRadius: 7,
           padding: '3px 8px',
           cursor: 'pointer',
         }}
       >
-        ✎
+        <Icon name="pencil" size={14} fluid />
       </button>
 
-      <div style={{ fontSize: 14.5, fontWeight: 600, color: '#e9f1ff', overflowWrap: 'anywhere', paddingRight: 30 }}>
+      <div style={{ fontSize: fs(14.5), fontWeight: 600, color: 'var(--text-bright)', overflowWrap: 'anywhere', paddingRight: 30 }}>
         {habit.name}
       </div>
 
       {habit.note && (
-        <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+        <div style={{ fontSize: fs(12.5), color: C.muted, marginTop: 6, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
           <RichText text={habit.note} color={c} />
           <LinkPosition habit={habit} onUpdateNote={onUpdateNote} />
         </div>
@@ -77,15 +78,15 @@ export function LogHabitCard({ habit, onLog, onEdit, onUpdateNote }: Props) {
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 8, flexWrap: 'wrap' }}>
         <div>
-          <span style={{ fontFamily: MONO, fontSize: 30, fontWeight: 600, color: c, textShadow: `0 0 16px ${c}55` }}>
+          <span style={{ fontFamily: MONO, fontSize: fs(30), fontWeight: 600, color: c, textShadow: `0 0 16px ${c}55` }}>
             {today !== undefined ? fmtClockMin(today) : '—:—'}
           </span>
-          <span style={{ fontSize: 11.5, letterSpacing: '1.5px', color: C.dim, textTransform: 'uppercase', marginLeft: 8 }}>
+          <span style={{ fontSize: fs(11.5), letterSpacing: '1.5px', color: C.dim, textTransform: 'uppercase', marginLeft: 8 }}>
             сегодня
           </span>
         </div>
         {avg !== null && (
-          <div style={{ fontSize: 12.5, color: C.muted }}>
+          <div style={{ fontSize: fs(12.5), color: C.muted }}>
             в среднем за неделю — <span style={{ fontFamily: MONO, color: C.textSoft }}>{fmtClockMin(avg)}</span>
           </div>
         )}
@@ -98,10 +99,10 @@ export function LogHabitCard({ habit, onLog, onEdit, onUpdateNote }: Props) {
             key={i}
             style={{
               fontFamily: MONO,
-              fontSize: 11,
+              fontSize: fs(11),
               color: v === null ? C.faint : C.textSoft,
-              background: v === null ? 'rgba(148,163,184,.06)' : `${c}14`,
-              border: `1px solid ${v === null ? 'rgba(148,163,184,.14)' : c + '33'}`,
+              background: v === null ? 'color-mix(in srgb, var(--muted) 6%, transparent)' : `${c}14`,
+              border: `1px solid ${v === null ? 'color-mix(in srgb, var(--muted) 14%, transparent)' : c + '33'}`,
               borderRadius: 6,
               padding: '3px 7px',
             }}
@@ -123,12 +124,12 @@ export function LogHabitCard({ habit, onLog, onEdit, onUpdateNote }: Props) {
           }}
           inputMode="numeric"
           placeholder="0:40"
-          style={{ ...input, marginTop: 0, width: 90, flex: 'none', fontFamily: MONO, ...(error ? { borderColor: 'rgba(248,113,113,.6)' } : null) }}
+          style={{ ...input, marginTop: 0, width: 90, flex: 'none', fontFamily: MONO, ...(error ? { borderColor: 'color-mix(in srgb, var(--danger) 60%, transparent)' } : null) }}
         />
         <button className="h-ghost-bright" style={btnGhostSm} onClick={save}>
           {today !== undefined ? 'Исправить' : 'Записать'}
         </button>
-        {error && <span style={{ fontSize: 12, color: C.dangerText }}>время в формате чч:мм</span>}
+        {error && <span style={{ fontSize: fs(12), color: C.dangerText }}>время в формате чч:мм</span>}
       </div>
     </div>
   )

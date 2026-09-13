@@ -1,4 +1,6 @@
 import type { Sector } from '../../types'
+import { fs } from '../../theme'
+import { Icon } from '../shell/Icon'
 
 interface Props {
   sector: Sector
@@ -27,7 +29,7 @@ export function StepsList({ sector, onToggle }: Props) {
               width: 19,
               height: 19,
               borderRadius: 5,
-              border: `1.5px solid ${t.done ? sector.color : 'rgba(148,163,184,.4)'}`,
+              border: `1.5px solid ${t.done ? sector.color : 'color-mix(in srgb, var(--muted) 40%, transparent)'}`,
               background: t.done ? sector.color : 'transparent',
               boxShadow: t.done ? `0 0 10px ${sector.color}77` : 'none',
               display: 'flex',
@@ -37,18 +39,18 @@ export function StepsList({ sector, onToggle }: Props) {
               marginTop: 1,
             }}
           >
-            <span style={{ color: '#061018', fontWeight: 700, fontSize: 13, lineHeight: 1 }}>
-              {t.done ? '✓' : ''}
+            <span style={{ color: '#061018', fontWeight: 700, fontSize: fs(13), lineHeight: 1 }}>
+              {t.done ? <Icon name="check" size={13} stroke={3} /> : null}
             </span>
           </span>
           <span
             style={{
               flex: 1,
-              fontSize: 14.5,
+              fontSize: fs(14.5),
               lineHeight: 1.35,
               ...(t.done
-                ? { textDecoration: 'line-through', color: 'rgba(148,163,184,.55)' }
-                : { color: '#dbe4f5' }),
+                ? { textDecoration: 'line-through', color: 'color-mix(in srgb, var(--muted) 55%, transparent)' }
+                : { color: 'var(--text)' }),
             }}
           >
             {t.text}

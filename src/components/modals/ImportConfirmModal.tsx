@@ -1,5 +1,5 @@
 import { Modal } from './Modal'
-import { btnAccent, btnGhost, C } from '../../theme'
+import { fs, btnAccent, btnGhost, C } from '../../theme'
 import { plural } from '../../logic/time'
 import type { Doc } from '../../types'
 
@@ -35,13 +35,13 @@ export function ImportConfirmModal({ doc, onCancel, onConfirm }: Props) {
         </div>
       }
     >
-      <div style={{ marginTop: 12, fontSize: 14.5, color: C.textSoft, lineHeight: 1.5 }}>
+      <div style={{ marginTop: 12, fontSize: fs(14.5), color: C.textSoft, lineHeight: 1.5 }}>
         Из файла приедет: на колесе — {sectors}, {entries}{' '}
         {plural(entries, 'запись', 'записи', 'записей')} времени, {acts}{' '}
         {plural(acts, 'кнопка', 'кнопки', 'кнопок')}
         {archive > 0 && `, ${archive} в архиве`}.
       </div>
-      <div style={{ marginTop: 10, fontSize: 13, color: C.faint, lineHeight: 1.5 }}>
+      <div style={{ marginTop: 10, fontSize: fs(13), color: C.faint, lineHeight: 1.5 }}>
         Текущие данные будут заменены. Их копия сохранится в браузере под отдельным ключом — на
         случай, если импорт окажется ошибкой.
       </div>

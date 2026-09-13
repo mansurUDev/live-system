@@ -7,8 +7,9 @@ import {
   setVideoPosition,
   updateNoteLink,
 } from '../../logic/videoPosition'
-import { C, MONO } from '../../theme'
+import { fs, C, MONO } from '../../theme'
 import type { Habit } from '../../types'
+import { Icon } from '../shell/Icon'
 
 /**
  * Позиция в видео у первой youtube-ссылки заметки: на какой минуте остановился
@@ -47,7 +48,7 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
     <span
       style={{
         fontFamily: MONO,
-        fontSize: 11.5,
+        fontSize: fs(11.5),
         color: C.textSoft,
         background: `${habit.color}12`,
         border: `1px solid ${habit.color}30`,
@@ -68,16 +69,16 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
           onClick={openEdit}
           style={{
             fontFamily: 'inherit',
-            fontSize: 11.5,
+            fontSize: fs(11.5),
             color: C.faint,
             background: 'none',
-            border: '1px dashed rgba(148,163,184,.3)',
+            border: '1px dashed color-mix(in srgb, var(--muted) 30%, transparent)',
             borderRadius: 6,
             padding: '2px 8px',
             cursor: 'pointer',
           }}
         >
-          {pos.seconds !== null || pos.index !== null ? '✎ позиция' : '⏱ где остановился'}
+          {pos.seconds !== null || pos.index !== null ? <><Icon name="pencil" size={12} fluid /> позиция</> : <><Icon name="timer" size={12} fluid /> где остановился</>}
         </button>
       </div>
     )
@@ -85,10 +86,10 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
 
   const smallInput = {
     fontFamily: MONO,
-    fontSize: 12.5,
+    fontSize: fs(12.5),
     color: C.text,
     background: 'rgba(8,13,26,.6)',
-    border: '1px solid rgba(148,163,184,.3)',
+    border: '1px solid color-mix(in srgb, var(--muted) 30%, transparent)',
     borderRadius: 7,
     padding: '4px 8px',
     width: 64,
@@ -98,7 +99,7 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
       {withPlaylist && (
         <>
-          <span style={{ fontSize: 11.5, color: C.faint }}>урок №</span>
+          <span style={{ fontSize: fs(11.5), color: C.faint }}>урок №</span>
           <input
             value={idxText}
             onChange={(e) => setIdxText(e.target.value)}
@@ -109,7 +110,7 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
           />
         </>
       )}
-      <span style={{ fontSize: 11.5, color: C.faint }}>минута</span>
+      <span style={{ fontSize: fs(11.5), color: C.faint }}>минута</span>
       <input
         value={minText}
         onChange={(e) => setMinText(e.target.value)}
@@ -125,10 +126,10 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
         onClick={save}
         style={{
           fontFamily: 'inherit',
-          fontSize: 11.5,
-          color: '#8ff4ff',
-          background: 'rgba(34,211,238,.1)',
-          border: '1px solid rgba(94,234,255,.4)',
+          fontSize: fs(11.5),
+          color: 'var(--accent-bright)',
+          background: 'color-mix(in srgb, var(--accent) 10%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--accent-bright) 40%, transparent)',
           borderRadius: 6,
           padding: '3px 10px',
           cursor: 'pointer',
@@ -140,7 +141,7 @@ export function LinkPosition({ habit, onUpdateNote }: { habit: Habit; onUpdateNo
         onClick={() => setEditing(false)}
         style={{
           fontFamily: 'inherit',
-          fontSize: 11.5,
+          fontSize: fs(11.5),
           color: C.muted,
           background: 'none',
           border: 'none',
