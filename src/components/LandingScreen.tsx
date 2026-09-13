@@ -4,6 +4,7 @@ import { makeSector } from '../logic/defaults'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { btnAccent, C, MONO } from '../theme'
 import { askInstallHelp } from './InstallPrompt'
+import { askDevices } from '../devices'
 import { WheelSvg } from './wheel/WheelSvg'
 
 const MODULES: { name: string; color: string; text: string }[] = [
@@ -192,6 +193,24 @@ export function LandingScreen({ onEnter }: { onEnter: () => void }) {
           >
             Войти
           </button>
+          <div>
+            <button
+              onClick={askDevices}
+              style={{
+                marginTop: 16,
+                background: 'none',
+                border: 'none',
+                padding: 6,
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                color: C.muted,
+                textDecoration: 'underline dotted',
+              }}
+            >
+              Устройства разработки
+            </button>
+          </div>
         </div>
       </div>
     </div>

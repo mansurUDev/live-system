@@ -4,6 +4,7 @@ import { CURRENCIES, PREMIUM_STYLES } from '../../constants'
 import { useData } from '../../state/DataProvider'
 import { A } from '../../state/actions'
 import { btnGhost, C, chipBtn, fieldLabel } from '../../theme'
+import { askDevices } from '../../devices'
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useData()
@@ -102,6 +103,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         Суммы «на руках», планка дохода и запас хранятся прямо в валюте отображения и при её
         смене не пересчитываются — поправь их вручную. Денежные цели на колесе тоже живут
         каждая в своей валюте и курсов не касаются.
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <div style={fieldLabel}>О приложении</div>
+        <button
+          className="h-ghost"
+          style={{ ...btnGhost, marginTop: 8 }}
+          onClick={() => {
+            onClose()
+            askDevices()
+          }}
+        >
+          Устройства разработки
+        </button>
       </div>
     </Modal>
   )
