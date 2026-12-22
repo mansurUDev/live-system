@@ -6,6 +6,8 @@
  * оригинала — небольшой плюс к приватности без отдельного кода.
  */
 
+import { imageDownloadUrl, imageFileName } from '../logic/imageSave'
+
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 
 export interface CompressedImage {
@@ -126,4 +128,62 @@ export async function deleteImage(code: string, url: string): Promise<void> {
   } catch {
     // сеть недоступна — не блокируем действие пользователя ради уборки файла
   }
+}
+
+/** Фото как файл: нужен и для «Поделиться» на телефоне, и для скачивания на компьютере */
+export async function fetchImageFile(url: string): Promise<File | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const blob = await res.blob()
+    return new File([blob], imageFileName(url), { type: blob.type || 'image/jpeg' })
+  } catch {
+    // сеть или CORS — вызывающий откроет запасной адрес
+    return null
+  }
+}
+
+export type DeliverResult = 'shared' | 'downloaded' | 'cancelled' | 'needs-tap'
+
+function prefersShare(file: File): boolean {
+  // на телефоне «скачать» значит положить в галерею — это умеет системное «Поделиться»;
+  // на компьютере оно только мешало бы обычному скачиванию в папку
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  return touch && typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [file] })
+}
+
+/**
+ * Отдать уже загруженное фото человеку.
+ *
+ * 'needs-tap' — системное окно не открылось, потому что между нажатием и
+ * вызовом прошла загрузка файла: Safari открывает «Поделиться» только прямо из
+ * нажатия. Файл уже готов, второе нажатие откроет окно сразу.
+ */
+export async function deliverImageFile(file: File): Promise<DeliverResult> {
+  if (prefersShare(file)) {
+    try {
+      await navigator.share({ files: [file] })
+      return 'shared'
+    } catch (e) {
+      const name = e instanceof Error ? e.name : ''
+      if (name === 'AbortError') return 'cancelled'
+      if (name === 'NotAllowedError') return 'needs-tap'
+      // остальное — «Поделиться» не справилось, скачиваем обычным путём
+    }
+  }
+  const href = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = href
+  a.download = file.name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  // ссылку отзываем не сразу: браузер читает её уже после клика
+  window.setTimeout(() => URL.revokeObjectURL(href), 30_000)
+  return 'downloaded'
+}
+
+/** Файл получить не удалось — пусть браузер заберёт его сам по прямому адресу */
+export function openImageDownload(url: string): void {
+  window.open(imageDownloadUrl(url), '_blank', 'noopener')
 }

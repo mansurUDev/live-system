@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { popoverPos } from '../logic/popover'
-import { fs, C } from '../theme'
+import { fs, C, popoverPanel } from '../theme'
 import type { IconName } from '../nav'
 import { Icon } from './shell/Icon'
 
@@ -73,6 +73,7 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
 
   return createPortal(
     <div
+      data-overlay
       // 84 — этаж BackdateMenu: над модалками (80), под тостами и призраком drag
       style={{ position: 'fixed', inset: 0, zIndex: 84 }}
       onClick={(e) => {
@@ -91,7 +92,9 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
       <div
         ref={panel}
         onClick={(e) => e.stopPropagation()}
-        style={{
+        // фон — лист темы с его размытием: у стеклянных тем обычная поверхность
+        // полупрозрачна, и пункты меню смешивались с текстом под ним
+        style={popoverPanel({
           position: 'fixed',
           left: x,
           top: y,
@@ -99,12 +102,8 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
           minWidth: 200,
           maxWidth: 280,
           padding: 6,
-          borderRadius: 13,
-          background: 'var(--surface)',
-          border: '1px solid color-mix(in srgb, var(--muted) 25%, transparent)',
-          boxShadow: '0 18px 50px rgba(0,0,0,.55), 0 0 24px color-mix(in srgb, var(--accent) 7%, transparent)',
           animation: 'lpIn .15s ease',
-        }}
+        })}
       >
         {items.map((item, i) =>
           item === 'sep' ? (

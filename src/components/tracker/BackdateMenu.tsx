@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { BACKDATE_OFFSETS } from '../../constants'
 import { hhmm } from '../../logic/time'
-import { fs, C, chipDot } from '../../theme'
+import { fs, C, chipDot, popoverPanel } from '../../theme'
 
 export interface BackdateTarget {
   id: string
@@ -44,20 +44,16 @@ export function BackdateMenu({ target, onPick, onClose }: Props) {
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 84 }} />
       <div
-        style={{
+        style={popoverPanel({
           position: 'fixed',
           left,
           top,
           width: MENU_W,
           zIndex: 85,
-          background: 'var(--surface)',
           border: `1px solid ${target.color}55`,
-          borderRadius: 14,
-          boxShadow: `0 14px 44px rgba(0,0,0,.6), 0 0 18px ${target.color}33`,
           padding: 8,
           animation: 'lpIn .15s ease',
-          boxSizing: 'border-box',
-        }}
+        })}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px 6px' }}>
           <span style={chipDot(target.color)} />

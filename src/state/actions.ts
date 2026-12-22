@@ -175,6 +175,8 @@ export const A = {
     scope,
     now: Date.now(),
   }),
+  remapIdeaCategories: (map: Readonly<Record<string, string>>): Action => ({ type: 'remapIdeaCategories', map, now: Date.now() }),
+
   newIdea: (title: string, category: string, text: string, links: IdeaLink[], images: string[]): Idea => ({
     id: uid('i'),
     title,

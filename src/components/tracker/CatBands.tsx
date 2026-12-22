@@ -33,7 +33,7 @@ function Header({ band, sticky }: { band: Band; sticky: boolean }) {
           position: 'sticky',
           top: 0,
           zIndex: 2,
-          background: 'rgba(7,11,20,.94)',
+          background: 'color-mix(in srgb, var(--bg) 94%, transparent)',
           padding: '8px 2px',
           margin: '0 -2px 4px',
         }

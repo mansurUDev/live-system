@@ -68,7 +68,8 @@ export function HotDock({
         paddingBottom: DOCK.padBottom,
         paddingLeft: 10,
         paddingRight: 10,
-        background: 'linear-gradient(180deg, rgba(7,11,20,0), rgba(7,11,20,.9) 30%, rgba(7,11,20,.97))',
+        // фон темы, а не зашитый тёмный: на светлых темах док был чёрной полосой
+        background: 'linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 90%, transparent) 30%, color-mix(in srgb, var(--bg) 97%, transparent))',
         borderTop: '1px solid color-mix(in srgb, var(--muted) 10%, transparent)',
       }}
     >

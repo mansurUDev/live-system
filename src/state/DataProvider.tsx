@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useReducer, useRef } from 'react'
+import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { normalize } from '../logic/normalize'
 import { localDateKey } from '../logic/time'
 import { useAuth } from './AuthProvider'
 import { initialState, reducer, type Action, type AppState } from './reducer'
 import { docKey, loadDoc, saveDoc, storageAvailable } from './storage'
+import { saveStateOf, type SaveState } from './syncReconcile'
 import { useCloudSync, type SyncState } from './useCloudSync'
 import { useToast } from './ToastProvider'
 
@@ -13,6 +14,10 @@ interface DataContextValue {
   dispatch: (action: Action) => void
   /** состояние облачной синхронизации; 'off' — работаем только локально */
   sync: SyncState
+  /** где лежит текущий документ: по нему кнопки показывают «сохранено» не раньше, чем это правда */
+  saveState: SaveState
+  /** следующую правку отправить в облако сразу — для явного «Сохранить» */
+  flush: () => void
 }
 
 const DataContext = createContext<DataContextValue | null>(null)
@@ -51,11 +56,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // на диске лежит дослияние, двигать точку согласования нельзя — иначе на
   // следующей загрузке старое тело уедет поверх чужих правок.
   const savedOk = useRef(true)
+  // то же самое состоянием — для отметки «сохранено»; ref нужен синхронизации,
+  // которая читает его внутри эффектов, не дожидаясь рендера
+  const [localOk, setLocalOk] = useState(true)
 
   useEffect(() => {
     const { result, json } = saveDoc(code, state.doc)
     lastWritten.current = json
     savedOk.current = result === 'ok'
+    setLocalOk(result === 'ok')
     if (result === 'ok' || warned.current) return
     warned.current = true
     toast(
@@ -87,9 +96,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage)
   }, [code])
 
-  const sync = useCloudSync(code, state.doc, dispatch, toast, savedOk)
+  const { status: sync, syncedDoc, hurry } = useCloudSync(code, state.doc, dispatch, toast, savedOk)
+  const saveState = saveStateOf(sync, syncedDoc === state.doc, localOk)
 
-  return <DataContext.Provider value={{ state, dispatch, sync }}>{children}</DataContext.Provider>
+  return (
+    <DataContext.Provider value={{ state, dispatch, sync, saveState, flush: hurry }}>{children}</DataContext.Provider>
+  )
 }
 
 export function useData(): DataContextValue {

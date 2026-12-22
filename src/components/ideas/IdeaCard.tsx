@@ -11,8 +11,6 @@ interface Props {
   onTogglePin: () => void
   onToggleCheck: (checkId: string) => void
   onEdit: () => void
-  onToBook: () => void
-  onToExpense: () => void
   onAskDelete: () => void
   onCancelDelete: () => void
   onDelete: () => void
@@ -36,8 +34,6 @@ export function IdeaCard({
   onTogglePin,
   onToggleCheck,
   onEdit,
-  onToBook,
-  onToExpense,
   onAskDelete,
   onCancelDelete,
   onDelete,
@@ -243,6 +239,8 @@ export function IdeaCard({
               {idea.images.map((url, i) => (
                 <button
                   key={url}
+                  // своё фото: правая кнопка и долгое нажатие дают «Сохранить изображение»
+                  data-native-menu
                   onClick={() => setLightboxIndex(i)}
                   aria-label="Открыть фото"
                   style={{
@@ -287,14 +285,6 @@ export function IdeaCard({
       <div style={{ display: 'flex', gap: 9, marginTop: 11, alignItems: 'center', flexWrap: 'wrap' }}>
         <button className="h-edit" onClick={onEdit} aria-label="Изменить идею" style={btnEdit}>
           <Icon name="pencil" size={15} fluid />
-        </button>
-        {/* книга — не идея: у неё есть позиция и срок, им место во вкладке «Книги» */}
-        <button className="h-ghost-bright" style={btnCancelSm} onClick={onToBook}>
-          В книги
-        </button>
-        {/* покупка — не идея: у неё есть цена и срок, им место в «Финансах» */}
-        <button className="h-ghost-bright" style={btnCancelSm} onClick={onToExpense}>
-          В расходы
         </button>
         <div style={{ flex: 1 }} />
         {confirmingDelete ? (

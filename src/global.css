@@ -134,8 +134,15 @@ button {
     opacity: 1;
   }
 }
+/*
+ * Режим заполнения — backwards, а не both: после конца анимации на элементе не
+ * должно оставаться transform. Оставшийся transform (даже нулевой) делает
+ * элемент точкой отсчёта для всех position: fixed внутри — модалки, док
+ * трекера и перетаскиваемая карточка привязывались к экрану, а не к окну, и
+ * уезжали при прокрутке.
+ */
 .rise {
-  animation: rise 0.55s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) both;
+  animation: rise 0.55s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) backwards;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 /* смена экрана: новый приходит снизу и проявляется */
@@ -150,7 +157,7 @@ button {
   }
 }
 .screen-in {
-  animation: screenIn 0.38s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) both;
+  animation: screenIn 0.38s var(--ease, cubic-bezier(0.2, 0.8, 0.3, 1)) backwards;
 }
 @keyframes fadeSwap {
   0% {
@@ -297,6 +304,11 @@ button {
   transform-origin: 50% 90%;
 }
 /* мигание живой точки (облако сохраняет, таймер идёт) */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes blink {
   0%,
   100% {
@@ -432,6 +444,10 @@ button {
 }
 .ctx-target {
   -webkit-touch-callout: none;
+}
+/* своё фото: долгое нажатие и правая кнопка отдают родное меню — «Сохранить изображение» */
+.ctx-target [data-native-menu] {
+  -webkit-touch-callout: default;
 }
 /* выделение глушится только на таче: там оно спорит с долгим нажатием, а
    мышью текст карточек по-прежнему выделяется и копируется */

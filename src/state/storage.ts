@@ -138,7 +138,7 @@ export function clearCode(): void {
 }
 
 const TABS: Tab[] = [
-  'home', 'path', 'english', 'library', 'tools',
+  'home', 'path', 'english', 'library', 'tools', 'looks',
   'brief', 'wheel', 'track', 'habits', 'fin', 'books', 'lib', 'watch', 'an', 'arch', 'ideas',
 ]
 

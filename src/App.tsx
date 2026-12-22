@@ -29,6 +29,7 @@ import { PathTab } from './components/path/PathTab'
 import { EnglishTab } from './components/english/EnglishTab'
 import { LibraryScreen } from './components/library/LibraryScreen'
 import { ToolsTab } from './components/tools/ToolsTab'
+import { LooksTab } from './components/tools/LooksTab'
 import { ResetScreen } from './components/reset/ResetScreen'
 import { ChangeCodeModal } from './components/modals/ChangeCodeModal'
 import { SettingsModal } from './components/modals/SettingsModal'
@@ -172,6 +173,7 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
               {tab === 'fin' && <FinanceTab focus={focusFor('fin')} />}
               {tab === 'an' && <AnalyticsTab />}
               {tab === 'arch' && <ArchiveTab />}
+              {tab === 'looks' && <LooksTab />}
             </>
           )}
         </div>

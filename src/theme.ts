@@ -381,14 +381,28 @@ export const modalOverlay: CSSProperties = {
   position: 'fixed',
   inset: 0,
   zIndex: 80,
-  background: 'var(--scrim)',
-  backdropFilter: 'blur(6px)',
-  WebkitBackdropFilter: 'blur(6px)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   padding: 18,
+  boxSizing: 'border-box',
+  // прокрутка внутри окна не должна докручивать страницу под ним
+  overscrollBehavior: 'contain',
   animation: 'fadeSwap .18s ease',
+}
+
+/**
+ * Затемнение под модалкой — сосед карточки, а не её родитель: размытие фона у
+ * родителя отрезало бы карточке страницу, и её собственное стекло
+ * (--sheet-blur) размывало бы одну заливку. У стеклянных тем окно из-за этого
+ * просвечивало насквозь.
+ */
+export const modalScrim: CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  background: 'var(--scrim)',
+  backdropFilter: 'blur(6px)',
+  WebkitBackdropFilter: 'blur(6px)',
 }
 
 /** Карточка модального окна */
@@ -404,8 +418,25 @@ export function modalCard(width: number): CSSProperties {
     width: `min(${w(width)}, 100%)`,
     maxHeight: '88vh',
     overflow: 'auto',
+    overscrollBehavior: 'contain',
     boxSizing: 'border-box',
+    // над затемнением: оно соседний слой с position: fixed
+    position: 'relative',
     animation: 'popIn .3s var(--spring)',
+  }
+}
+
+/** Всплывающая панель у точки нажатия: контекстное меню, выбор времени */
+export function popoverPanel(extra?: CSSProperties): CSSProperties {
+  return {
+    background: 'var(--sheet-bg)',
+    border: 'var(--sheet-border)',
+    boxShadow: 'var(--sheet-shadow)',
+    backdropFilter: 'var(--sheet-blur)',
+    WebkitBackdropFilter: 'var(--sheet-blur)',
+    borderRadius: 'min(var(--r-sheet), 16px)',
+    boxSizing: 'border-box',
+    ...extra,
   }
 }
 

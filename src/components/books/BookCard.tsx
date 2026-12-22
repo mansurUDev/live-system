@@ -3,7 +3,6 @@ import { bookProgress, fmtAudio, parseAudio, readingPlan } from '../../logic/lib
 import { fmtD, plural, untilLabel } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
 import { fs,
-  btnAccent,
   btnCancelSm,
   btnDeleteLink,
   btnDeleteConfirm,
@@ -18,6 +17,7 @@ import { fs,
 import { DualProgress, NotesBlock } from '../library/LibraryParts'
 import type { Book } from '../../types'
 import { Icon } from '../shell/Icon'
+import { SaveButton } from '../SaveButton'
 
 interface Props {
   book: Book
@@ -195,9 +195,7 @@ export function BookCard({ book, open, onToggle, onSave, onNote, onEdit, onCopyL
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={savePosition}>
-              Сохранить позицию
-            </button>
+            <SaveButton label="Сохранить позицию" onSave={savePosition} />
             <button className="h-ghost-bright" style={btnCancelSm} onClick={onFinish}>
               Дочитал
             </button>

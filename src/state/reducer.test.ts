@@ -653,6 +653,60 @@ describe('идеи', () => {
   })
 })
 
+describe('категории идей — переименовать, слить, удалить', () => {
+  const three = () =>
+    stateWith({
+      ideas: [
+        idea({ id: 'i1', category: 'Ардуино' }),
+        idea({ id: 'i2', category: 'Покупки' }),
+        idea({ id: 'i3', category: 'Ардуино' }),
+        idea({ id: 'i4', category: 'Разное' }),
+      ],
+    })
+  const cats = (s: AppState) => s.doc.ideas.map((i) => i.category)
+
+  it('новое название получают все идеи категории, остальные не тронуты', () => {
+    const s = run(three(), A.remapIdeaCategories({ Ардуино: 'Электроника' }))
+    expect(cats(s)).toEqual(['Электроника', 'Покупки', 'Электроника', 'Разное'])
+  })
+
+  it('совпавшее название — слияние', () => {
+    const s = run(three(), A.remapIdeaCategories({ Покупки: 'Ардуино' }))
+    expect(cats(s)).toEqual(['Ардуино', 'Ардуино', 'Ардуино', 'Разное'])
+  })
+
+  it('обмен названиями применяется разом, а не сливает обе категории в одну', () => {
+    const s = run(three(), A.remapIdeaCategories({ Ардуино: 'Покупки', Покупки: 'Ардуино' }))
+    expect(cats(s)).toEqual(['Покупки', 'Ардуино', 'Покупки', 'Разное'])
+  })
+
+  it('пустое название — идеи уезжают в запасную категорию', () => {
+    const s = run(three(), A.remapIdeaCategories({ Покупки: '  ' }))
+    expect(cats(s)).toEqual(['Ардуино', 'Разное', 'Ардуино', 'Разное'])
+  })
+
+  it('длинное название режется по пределу, как в форме идеи', () => {
+    const s = run(three(), A.remapIdeaCategories({ Покупки: 'x'.repeat(60) }))
+    expect(s.doc.ideas[1]!.category).toHaveLength(24)
+  })
+
+  it('нечего менять — документ тот же объект, в облако ничего не уезжает', () => {
+    const before = three()
+    expect(run(before, A.remapIdeaCategories({ Кулинария: 'Еда' })).doc.ideas).toBe(before.doc.ideas)
+    expect(run(before, A.remapIdeaCategories({ Ардуино: 'Ардуино' })).doc.ideas).toBe(before.doc.ideas)
+  })
+
+  it('остальные поля идеи и порядок списка сохраняются, результат валиден', () => {
+    const start = stateWith({
+      ideas: [idea({ id: 'i1', category: 'Ардуино', pinned: true, text: 'заметка', done: true }), idea({ id: 'i2', category: 'Разное' })],
+    })
+    const s = run(start, A.remapIdeaCategories({ Ардуино: 'Электроника' }))
+    expect(s.doc.ideas[0]).toEqual({ ...start.doc.ideas[0]!, category: 'Электроника' })
+    expect(s.doc.ideas.map((i) => i.id)).toEqual(['i1', 'i2'])
+    expect(normalize(s.doc, NOW).ideas).toEqual(s.doc.ideas)
+  })
+})
+
 describe('снимок дня', () => {
   it('обновляется после любого действия', () => {
     const s = run(stateWith({ sectors: [goalAt(0, 100)] }), {

@@ -7,6 +7,8 @@ import {
   MAX_ENTRIES,
   MAX_HABITS,
   MAX_HISTORY,
+  IDEA_CATEGORY_FALLBACK,
+  MAX_IDEA_CATEGORY,
   MAX_IDEAS,
   MAX_LEVEL_CHECKS,
   MAX_LIB_DONE,
@@ -142,6 +144,8 @@ export type Action =
   /** приоритет идей задаёт человек: звезда наверх и перетаскивание */
   | { type: 'toggleIdeaPin'; id: string; now: number }
   | { type: 'moveIdea'; id: string; index: number; scope: readonly string[]; now: number }
+  /** прежнее название категории → новое; все пары применяются разом */
+  | { type: 'remapIdeaCategories'; map: Readonly<Record<string, string>>; now: number }
   // финансы
   | { type: 'patchFinance'; patch: Partial<Finance>; now: number }
   | { type: 'rollFinanceMonth'; now: number }
@@ -527,6 +531,22 @@ function coreReducer(doc: Doc, action: Action): Doc {
 
     case 'deleteIdea':
       return { ...doc, ideas: doc.ideas.filter((i) => i.id !== action.id) }
+
+    case 'remapIdeaCategories': {
+      // Пары применяются к исходным названиям разом, а не по очереди: иначе обмен
+      // «А → Б, Б → А» слил бы обе категории в одну. Пустое новое название —
+      // «без категории», то есть запасная «Разное».
+      const target = (from: string): string | null => {
+        if (!Object.hasOwn(action.map, from)) return null
+        const to = (action.map[from] ?? '').trim().slice(0, MAX_IDEA_CATEGORY) || IDEA_CATEGORY_FALLBACK
+        return to === from ? null : to
+      }
+      if (!doc.ideas.some((i) => target(i.category) !== null)) return doc
+      return { ...doc, ideas: doc.ideas.map((i) => {
+        const to = target(i.category)
+        return to === null ? i : { ...i, category: to }
+      }) }
+    }
 
     case 'patchFinance':
       return { ...doc, fin: { ...doc.fin, ...action.patch } }

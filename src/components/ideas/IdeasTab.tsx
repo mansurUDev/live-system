@@ -1,25 +1,29 @@
 import { useMemo, useRef, useState } from 'react'
-import { MAX_BOOKS, MAX_EXPENSE_NAME, MAX_IDEAS, MAX_NOTE_TEXT, MAX_ONETIME, PAL } from '../../constants'
+import { IDEA_CATEGORY_FALLBACK, MAX_EXPENSE_NAME, MAX_IDEAS, MAX_ONETIME } from '../../constants'
 import { useAuth } from '../../state/AuthProvider'
 import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { deleteImage } from '../../state/media'
-import { findDuplicate } from '../../logic/text'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useListDrag } from '../../hooks/useListDrag'
+import { ideaCategories } from '../../logic/ideaCategories'
 import { moveIdeaTo } from '../../logic/ideaOrder'
 import { fs, btnAccent, C, chipBtn, pageStyle, plainCard } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { ExpenseModal } from '../modals/ExpenseModal'
+import { IdeaCategoriesModal } from '../modals/IdeaCategoriesModal'
 import { IdeaModal } from '../modals/IdeaModal'
+import { Icon } from '../shell/Icon'
 import { IdeaCard } from './IdeaCard'
 import type { Idea } from '../../types'
 
 type Editing = { idea: Idea | null } | null
 type ToExpense = { idea: Idea } | null
+/** окно «Категории»: с какой категории открыли и не помечена ли она сразу на удаление */
+type CatForm = { focus?: string; removing?: string } | null
 
 export function IdeasTab() {
   const { state, dispatch } = useData()
@@ -32,10 +36,16 @@ export function IdeasTab() {
   const [editing, setEditing] = useState<Editing>(null)
   const [toExpense, setToExpense] = useState<ToExpense>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [catForm, setCatForm] = useState<CatForm>(null)
   const menu = useContextMenu<Idea>()
+  const catMenu = useContextMenu<string>()
 
-  const categories = [...new Set(ideas.map((i) => i.category))].sort((a, b) => a.localeCompare(b, 'ru'))
-  const visible = filter ? ideas.filter((i) => i.category === filter) : ideas
+  const catStats = useMemo(() => ideaCategories(ideas), [ideas])
+  const categories = catStats.map((c) => c.name)
+  // категорию могли переименовать или опустошить (в том числе с другого
+  // устройства) — фильтр по исчезнувшей показывал бы пустой список без выхода
+  const active = filter !== null && categories.includes(filter) ? filter : null
+  const visible = active ? ideas.filter((i) => i.category === active) : ideas
   const scope = useMemo(() => visible.map((i) => i.id), [visible])
 
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -53,8 +63,8 @@ export function IdeasTab() {
   const shown = useMemo(() => {
     if (!drag) return visible
     const moved = moveIdeaTo(visible, scope, drag.id, drag.index)
-    return filter ? moved.filter((i) => i.category === filter) : moved
-  }, [visible, scope, drag, filter])
+    return active ? moved.filter((i) => i.category === active) : moved
+  }, [visible, scope, drag, active])
 
   const dragged = drag ? ideas.find((i) => i.id === drag.id) : null
 
@@ -67,39 +77,11 @@ export function IdeasTab() {
   }
 
   /**
-   * Идея, записанная про книгу, переезжает во вкладку «Книги»: там позиция,
-   * план по прочтению и заметки. Текст идеи и ссылки не теряются — становятся
-   * первой заметкой книги, а число страниц проставляется потом в самой карточке.
-   */
-  const toBook = (idea: Idea) => {
-    if (state.doc.lib.books.length >= MAX_BOOKS) {
-      toast('Слишком много книг — заверши или убери лишние')
-      return
-    }
-    const dup = findDuplicate(idea.title, state.doc.lib.books.map((b) => b.title))
-    if (dup) {
-      // формы здесь нет, показать нечего — остаётся тост
-      toast(`«${dup}» уже есть в «Книгах» — идея осталась на месте`)
-      return
-    }
-    const { books, courses, videos, shows } = state.doc.lib
-    const usedColors = [...books, ...courses, ...videos, ...shows].map((x) => x.color)
-    const color = PAL.find((c) => !usedColors.includes(c)) ?? PAL[2]!
-    const book = A.newBook(idea.title, '', color, 0, 0)
-    dispatch(A.saveBook(book))
-    const lines = [idea.text.trim(), ...idea.links.map((l) => `${l.label}: ${l.url}`)].filter(Boolean)
-    if (lines.length) dispatch(A.addNote('book', book.id, lines.join('\n').slice(0, MAX_NOTE_TEXT)))
-    idea.images.forEach((url) => void deleteImage(code, url))
-    dispatch(A.deleteIdea(idea.id))
-    toast(`«${idea.title}» — теперь в «Книгах», укажи страницы`)
-  }
-
-  /**
-   * Покупка вроде подарка брату — не идея, ей место в «Финансах» запланированным
-   * расходом. Сумму приложение не выдумывает, её спрашивает та же форма, что и
-   * в самих «Финансах». Идея не удаляется — у расхода нет места под текст,
-   * ссылки и фото, поэтому карточка остаётся, только помечается воплощённой;
-   * отменяется снятием галочки.
+   * Покупку из идеи можно запланировать расходом в «Финансах»: сумму и дату
+   * спрашивает та же форма, что и там. Идея при этом остаётся как была — у
+   * расхода нет места под текст, ссылки и фото, а «воплощена» значит «сделано»,
+   * а не «заложено в бюджет». Действие живёт в меню карточки, а не кнопкой на
+   * каждой: большинству идей оно не нужно.
    */
   const openToExpense = (idea: Idea) => {
     if (state.doc.fin.oneTime.length >= MAX_ONETIME) {
@@ -132,8 +114,7 @@ export function IdeasTab() {
     { icon: 'pencil', label: 'Редактировать', onClick: () => setEditing({ idea }) },
     { icon: 'check', label: idea.done ? 'Вернуть в работу' : 'Воплощена', onClick: () => dispatch(A.saveIdea({ ...idea, done: !idea.done })) },
     'sep',
-    { icon: 'book', label: 'В «Книги»', onClick: () => toBook(idea) },
-    { icon: 'money', label: 'В расходы', onClick: () => openToExpense(idea) },
+    { icon: 'money', label: 'Запланировать расход', onClick: () => openToExpense(idea) },
     'sep',
     { icon: 'trash', label: 'Удалить', danger: true, onClick: () => deleteIdea(idea) },
   ]
@@ -151,16 +132,30 @@ export function IdeasTab() {
         </button>
       </div>
 
-      {categories.length > 1 && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button style={chipBtn(filter === null, 'var(--accent)')} onClick={() => setFilter(null)}>
+      {categories.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button style={chipBtn(active === null, 'var(--accent)')} onClick={() => setFilter(null)}>
             все
           </button>
           {categories.map((c) => (
-            <button key={c} style={chipBtn(filter === c, 'var(--accent)')} onClick={() => setFilter(c)}>
+            <button
+              key={c}
+              className="ctx-target"
+              {...catMenu.bind(c)}
+              style={chipBtn(active === c, 'var(--accent)')}
+              onClick={() => setFilter(c)}
+            >
               {c}
             </button>
           ))}
+          <button
+            style={{ ...chipBtn(false, 'var(--accent)'), padding: '6px 10px', display: 'inline-flex', alignItems: 'center' }}
+            aria-label="Изменить категории"
+            title="Изменить категории"
+            onClick={() => setCatForm({})}
+          >
+            <Icon name="pencil" size={14} fluid />
+          </button>
         </div>
       )}
 
@@ -193,8 +188,6 @@ export function IdeasTab() {
                 )
               }
               onEdit={() => setEditing({ idea })}
-              onToBook={() => toBook(idea)}
-              onToExpense={() => openToExpense(idea)}
               onAskDelete={() => setDeleteId(idea.id)}
               onCancelDelete={() => setDeleteId(null)}
               onDelete={() => deleteIdea(idea)}
@@ -204,7 +197,7 @@ export function IdeasTab() {
         </div>
       ) : (
         <div style={plainCard({ padding: 18, color: C.faint, fontSize: fs(14) })}>
-          {filter ? 'В этой категории пока пусто' : 'Сохрани первую идею — с фото или ссылкой, если есть'}
+          {active ? 'В этой категории пока пусто' : 'Сохрани первую идею — с фото или ссылкой, если есть'}
         </div>
       )}
 
@@ -229,8 +222,6 @@ export function IdeasTab() {
             onTogglePin={() => {}}
             onToggleCheck={() => {}}
             onEdit={() => {}}
-            onToBook={() => {}}
-            onToExpense={() => {}}
             onAskDelete={() => {}}
             onCancelDelete={() => {}}
             onDelete={() => {}}
@@ -246,6 +237,37 @@ export function IdeasTab() {
             <ContextMenu x={menu.state.x} y={menu.state.y} items={menuItems(fresh)} onClose={menu.close} />
           ) : null
         })()}
+
+      {catMenu.state &&
+        (() => {
+          // категорию могли переименовать с другого устройства, пока меню открыто
+          const name = categories.includes(catMenu.state.data) ? catMenu.state.data : null
+          if (!name) return null
+          const items: CtxEntry[] = [
+            { icon: 'pencil', label: 'Переименовать', onClick: () => setCatForm({ focus: name }) },
+            // запасную категорию удалить некуда — её идеи «переехали» бы в неё же
+            ...(name === IDEA_CATEGORY_FALLBACK
+              ? []
+              : ['sep' as const, { icon: 'trash', label: 'Удалить категорию', danger: true, onClick: () => setCatForm({ removing: name }) } satisfies CtxEntry]),
+          ]
+          return <ContextMenu x={catMenu.state.x} y={catMenu.state.y} items={items} onClose={catMenu.close} />
+        })()}
+
+      {catForm && (
+        <IdeaCategoriesModal
+          categories={catStats}
+          focus={catForm.focus}
+          removing={catForm.removing}
+          onCancel={() => setCatForm(null)}
+          onSave={(map) => {
+            dispatch(A.remapIdeaCategories(map))
+            // фильтр держался за старое название — переводим на новое
+            setFilter((f) => (f !== null && map[f] !== undefined ? map[f] : f))
+            setCatForm(null)
+            toast('Категории обновлены')
+          }}
+        />
+      )}
 
       {editing && (
         <IdeaModal
@@ -270,9 +292,8 @@ export function IdeasTab() {
           onCancel={() => setToExpense(null)}
           onSave={(d) => {
             dispatch(A.saveOneTime({ id: A.newExpenseId(), name: d.name, amount: d.amount, currency: d.currency, date: d.date }))
-            dispatch(A.saveIdea({ ...toExpense.idea, done: true }))
             setToExpense(null)
-            toast(`«${toExpense.idea.title}» — расход запланирован`)
+            toast(`Расход «${d.name}» запланирован — он в «Финансах»`)
           }}
         />
       )}

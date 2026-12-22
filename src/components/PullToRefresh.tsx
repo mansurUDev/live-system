@@ -47,6 +47,9 @@ export function PullToRefresh() {
     const atTop = () => (document.scrollingElement?.scrollTop ?? 0) <= 0
 
     const onStart = (e: TouchEvent) => {
+      // жест внутри модалки, меню или просмотра фото — не про обновление страницы:
+      // перезагрузка стёрла бы недописанную форму
+      if (e.target instanceof Element && e.target.closest('[data-overlay]')) return
       if (!atTop() || insideScrolledArea(e.target)) return
       startY.current = e.touches[0]?.clientY ?? null
       lastDy.current = 0

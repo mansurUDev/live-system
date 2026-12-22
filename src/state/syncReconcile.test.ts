@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultDoc } from '../logic/defaults'
 import { normalize } from '../logic/normalize'
-import { planSync, shouldPullOnResume, shouldSkipPush } from './syncReconcile'
+import { planSync, saveStateOf, shouldPullOnResume, shouldSkipPush } from './syncReconcile'
 import type { Doc } from '../types'
 
 const NOW = new Date('2026-03-15T14:00:00').getTime()
@@ -118,5 +118,37 @@ describe('shouldSkipPush — когда совпадение с базой об�
   it('документ отличается от базы — отправляем всегда', () => {
     expect(shouldSkipPush(false, false)).toBe(false)
     expect(shouldSkipPush(false, true)).toBe(false)
+  })
+})
+
+describe('saveStateOf — когда кнопка вправе показать «сохранено»', () => {
+  it('облако подтвердило текущий документ — сохранено', () => {
+    expect(saveStateOf('idle', true, true)).toBe('synced')
+  })
+
+  it('правка сделана, а подтверждения ещё нет — ждём, галочку не ставим', () => {
+    // пауза перед отправкой: статус уже «спокоен», но в облаке прежнее тело
+    expect(saveStateOf('idle', false, true)).toBe('pending')
+    expect(saveStateOf('saving', false, true)).toBe('pending')
+    // подтверждено прежнее тело, новое уже летит
+    expect(saveStateOf('saving', true, true)).toBe('pending')
+  })
+
+  it('облака нет — сохранено только на устройстве', () => {
+    expect(saveStateOf('off', false, true)).toBe('local')
+    expect(saveStateOf('denied', false, true)).toBe('local')
+  })
+
+  it('облако ответило ошибкой — так и говорим, данные остались на устройстве', () => {
+    expect(saveStateOf('error', false, true)).toBe('cloud-error')
+  })
+
+  it('не записалось ни в облако, ни в браузер — не сохранено', () => {
+    expect(saveStateOf('off', false, false)).toBe('failed')
+    expect(saveStateOf('error', false, false)).toBe('failed')
+  })
+
+  it('облако приняло — сбой записи в браузере не отменяет «сохранено»', () => {
+    expect(saveStateOf('idle', true, false)).toBe('synced')
   })
 })

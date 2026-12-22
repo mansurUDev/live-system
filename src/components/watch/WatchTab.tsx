@@ -193,7 +193,7 @@ export function WatchTab() {
           )}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {/* полки идут первыми: к начатому возвращаешься чаще, чем к виду */}
+              {/* живые полки идут первыми: к начатому возвращаешься чаще, чем к виду */}
               <button
                 style={chipBtn(isActive({ virtual: 'watching' }), premium.a)}
                 onClick={() => setFilter({ virtual: 'watching' })}
@@ -205,12 +205,6 @@ export function WatchTab() {
                 onClick={() => setFilter({ virtual: 'top' })}
               >
                 Мой топ
-              </button>
-              <button
-                style={chipBtn(isActive({ virtual: 'finished' }), premium.a)}
-                onClick={() => setFilter({ virtual: 'finished' })}
-              >
-                Просмотрено
               </button>
               {kinds.map((k) => (
                 <button
@@ -231,9 +225,17 @@ export function WatchTab() {
               >
                 +
               </button>
-              {/* «Все» — последним: сначала выбор конкретного вида, сброс — в конце ряда */}
+              {/* «Все» — после видов: сначала выбор конкретного вида, сброс — в конце ряда */}
               <button style={chipBtn(isActive({ kind: null }), 'var(--accent)')} onClick={() => setFilter({ kind: null })}>
                 Все
+              </button>
+              {/* «Просмотрено» — самым последним: это архив, в него заглядывают редко,
+                  чтобы вспомнить название, а не каждый раз по пути к очереди */}
+              <button
+                style={chipBtn(isActive({ virtual: 'finished' }), premium.a)}
+                onClick={() => setFilter({ virtual: 'finished' })}
+              >
+                Просмотрено
               </button>
             </div>
 

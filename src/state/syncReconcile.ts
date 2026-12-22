@@ -71,3 +71,29 @@ export function shouldPullOnResume(opts: { enabled: boolean; busy: boolean }): b
 export function shouldSkipPush(sameAsBase: boolean, flushedUnconfirmed: boolean): boolean {
   return sameAsBase && !flushedUnconfirmed
 }
+
+/**
+ * Где сейчас лежит текущий документ — для отметки «сохранено» у кнопок.
+ *
+ * - `synced` — облако подтвердило ровно это тело;
+ * - `pending` — отправка идёт или запланирована, подтверждения ещё нет;
+ * - `local` — облака нет (не настроено, нет сети, код не в списке), документ
+ *   записан в хранилище браузера;
+ * - `cloud-error` — облако ответило ошибкой, документ записан в браузере;
+ * - `failed` — облако не подтвердило, и в браузер записать не удалось.
+ */
+export type SaveState = 'synced' | 'pending' | 'local' | 'cloud-error' | 'failed'
+
+export function saveStateOf(
+  status: 'off' | 'denied' | 'idle' | 'saving' | 'error',
+  /** облако подтвердило именно текущий документ, а не один из прежних */
+  syncedIsCurrent: boolean,
+  /** последняя запись в хранилище браузера удалась */
+  localOk: boolean,
+): SaveState {
+  if (status === 'saving') return 'pending'
+  // «idle» без подтверждения — правка ждёт отправки: пауза перед запросом ещё идёт
+  if (status === 'idle') return syncedIsCurrent ? 'synced' : 'pending'
+  if (!localOk) return 'failed'
+  return status === 'error' ? 'cloud-error' : 'local'
+}

@@ -122,7 +122,7 @@ export function DayView({
             position: 'relative',
             height: 38,
             borderRadius: 8,
-            background: 'rgba(6,10,20,.85)',
+            background: 'var(--input-bg)',
             border: '1px solid color-mix(in srgb, var(--muted) 14%, transparent)',
             overflow: 'hidden',
           }}

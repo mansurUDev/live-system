@@ -3,7 +3,6 @@ import { showKindLabel } from '../../constants'
 import { fmtD } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
 import { fs,
-  btnAccent,
   btnCancelSm,
   btnDeleteLink,
   btnDeleteConfirm,
@@ -17,6 +16,7 @@ import { fs,
 } from '../../theme'
 import type { Show } from '../../types'
 import { Icon } from '../shell/Icon'
+import { SaveButton } from '../SaveButton'
 
 interface Props {
   show: Show
@@ -209,9 +209,7 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={savePosition}>
-              {finished ? 'Сохранить' : 'Сохранить позицию'}
-            </button>
+            <SaveButton label={finished ? 'Сохранить' : 'Сохранить позицию'} onSave={savePosition} />
             <button className="h-ghost-bright" style={btnCancelSm} onClick={finished ? onUnfinish : onFinish}>
               {finished ? 'Вернуть в список' : 'Досмотрел'}
             </button>

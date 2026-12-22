@@ -7,6 +7,7 @@ export type Tab =
   | 'english'
   | 'library'
   | 'tools'
+  | 'looks'
   | 'brief'
   | 'wheel'
   | 'track'

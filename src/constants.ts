@@ -136,6 +136,8 @@ export const MAX_IDEA_IMAGES = 6
 export const MAX_IDEA_CHECKS = 20
 export const MAX_IDEA_CHECK_TEXT = 120
 export const IDEA_CATEGORY_SUGGESTIONS = ['Ардуино', 'Кулинария', 'Разное']
+/** Куда попадает идея без категории и идеи удалённой категории */
+export const IDEA_CATEGORY_FALLBACK = IDEA_CATEGORY_SUGGESTIONS[2]!
 
 /** number-цель: сумма быстрого добавления по умолчанию — сегодняшнее фиксированное +10/+50 */
 export const DEFAULT_QUICK_AMOUNTS = [10, 50]

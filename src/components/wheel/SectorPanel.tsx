@@ -119,6 +119,12 @@ export function SectorPanel({ sector, isMobile, onClose }: Props) {
         maxHeight: '64vh',
         overflow: 'auto',
         padding: '15px 17px',
+        // панель лежит поверх колеса — ей нужен фон листа, а не полупрозрачной карточки
+        background: 'var(--sheet-bg)',
+        border: 'var(--sheet-border)',
+        backdropFilter: 'var(--sheet-blur)',
+        WebkitBackdropFilter: 'var(--sheet-blur)',
+        overscrollBehavior: 'contain',
         boxShadow: '0 -10px 40px rgba(0,0,0,.55)',
         animation: 'sheetUp .28s ease',
       })

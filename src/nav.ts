@@ -43,6 +43,8 @@ export type IconName =
   | 'share'
   | 'refresh'
   | 'arrow-down'
+  | 'download'
+  | 'spinner'
   // состояния и предметы
   | 'flame'
   | 'cloud'
@@ -53,6 +55,7 @@ export type IconName =
   | 'headphones'
   | 'lightbulb'
   | 'calendar'
+  | 'palette'
   // фазы роадмапа
   | 'blocks'
   | 'globe'
@@ -105,6 +108,7 @@ export const TAB_LABELS: Record<Tab, string> = {
   english: 'Английский',
   library: 'Библиотека',
   tools: 'Ещё',
+  looks: 'Оформление',
   brief: 'Сегодня',
   wheel: 'Колесо',
   track: 'Трекер времени',
@@ -119,7 +123,8 @@ export const TAB_LABELS: Record<Tab, string> = {
 }
 
 const LIBRARY_KEYS: Tab[] = LIBRARY_TABS.map((t) => t.key)
-const TOOL_KEYS: Tab[] = TOOLS.map((t) => t.key)
+// «Оформление» — страница второго слоя, как разделы, но не плитка в их сетке
+const TOOL_KEYS: Tab[] = [...TOOLS.map((t) => t.key), 'looks']
 
 /** Какой пункт первого уровня подсвечивать для открытой вкладки */
 export function primaryOf(tab: Tab): Tab {

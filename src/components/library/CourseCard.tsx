@@ -3,7 +3,6 @@ import { courseProgress } from '../../logic/library'
 import { fmtD } from '../../logic/time'
 import { useNow } from '../../state/NowProvider'
 import { fs,
-  btnAccent,
   btnCancelSm,
   btnDeleteConfirm,
   btnDeleteLink,
@@ -18,6 +17,7 @@ import { fs,
 import { NotesBlock } from './LibraryParts'
 import type { Course } from '../../types'
 import { Icon } from '../shell/Icon'
+import { SaveButton } from '../SaveButton'
 
 interface Props {
   course: Course
@@ -168,9 +168,7 @@ export function CourseCard({
           </div>
 
           <div style={{ display: 'flex', gap: 9, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="h-accent" style={{ ...btnAccent, fontSize: fs(13.5), padding: '8px 14px' }} onClick={savePosition}>
-              Сохранить позицию
-            </button>
+            <SaveButton label="Сохранить позицию" onSave={savePosition} />
             <button className="h-ghost-bright" style={btnCancelSm} onClick={onFinish}>
               Прошёл
             </button>

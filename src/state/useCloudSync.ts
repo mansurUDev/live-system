@@ -17,6 +17,14 @@ const KEEPALIVE_LIMIT = 60_000
 
 export type SyncState = 'off' | 'denied' | 'idle' | 'saving' | 'error'
 
+export interface CloudSync {
+  status: SyncState
+  /** тело, которое облако подтвердило последним; null — подтверждений ещё не было */
+  syncedDoc: Doc | null
+  /** ближайшую правку отправить без паузы */
+  hurry: () => void
+}
+
 /** Лучшее из возможного при закрытии вкладки — обычный fetch тело > ~64КБ не потянет */
 function keepaliveFlush(code: string, doc: Doc, version: number): void {
   try {
@@ -57,8 +65,13 @@ export function useCloudSync(
   notify?: (text: string) => void,
   /** удалось ли записать документ на диск — см. DataProvider */
   savedOk?: { current: boolean },
-): SyncState {
+): CloudSync {
   const [status, setStatus] = useState<SyncState>('off')
+  // Тело, которое облако подтвердило последним. Сравнивается по ссылке с
+  // текущим документом: совпало — значит в облаке ровно то, что на экране.
+  const [syncedDoc, setSyncedDoc] = useState<Doc | null>(null)
+  // до какого момента следующую правку отправлять без паузы — см. hurry
+  const urgentUntil = useRef(0)
   const version = useRef(0)
   // Признак «облако отвечает» держим в ref, а не в состоянии: если завязать на
   // него эффект отправки, тот начнёт перезапускаться от собственных же
@@ -141,6 +154,7 @@ export function useCloudSync(
       // отправлять нечего: в облаке ровно это и лежит. Исключение — неподтверждённый
       // keepalive: там облако ушло вперёд молча, и совпадение с базой обманчиво
       if (shouldSkipPush(!!base && sameDoc(payload, base), flushedUnconfirmed.current)) {
+        setSyncedDoc(payload)
         setStatus('idle')
         return
       }
@@ -155,6 +169,7 @@ export function useCloudSync(
       if (res.ok) {
         commit(res.version, payload)
         conflicts.current = 0
+        setSyncedDoc(payload)
         setStatus('idle')
         return
       }
@@ -273,7 +288,10 @@ export function useCloudSync(
           break
         case 'in-sync':
           // содержимое совпало — остаётся завести базу, если её ещё не было
-          if (res.doc) commit(plan.version, res.doc)
+          if (res.doc) {
+            commit(plan.version, res.doc)
+            setSyncedDoc(latest.current)
+          }
           break
         case 'push-local':
           if (res.doc) commit(plan.version, res.doc)
@@ -318,10 +336,13 @@ export function useCloudSync(
     // запланирована». Если её оставить, вкладка навсегда считается занятой и
     // перестаёт перечитывать облако при возврате — ровно та свежесть, ради
     // которой всё и затевалось, тихо выключается после первой же правки.
+    // явное «Сохранить» не ждёт паузу: человек смотрит на кнопку и ждёт ответа
+    const delay = performance.now() < urgentUntil.current ? 0 : PUSH_DELAY_MS
+    urgentUntil.current = 0
     timer.current = setTimeout(() => {
       timer.current = null
       void sendNow(doc)
-    }, PUSH_DELAY_MS)
+    }, delay)
 
     return () => {
       if (timer.current) {
@@ -395,5 +416,17 @@ export function useCloudSync(
     }
   }, [code, commitOnApply, dispatch, getBase, surrender])
 
-  return status
+  /**
+   * Ближайшую правку отправить сразу, без паузы на «вдруг будет ещё».
+   *
+   * Вызывается из обработчика нажатия вместе с самим действием: документ к
+   * этому моменту ещё прежний, поэтому здесь только взводится флаг, а отправку
+   * делает обычный эффект — уже с новым документом и после записи на диск.
+   * Окно короткое, чтобы флаг не достался случайной правке минутой позже.
+   */
+  const hurry = useCallback(() => {
+    urgentUntil.current = performance.now() + 500
+  }, [])
+
+  return { status, syncedDoc, hurry }
 }

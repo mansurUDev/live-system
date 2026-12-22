@@ -41,14 +41,15 @@ export function useContextMenu<T>() {
   const close = () => setState(null)
 
   /**
-   * Поля ввода, ссылки и drag-ручка меню не вызывают: у полей и ссылок
-   * нативное меню «Вставить/Открыть в новой вкладке» важнее нашего, а
-   * удержание ручки — начало перетаскивания.
+   * Поля ввода, ссылки, свои фото и drag-ручка меню не вызывают: у полей и
+   * ссылок нативное меню «Вставить/Открыть в новой вкладке» важнее нашего, у
+   * фото (data-native-menu) — «Сохранить изображение», а удержание ручки —
+   * начало перетаскивания.
    */
   const foreignTarget = (target: EventTarget | null): 'native' | 'drag' | null => {
     const el = target as HTMLElement | null
     if (!el?.closest) return null
-    if (el.closest('input, textarea, a, [contenteditable="true"]')) return 'native'
+    if (el.closest('input, textarea, a, [contenteditable="true"], [data-native-menu]')) return 'native'
     if (el.closest('[data-drag-handle]')) return 'drag'
     return null
   }

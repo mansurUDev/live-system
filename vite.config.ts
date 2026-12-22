@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // без этого импорт стилей в тестах подменяется пустой строкой — см. layers.test.ts
+    css: true,
   },
 })
