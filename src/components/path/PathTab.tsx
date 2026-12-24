@@ -4,7 +4,7 @@ import { useCountUp } from '../../hooks/useCountUp'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { doneSince, roadmapProgress } from '../../logic/study'
 import { fmtDayMonth, localDateKey, plural } from '../../logic/time'
-import { ROADMAP, PLAN_WEEKS, isPhaseNow, planWeek, type RoadmapPhase } from '../../roadmap'
+import { ROADMAP, PLAN_WEEKS, isPhaseNow, planStart, planWeek, type RoadmapPhase } from '../../roadmap'
 import { A } from '../../state/actions'
 import { useData } from '../../state/DataProvider'
 import { useNow } from '../../state/NowProvider'
@@ -27,8 +27,9 @@ function readCollapsed(): Record<string, boolean> {
 }
 
 /**
- * Роадмап: 148 тем в восьми фазах плюс вехи. Отметка ставится, когда тему
- * можно объяснить и написать без ИИ — критерий под каждой строкой.
+ * Роадмап: 24 недели до fullstack TypeScript. У фазы — строка «зачем», у темы —
+ * «что сделать» и «готово, когда». Отметка ставится, когда тему можно
+ * объяснить и написать без ИИ.
  */
 export function PathTab() {
   const { state, dispatch } = useData()
@@ -37,7 +38,8 @@ export function PathTab() {
   const toast = useToast()
   const study = state.doc.study
 
-  const week = study.startedAt ? planWeek(study.startedAt, now) : null
+  const start = study.startedAt ? planStart(study.startedAt) : ''
+  const week = start ? planWeek(start, now) : null
   const progress = useMemo(() => roadmapProgress(study.roadmap), [study.roadmap])
   const shownDone = useCountUp(progress.done)
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0
@@ -86,7 +88,7 @@ export function PathTab() {
           week !== null ? (
             <>
               <span style={{ fontFamily: MONO }}>неделя {week} из {PLAN_WEEKS}</span>
-              <span>старт {fmtDayMonth(study.startedAt)}</span>
+              <span>старт {fmtDayMonth(start)}</span>
             </>
           ) : (
             <button
@@ -195,6 +197,7 @@ export function PathTab() {
 
             {!closed && (
               <div className="screen-in" style={{ paddingTop: 6 }}>
+                <p style={goal}>{p.goal}</p>
                 {p.groups.map((g) => (
                   <div key={g.name} style={{ marginTop: 14 }}>
                     <div style={groupName}>
@@ -225,6 +228,14 @@ export function PathTab() {
       {confetti && <Confetti seed={confetti} onDone={hideConfetti} />}
     </main>
   )
+}
+
+const goal: CSSProperties = {
+  margin: '8px 12px 0',
+  fontSize: fs(13.5),
+  lineHeight: 1.45,
+  color: C.textSoft,
+  maxWidth: '64ch',
 }
 
 const strip: CSSProperties = {

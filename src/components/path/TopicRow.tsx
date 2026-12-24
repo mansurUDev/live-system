@@ -22,7 +22,7 @@ function fmt(iso: string): string {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`
 }
 
-/** Строка темы: чек-бокс, логотип (только если он у темы есть), название и критерий; изучённая — зачёркнута с датой */
+/** Строка темы: чек-бокс, логотип (только если он у темы есть), название, шаг «что сделать» и критерий; изучённая — зачёркнута с датой */
 export function TopicRow({ topic, doneAt, pop, slot, onToggle }: Props) {
   const on = doneAt !== null
   return (
@@ -38,7 +38,16 @@ export function TopicRow({ topic, doneAt, pop, slot, onToggle }: Props) {
         {on ? (
           <span style={date}>изучено {fmt(doneAt)}</span>
         ) : (
-          <span style={hint}>{topic.hint}</span>
+          <>
+            <span style={how}>
+              <b style={label}>Что сделать</b>
+              {topic.how}
+            </span>
+            <span style={hint}>
+              <b style={label}>Готово, когда</b>
+              {topic.hint}
+            </span>
+          </>
         )}
       </span>
     </button>
@@ -102,13 +111,33 @@ function title(on: boolean): CSSProperties {
   }
 }
 
+const how: CSSProperties = {
+  display: 'block',
+  fontSize: fs(13),
+  color: C.textSoft,
+  marginTop: 5,
+  lineHeight: 1.45,
+  maxWidth: '64ch',
+}
+
 const hint: CSSProperties = {
   display: 'block',
   fontSize: fs(12.5),
   color: C.muted,
-  marginTop: 3,
+  marginTop: 5,
   lineHeight: 1.4,
-  maxWidth: '60ch',
+  maxWidth: '64ch',
+}
+
+/** подпись строки: отдельной строкой над текстом, чтобы «что сделать» и «готово, когда» читались с первого взгляда */
+const label: CSSProperties = {
+  display: 'block',
+  fontFamily: MONO,
+  fontWeight: 500,
+  fontSize: fs(10.5),
+  letterSpacing: '.04em',
+  textTransform: 'uppercase',
+  color: C.dim,
 }
 
 const date: CSSProperties = {

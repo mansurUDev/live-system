@@ -3,7 +3,7 @@ import { defaultDoc } from './defaults'
 import { mergeDoc } from './merge'
 import { normalize } from './normalize'
 import { emptyStudy, normStudy } from './normalizeModules'
-import { isPhaseNow, nextTopic, planWeek, ROADMAP, ROADMAP_IDS, ROADMAP_TOPICS } from '../roadmap'
+import { isPhaseNow, nextTopic, PLAN_START_DEFAULT, planStart, planWeek, ROADMAP, ROADMAP_IDS, ROADMAP_TOPICS } from '../roadmap'
 import { BRANDS } from '../brands'
 import type { Doc } from '../types'
 
@@ -20,13 +20,14 @@ describe('роадмап — содержимое', () => {
   it('id тем уникальны и известны нормализации', () => {
     const ids = ROADMAP_TOPICS.map((t) => t.id)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids.length).toBeGreaterThan(100)
+    expect(ids.length).toBeGreaterThan(40)
     for (const id of ids) expect(ROADMAP_IDS.has(id)).toBe(true)
   })
 
-  it('у каждой темы есть название и критерий', () => {
+  it('у каждой темы есть название, шаг «что сделать» и критерий', () => {
     for (const t of ROADMAP_TOPICS) {
       expect(t.title.length).toBeGreaterThanOrEqual(2)
+      expect(t.how.length).toBeGreaterThan(20)
       expect(t.hint.length).toBeGreaterThan(5)
     }
   })
@@ -48,12 +49,28 @@ describe('роадмап — содержимое', () => {
     expect(planWeek('', NOW)).toBe(1)
   })
 
+  it('отсчёт недель идёт с пересборки плана: сентябрьский старт относится к прежнему роадмапу', () => {
+    expect(planStart('2026-09-13')).toBe(PLAN_START_DEFAULT)
+    expect(planStart('2027-02-01')).toBe('2027-02-01')
+    expect(planStart('')).toBe(PLAN_START_DEFAULT)
+    expect(planWeek(planStart('2026-09-13'), Date.parse('2026-12-25T10:00:00'))).toBe(1)
+  })
+
+  it('отметки по темам прежнего роадмапа нормализация не выбрасывает, в счётчики они не идут', () => {
+    expect(ROADMAP_IDS.has('html-semantic')).toBe(true)
+    expect(ROADMAP_TOPICS.some((t) => t.id === 'html-semantic')).toBe(false)
+  })
+
+  it('у каждой фазы есть строка «зачем»', () => {
+    for (const p of ROADMAP) expect(p.goal.length).toBeGreaterThan(20)
+  })
+
   it('«сейчас» — фазы, чьё окно накрывает неделю; служебные не считаются', () => {
     const base = ROADMAP.find((p) => p.id === 'base')!
     const ai = ROADMAP.find((p) => p.id === 'ai')!
     const always = ROADMAP.find((p) => p.id === 'always')!
     expect(isPhaseNow(base, 1)).toBe(true)
-    expect(isPhaseNow(base, 3)).toBe(false)
+    expect(isPhaseNow(base, 4)).toBe(false)
     expect(isPhaseNow(ai, 20)).toBe(true)
     expect(isPhaseNow(always, 20)).toBe(false)
   })

@@ -9,7 +9,7 @@ import { isDoneToday, streak } from '../../logic/habits'
 import { bookProgress, courseProgress } from '../../logic/library'
 import { COUNTED_BLOCKS, englishStreak, roadmapProgress, targetDateKey } from '../../logic/study'
 import { daysUntil, fmtD, fmtDayMonth, localDateKey, minuteOf, plural, untilLabel } from '../../logic/time'
-import { PLAN_WEEKS, nextTopic, planWeek, ROADMAP } from '../../roadmap'
+import { PLAN_WEEKS, nextTopic, planStart, planWeek, ROADMAP } from '../../roadmap'
 import { A } from '../../state/actions'
 import { useData } from '../../state/DataProvider'
 import { useNow } from '../../state/NowProvider'
@@ -47,7 +47,7 @@ export function HomeTab({ onGo }: { onGo: (tab: Tab, focus?: string) => void }) 
   const todayKey = localDateKey(now)
   const today = study.english[todayKey] ?? EMPTY_DAY
 
-  const week = study.startedAt ? planWeek(study.startedAt, now) : 1
+  const week = study.startedAt ? planWeek(planStart(study.startedAt), now) : 1
   const progress = useMemo(() => roadmapProgress(study.roadmap), [study.roadmap])
   const topic = useMemo(() => nextTopic(study.roadmap, week), [study.roadmap, week])
   const topicPhase = topic ? ROADMAP.find((p) => p.id === topic.phase) : null
@@ -149,8 +149,11 @@ export function HomeTab({ onGo }: { onGo: (tab: Tab, focus?: string) => void }) 
                   {topicLogo && <BrandIcon id={topicLogo} size={40} />}
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: fs(19), color: C.textBright, lineHeight: 1.25 }}>{topic.title}</div>
-                    <div style={{ fontSize: fs(13.5), color: C.muted, marginTop: 6, lineHeight: 1.45 }}>
-                      Критерий: {topic.hint}
+                    <div style={{ fontSize: fs(13.5), color: C.textSoft, marginTop: 6, lineHeight: 1.45 }}>
+                      {topic.how}
+                    </div>
+                    <div style={{ fontSize: fs(13), color: C.muted, marginTop: 6, lineHeight: 1.45 }}>
+                      Готово, когда: {topic.hint}
                     </div>
                   </div>
                 </div>
@@ -371,7 +374,7 @@ export function HomeTab({ onGo }: { onGo: (tab: Tab, focus?: string) => void }) 
       </div>
 
       <div className="rise" style={{ ...next(), marginTop: 18, textAlign: 'center', fontSize: fs(12), color: C.dim }}>
-        старт плана {study.startedAt ? fmtD(study.startedAt + 'T00:00:00', now) : 'не задан'}
+        старт плана {study.startedAt ? fmtD(planStart(study.startedAt) + 'T00:00:00', now) : 'не задан'}
       </div>
     </main>
   )
