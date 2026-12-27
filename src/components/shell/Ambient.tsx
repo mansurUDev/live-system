@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { ambientWithWeather } from '../../logic/weather'
 import type { Ambient as Kind } from '../../logic/season'
 import { useDisplay } from '../../themes'
-import { Snowman } from './Snowman'
+import { SnowPlay } from './SnowPlay'
 
 /**
  * Погода и время года за стеклом приложения.
@@ -223,7 +223,7 @@ export function Ambient() {
           фон темы, и его не было видно вовсе. */}
       <canvas ref={host} aria-hidden="true" style={layer} />
       {flash && <div aria-hidden="true" style={lightning} />}
-      {kind === 'snow' && <Snowman />}
+      {kind === 'snow' && <SnowPlay />}
     </>
   )
 }
