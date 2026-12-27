@@ -93,6 +93,9 @@ export function wikiUrl(title: string, lang: 'ru' | 'en'): string {
     prop: 'pageimages',
     piprop: 'original|thumbnail',
     pithumbsize: '600',
+    // Без этого Википедия отдаёт только свободные картинки, а постеры у неё
+    // несвободные: вместо обложки приезжало фото актёра или логотип студии.
+    pilicense: 'any',
     generator: 'search',
     gsrlimit: '6',
     gsrsearch: title,
