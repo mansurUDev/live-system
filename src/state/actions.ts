@@ -219,6 +219,9 @@ export const A = {
   saveCourse: (course: Course): Action => ({ type: 'saveCourse', course, now: Date.now() }),
   saveVideo: (video: Video): Action => ({ type: 'saveVideo', video, now: Date.now() }),
   saveShow: (show: Show): Action => ({ type: 'saveShow', show, now: Date.now() }),
+  /** обложка ставится отдельно от saveShow: она не правка позиции и не должна
+   *  поднимать запись наверх списка — иначе подбор обложек перетасует всю полку */
+  setShowCover: (id: string, cover: string): Action => ({ type: 'setShowCover', id, cover, now: Date.now() }),
   toggleSection: (courseId: string, sectionId: string): Action => ({
     type: 'toggleSection',
     courseId,

@@ -400,6 +400,7 @@ export function normLibrary(x: unknown, nowIso: string): Library {
           episode: showNumber(s.episode),
           minute: showNumber(s.minute),
           link: safeUrl(s.link, MAX_VIDEO_URL),
+          ...(safeUrl(s.cover, MAX_VIDEO_URL) ? { cover: safeUrl(s.cover, MAX_VIDEO_URL) } : null),
           rating,
           priority,
           // поле только когда осмысленно — как pinned у кнопок трекера

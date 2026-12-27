@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { showKindLabel } from '../../constants'
 import { fs, C, tint } from '../../theme'
@@ -27,6 +28,9 @@ export function Poster({ show, width, idle = false, progress = null }: Props) {
   // на миниатюре подписи не читаются и только мнут друг друга — оставляем
   // чистый цвет: название всё равно стоит рядом, в самой строке
   const bare = width < 64
+  // битая ссылка не должна оставлять дырку: показываем нарисованную обложку
+  const [broken, setBroken] = useState(false)
+  const cover = show.cover && !broken ? show.cover : null
   // на узкой обложке подпись вида налезает на оценку
   const roomy = width >= 96
   return (
@@ -43,14 +47,23 @@ export function Poster({ show, width, idle = false, progress = null }: Props) {
         opacity: show.dropped ? 0.6 : 1,
       }}
     >
-      {roomy && <span style={{ ...kind, fontSize: fs(Math.max(8.5, width * 0.085)) }}>{showKindLabel(show.kind)}</span>}
+      {cover && (
+        <img
+          src={cover}
+          alt=""
+          loading="lazy"
+          onError={() => setBroken(true)}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      )}
+      {roomy && !cover && <span style={{ ...kind, fontSize: fs(Math.max(8.5, width * 0.085)) }}>{showKindLabel(show.kind)}</span>}
       {!bare && show.rating > 0 && (
         <span style={{ ...badge, fontSize: fs(Math.max(9, width * 0.09)) }}>
           <Icon name="star" size={Math.max(9, Math.round(width * 0.09))} filled />
           {show.rating}
         </span>
       )}
-      {!bare && (
+      {!bare && !cover && (
       <span
         style={{
           position: 'absolute',

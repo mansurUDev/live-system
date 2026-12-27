@@ -161,6 +161,7 @@ export type Action =
   | { type: 'saveCourse'; course: Course; now: number }
   | { type: 'saveVideo'; video: Video; now: number }
   | { type: 'saveShow'; show: Show; now: number }
+  | { type: 'setShowCover'; id: string; cover: string; now: number }
   | { type: 'finishShow'; id: string; quote: string; now: number }
   | { type: 'unfinishShow'; id: string; now: number }
   | { type: 'moveBook'; id: string; index: number; now: number }
@@ -680,6 +681,16 @@ function coreReducer(doc: Doc, action: Action): Doc {
         },
       }
     }
+
+    case 'setShowCover':
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          // updatedAt намеренно не трогаем: обложка — оформление, а не просмотр
+          shows: doc.lib.shows.map((s) => (s.id === action.id ? { ...s, cover: action.cover } : s)),
+        },
+      }
 
     case 'saveShow': {
       // штамп на каждое сохранение — и создание, и правку позиции: список

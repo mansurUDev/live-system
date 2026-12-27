@@ -34,6 +34,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
     initial?.color ?? (PAL.find((c) => !usedColors.includes(c)) ?? PAL[8]!),
   )
   const [link, setLink] = useState(initial?.link ?? prefill?.link ?? '')
+  const [cover, setCover] = useState(initial?.cover ?? '')
   const [error, setError] = useState('')
   const [dup, setDup] = useState<string | null>(null)
 
@@ -58,7 +59,12 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
       setError('')
       return setDup(`Эта ссылка уже есть в списке — «${sameLink.title}»`)
     }
-    onSave(initial ? { ...initial, title: t, kind: k, color, link: cleanLink } : A.newShow(t, k, color, cleanLink))
+    const c = cover.trim()
+    onSave(
+      initial
+        ? { ...initial, title: t, kind: k, color, link: cleanLink, ...(c ? { cover: c } : null) }
+        : { ...A.newShow(t, k, color, cleanLink), ...(c ? { cover: c } : null) },
+    )
   }
 
   return (
@@ -143,6 +149,22 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
           Где смотрю <span style={{ color: C.faint }}>— необязательно</span>
         </div>
         <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" style={input} />
+      </div>
+
+      <div style={{ marginTop: 13 }}>
+        <div style={fieldLabel}>
+          Обложка <span style={{ color: C.faint }}>— подберётся сама, можно вставить ссылку на картинку</span>
+        </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+          <input value={cover} onChange={(e) => setCover(e.target.value)} placeholder="https://…" style={{ ...input, flex: 1, minWidth: 0 }} />
+          {cover.trim() && (
+            <img
+              src={cover.trim()}
+              alt=""
+              style={{ width: 44, height: 66, objectFit: 'cover', borderRadius: 8, flex: 'none', border: `1px solid ${C.line}` }}
+            />
+          )}
+        </div>
       </div>
 
       <div style={{ marginTop: 13 }}>

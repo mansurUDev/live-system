@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { MAX_SHOWS, SHOW_KINDS, premiumStyle, showKindLabel } from '../../constants'
 import { copyText } from '../../logic/clipboard'
+import { COVER_GAP_MS, fetchCover, sleep } from '../../logic/covers'
 import { defaultWatchFilter, emptyText, isFinished, isStarted, visibleShows } from '../../logic/library'
 import type { WatchFilter } from '../../logic/library'
+import { useAuth } from '../../state/AuthProvider'
 import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { fs, C, chipBtn, input, LABEL, pageStyle, sectionLabel } from '../../theme'
+import { fs, btnGhostSm, C, chipBtn, input, LABEL, pageStyle, sectionLabel } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
@@ -35,6 +37,7 @@ const FILTERS_FROM = 5
  */
 export function WatchTab() {
   const { state, dispatch } = useData()
+  const { code } = useAuth()
   const toast = useToast()
   const isMobile = useIsMobile()
   const lib = state.doc.lib
@@ -88,6 +91,41 @@ export function WatchTab() {
   const heroIds = useMemo(() => new Set(heroes.map((s) => s.id)), [heroes])
   const top = shelves.top.filter((s) => !heroIds.has(s.id))
   const rest = shelves.rest.filter((s) => !heroIds.has(s.id))
+
+  // Подбор обложек: по записи за раз, с паузой — у каталога аниме лимит на
+  // частоту. Экран можно закрыть в любой момент: ссылка на живость обрывает
+  // цикл, недобранные обложки найдутся в следующий заход.
+  const [hunt, setHunt] = useState<{ done: number; total: number } | null>(null)
+  const alive = useRef(true)
+  useEffect(() => () => {
+    alive.current = false
+  }, [])
+
+  const withoutCover = lib.shows.filter((s) => !s.cover)
+
+  const huntCovers = async () => {
+    const list = withoutCover
+    setHunt({ done: 0, total: list.length })
+    let found = 0
+    for (let i = 0; i < list.length && alive.current; i++) {
+      const s = list[i]!
+      const cover = await fetchCover(code, s.title, s.kind)
+      if (!alive.current) return
+      if (cover) {
+        dispatch(A.setShowCover(s.id, cover))
+        found += 1
+      }
+      setHunt({ done: i + 1, total: list.length })
+      if (i < list.length - 1) await sleep(COVER_GAP_MS)
+    }
+    if (!alive.current) return
+    setHunt(null)
+    toast(
+      found
+        ? `Обложки нашлись у ${found} из ${list.length}`
+        : 'Ничего не нашлось — ссылку на обложку можно вставить руками',
+    )
+  }
 
   /** +1 серия, у фильма +10 минут — позиция двигается без раскрытия карточки */
   const bump = (s: Show) => {
@@ -262,6 +300,19 @@ export function WatchTab() {
                 Просмотрено
               </button>
             </div>
+
+          {withoutCover.length > 0 && (
+            <button
+              className="h-ghost h-press"
+              style={{ ...btnGhostSm, alignSelf: 'flex-start', fontSize: fs(13) }}
+              disabled={hunt !== null}
+              onClick={() => void huntCovers()}
+            >
+              {hunt
+                ? `Ищу обложки… ${hunt.done} из ${hunt.total}`
+                : `Подобрать обложки (${withoutCover.length})`}
+            </button>
+          )}
 
           {heroes.length > 0 && (
             <section aria-label="Смотрю сейчас">
