@@ -619,3 +619,65 @@ button {
     display: none !important;
   }
 }
+
+/* ── Полки: обложки ───────────────────────────────────────────────────────
+   Обложек у записей нет, поэтому карточка рисуется из цвета самой записи.
+   Покой — это лёгкое покачивание, наведение — поворот к зрителю. */
+.poster {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  transform-style: preserve-3d;
+  transition: transform .45s var(--spring, cubic-bezier(.2, .9, .3, 1)), box-shadow .35s ease;
+}
+.poster-idle {
+  animation: posterFloat 11s ease-in-out infinite;
+}
+.poster::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: 0;
+  width: 38%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent);
+  animation: posterGloss 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.poster-wrap:hover .poster,
+.poster-wrap:focus-visible .poster {
+  transform: rotateY(0deg) rotateX(0deg) translateZ(26px) scale(1.04);
+  animation-play-state: paused;
+}
+@keyframes posterFloat {
+  0%, 100% { transform: translateY(0) rotateY(-8deg) rotateX(2deg); }
+  50% { transform: translateY(-7px) rotateY(7deg) rotateX(-2deg); }
+}
+@keyframes posterGloss {
+  0% { transform: translateX(-80%) rotate(9deg); }
+  55%, 100% { transform: translateX(260%) rotate(9deg); }
+}
+/* «+1 серия» — цифра улетает вверх и тает */
+@keyframes flyUp {
+  from { transform: translateY(2px) scale(.8); opacity: 0; }
+  30% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+  to { transform: translateY(-52px) scale(1); opacity: 0; }
+}
+@keyframes shelfIn {
+  from { opacity: 0; transform: translateY(22px) scale(.97); }
+}
+.shelf-in {
+  animation: shelfIn .55s cubic-bezier(.2, .8, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+[data-calm] .poster-idle,
+[data-calm] .poster::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-idle,
+  .poster::after,
+  .shelf-in {
+    animation: none;
+  }
+}

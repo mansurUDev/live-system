@@ -7,7 +7,6 @@ import { fs,
   btnDeleteLink,
   btnDeleteConfirm,
   C,
-  chipSquare,
   fieldLabel,
   input,
   MONO,
@@ -16,6 +15,7 @@ import { fs,
 } from '../../theme'
 import type { Show } from '../../types'
 import { Icon } from '../shell/Icon'
+import { Poster } from '../watch/Poster'
 import { SaveButton } from '../SaveButton'
 
 interface Props {
@@ -81,7 +81,10 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
         onClick={onToggle}
         style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}
       >
-        <span style={chipSquare(show.color)} />
+        {/* мини-обложка вместо цветного квадрата: запись узнаётся по виду, а не по строке */}
+        <span className="poster-wrap" style={{ perspective: '460px', flex: 'none' }}>
+          <Poster show={show} width={42} />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: fs(16), fontWeight: 600, color: C.textBright, overflowWrap: 'anywhere' }}>
             {show.title}

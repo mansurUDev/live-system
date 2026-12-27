@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { MAX_SHOWS, SHOW_KINDS, premiumStyle, showKindLabel } from '../../constants'
 import { copyText } from '../../logic/clipboard'
-import { defaultWatchFilter, emptyText, isFinished, visibleShows } from '../../logic/library'
+import { defaultWatchFilter, emptyText, isFinished, isStarted, visibleShows } from '../../logic/library'
 import type { WatchFilter } from '../../logic/library'
 import { useData } from '../../state/DataProvider'
 import { useToast } from '../../state/ToastProvider'
 import { A } from '../../state/actions'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { fs, C, chipBtn, input, pageStyle } from '../../theme'
+import { fs, C, chipBtn, input, LABEL, pageStyle, sectionLabel } from '../../theme'
 import { ContextMenu } from '../ContextMenu'
 import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
@@ -16,7 +17,9 @@ import { KindModal } from '../modals/KindModal'
 import { ShowModal } from '../modals/ShowModal'
 import { Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
+import { NowCard } from './NowCard'
 import type { Show } from '../../types'
+import { Backdrop } from '../shell/Backdrop'
 import { Icon } from '../shell/Icon'
 
 type Finishing = { id: string; title: string } | null
@@ -70,6 +73,26 @@ export function WatchTab() {
     'virtual' in f ? 'virtual' in active && active.virtual === f.virtual : !('virtual' in active) && active.kind === f.kind
 
   const shelves = useMemo(() => visibleShows(lib.shows, query, active), [lib.shows, query, active])
+
+  // Начатое выносим наверх крупными карточками: к нему возвращаешься чаще
+  // всего, и там же кнопка, которая двигает позицию одним нажатием. Из рядов
+  // ниже эти записи убираются, иначе задвоятся. На полке «Просмотрено» ряда
+  // нет: там нечего продолжать.
+  const heroes = useMemo(
+    () =>
+      'virtual' in active && active.virtual === 'finished'
+        ? []
+        : [...shelves.top, ...shelves.rest].filter(isStarted).slice(0, 3),
+    [active, shelves],
+  )
+  const heroIds = useMemo(() => new Set(heroes.map((s) => s.id)), [heroes])
+  const top = shelves.top.filter((s) => !heroIds.has(s.id))
+  const rest = shelves.rest.filter((s) => !heroIds.has(s.id))
+
+  /** +1 серия, у фильма +10 минут — позиция двигается без раскрытия карточки */
+  const bump = (s: Show) => {
+    dispatch(A.saveShow(s.kind === 'film' ? { ...s, minute: s.minute + 10 } : { ...s, episode: s.episode + 1, minute: 0 }))
+  }
   const showFilters = lib.shows.length >= FILTERS_FROM || lib.shows.some(isFinished)
   const nothingFound = !shelves.top.length && !shelves.rest.length && !shelves.dropped.length
 
@@ -169,6 +192,7 @@ export function WatchTab() {
 
   return (
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <Backdrop />
       <Shelf
         title="Смотреть"
         subtitle="фильмы, сериалы, дорамы, аниме, мультфильмы и документальные — с позицией"
@@ -239,11 +263,34 @@ export function WatchTab() {
               </button>
             </div>
 
+          {heroes.length > 0 && (
+            <section aria-label="Смотрю сейчас">
+              <div style={{ ...sectionLabel, marginBottom: 10 }} className={LABEL}>
+                Смотрю сейчас
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(min(100%, calc(320px * var(--fs, 1))), 1fr))', gap: 12 }}>
+                {heroes.map((s, i) => (
+                  <div key={s.id} className="ctx-target shelf-in" style={{ '--i': i, minWidth: 0 } as CSSProperties} {...menu.bind(s)}>
+                    <NowCard
+                      show={s}
+                      isMobile={isMobile}
+                      onBump={() => bump(s)}
+                      onOpen={() => setOpenId((cur) => (cur === s.id ? null : s.id))}
+                    />
+                    {openId === s.id && (
+                      <div style={{ marginTop: 10 }}>{card(s)}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {nothingFound ? (
             <Empty text={query.trim() ? 'Ничего не нашлось — попробуй другой запрос' : emptyText(active)} />
           ) : (
             <>
-              {shelves.top.length > 0 && (
+              {top.length > 0 && (
                 <div>
                   <div
                     style={{
@@ -257,14 +304,14 @@ export function WatchTab() {
                     В первую очередь
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {shelves.top.map(card)}
+                    {top.map(card)}
                   </div>
                 </div>
               )}
 
-              {shelves.rest.length > 0 && (
+              {rest.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {shelves.rest.map(card)}
+                  {rest.map(card)}
                 </div>
               )}
 
