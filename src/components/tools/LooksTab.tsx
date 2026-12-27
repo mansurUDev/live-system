@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import type { CSSProperties } from 'react'
+import { useAmbientKind, reducedMotion } from '../../hooks/useAmbientKind'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { AMBIENT_LABEL, type Ambient } from '../../logic/season'
 import { useToast } from '../../state/ToastProvider'
 import { loadAllThemeFonts, lookVars, setDisplay, TEXT_STEPS, THEME_GROUPS, THEMES, useDisplay, type Look } from '../../themes'
 import { barFill, barTrack, btnAccent, C, card, fs, HERO_SCOPE, LABEL, sectionLabel } from '../../theme'
@@ -22,6 +24,7 @@ export function LooksTab() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const display = useDisplay()
+  const kind = useAmbientKind()
 
   useEffect(() => {
     loadAllThemeFonts()
@@ -73,7 +76,7 @@ export function LooksTab() {
         <div style={sep} />
         <SwitchRow
           title="Погода за окном"
-          hint="снег зимой, дождь в дождь, листопад осенью — по календарю и прогнозу"
+          hint={weatherHint(kind)}
           on={display.season}
           onChange={(v) => setDisplay({ season: v })}
         />
@@ -163,6 +166,16 @@ function LookCard({ look, on, index, onPick }: { look: Look; on: boolean; index:
       <span style={{ fontSize: fs(13), color: C.muted, padding: '2px 6px 5px', lineHeight: 1.35 }}>{look.mood}</span>
     </button>
   )
+}
+
+/**
+ * Подсказка под переключателем заодно отвечает на вопрос «почему ничего не
+ * происходит»: системное «уменьшение движения» гасит сцену молча.
+ */
+function weatherHint(kind: Ambient | null): string {
+  if (reducedMotion()) return 'сейчас выключено системной настройкой «Уменьшить движение»'
+  if (!kind) return 'снег зимой, дождь в дождь, листопад осенью — по календарю и прогнозу'
+  return `сейчас за окном ${AMBIENT_LABEL[kind]}; зимой снег идёт всегда, и из него лепятся снеговики`
 }
 
 function SwitchRow({ title, hint, on, onChange }: { title: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {

@@ -47,5 +47,8 @@ describe('погода', () => {
     expect(ambientNow(at(10), 0)).toBe('leaves')
     // зимой без прогноза всё равно снежок
     expect(ambientNow(at(12), null)).toBe('snow')
+    // и зимний дождь снега не отменяет: декабрь есть декабрь
+    expect(ambientNow(at(12), 63)).toBe('snow')
+    expect(ambientNow(at(1), 45)).toBe('snow')
   })
 })

@@ -42,9 +42,17 @@ export function weatherAmbient(code: number | null): Ambient | null {
   return null
 }
 
-/** Итог: что показывать прямо сейчас */
+/**
+ * Итог: что показывать прямо сейчас.
+ *
+ * Зима — особый случай: снег идёт всегда, что бы ни передавал прогноз.
+ * В Ташкенте декабрьский дождь обычнее снега, но смотреть зимой на дождь
+ * в приложении незачем — снег и снеговики под ним и есть вся затея.
+ */
 export function ambientNow(date: Date, code: number | null): Ambient {
-  return weatherAmbient(code) ?? seasonAmbient(seasonOf(date))
+  const season = seasonOf(date)
+  if (season === 'winter') return 'snow'
+  return weatherAmbient(code) ?? seasonAmbient(season)
 }
 
 /** Подпись для настроек и подсказок */
