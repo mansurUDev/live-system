@@ -70,6 +70,13 @@ export function LooksTab() {
           on={display.calm}
           onChange={(v) => setDisplay({ calm: v })}
         />
+        <div style={sep} />
+        <SwitchRow
+          title="Погода за окном"
+          hint="снег зимой, дождь в дождь, листопад осенью — по календарю и прогнозу"
+          on={display.season}
+          onChange={(v) => setDisplay({ season: v })}
+        />
       </section>
 
       <div className={`rise ${LABEL}`} style={{ ...sectionLabel, margin: '28px 4px 4px' }}>

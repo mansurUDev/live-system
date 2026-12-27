@@ -17,6 +17,7 @@ import { MAX_IDEAS, MAX_SHOWS, MAX_VIDEOS } from './constants'
 import { isLibraryTab, isToolTab, primaryOf, readLibrarySub, TAB_LABELS, writeLibrarySub } from './nav'
 import { LandingScreen } from './components/LandingScreen'
 import { LoginScreen } from './components/LoginScreen'
+import { Ambient } from './components/shell/Ambient'
 import { PullToRefresh } from './components/PullToRefresh'
 import { InstallPrompt } from './components/InstallPrompt'
 import { DevicesInfo } from './components/DevicesInfo'
@@ -141,6 +142,8 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
     <div style={rootStyle}>
       <div className="bg-mist" />
+      {/* погода и время года: общий слой, его видно на любом экране */}
+      <Ambient />
       {!isMobile && <NavRail tab={tab} sync={sync} onGo={go} />}
 
       <div style={{ position: 'relative', zIndex: 1, marginLeft: 'var(--content-left)' }}>

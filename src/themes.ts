@@ -28,6 +28,7 @@ const THEME_KEY = 'sz-theme'
 const TEXT_KEY = 'sz-text'
 const AUTO_KEY = 'sz-text-auto'
 const CALM_KEY = 'sz-calm'
+const SEASON_KEY = 'sz-season'
 
 export const TEXT_STEPS = [
   { id: 's', label: 'A−', hint: 'мельче', value: 0.92 },
@@ -43,6 +44,8 @@ export interface Display {
   auto: boolean
   /** спокойный фон: без плывущих пятен и бегущих рамок */
   calm: boolean
+  /** погода и время года за стеклом: снег зимой, дождь в дождь */
+  season: boolean
 }
 
 function store(): Storage | null {
@@ -94,6 +97,8 @@ function readDisplay(): Display {
     text: TEXT_STEPS.some((s) => s.id === text) ? text! : 'm',
     auto: read(AUTO_KEY) !== '0',
     calm: read(CALM_KEY) === '1',
+    // по умолчанию включено: это первое, ради чего стоит открыть приложение
+    season: read(SEASON_KEY) !== '0',
   }
 }
 
@@ -121,7 +126,7 @@ function autoFactor(): number {
   return Math.min(1.5, Math.max(1, 0.75 + w / 5000))
 }
 
-let state: Display = typeof window === 'undefined' ? { themeId: 'ios-dark', text: 'm', auto: true, calm: false } : readDisplay()
+let state: Display = typeof window === 'undefined' ? { themeId: 'ios-dark', text: 'm', auto: true, calm: false, season: true } : readDisplay()
 const listeners = new Set<() => void>()
 
 function scale(look: Look): number {
@@ -220,6 +225,7 @@ export function setDisplay(patch: Partial<Display>): void {
   write(TEXT_KEY, state.text)
   write(AUTO_KEY, state.auto ? '1' : '0')
   write(CALM_KEY, state.calm ? '1' : '0')
+  write(SEASON_KEY, state.season ? '1' : '0')
   applyDisplay(themeChanged)
   listeners.forEach((l) => l())
 }

@@ -21,7 +21,6 @@ import { Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
 import { NowCard } from './NowCard'
 import type { Show } from '../../types'
-import { Backdrop } from '../shell/Backdrop'
 import { Icon } from '../shell/Icon'
 
 type Finishing = { id: string; title: string } | null
@@ -230,7 +229,6 @@ export function WatchTab() {
 
   return (
     <main style={{ ...pageStyle(isMobile), display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <Backdrop />
       <Shelf
         title="Смотреть"
         subtitle="фильмы, сериалы, дорамы, аниме, мультфильмы и документальные — с позицией"
