@@ -5,7 +5,7 @@ import { useScrollLock } from '../../hooks/useScrollLock'
 import { deliverImageFile, fetchImageFile, openImageDownload } from '../../state/media'
 import { useToast } from '../../state/ToastProvider'
 import { fs, C, iconBtn } from '../../theme'
-import { Icon } from '../shell/Icon'
+import { Icon } from './Icon'
 
 interface Props {
   images: string[]
@@ -19,7 +19,7 @@ const SWIPE_THRESHOLD_PX = 40
 /** idle — ничего; loading — файл грузится; ready — файл готов, ждём второго нажатия */
 type Saving = 'idle' | 'loading' | 'ready'
 
-/** Полноэкранный просмотр фото идеи — вместо открытия ссылки в новой вкладке */
+/** Полноэкранный просмотр фото — вместо открытия ссылки в новой вкладке */
 export function Lightbox({ images, startIndex, onClose }: Props) {
   const toast = useToast()
   const [index, setIndex] = useState(startIndex)

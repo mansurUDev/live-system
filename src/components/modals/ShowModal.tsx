@@ -7,6 +7,7 @@ import { A } from '../../state/actions'
 import { btnAccent, btnGhost, C, chipBtn, errText, fieldLabel, input, swatch } from '../../theme'
 import { InlineNotice } from './InlineNotice'
 import type { Show } from '../../types'
+import { usePhoto } from '../../hooks/usePhoto'
 
 interface Props {
   usedColors: string[]
@@ -37,6 +38,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
   const [cover, setCover] = useState(initial?.cover ?? '')
   const [error, setError] = useState('')
   const [dup, setDup] = useState<string | null>(null)
+  const photo = usePhoto()
 
   // при правке сама запись дублем себе не считается
   const others = shows.filter((s) => s.id !== initial?.id)
@@ -68,7 +70,9 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
   }
 
   return (
-    <Modal
+    <>
+      {photo.view}
+      <Modal
       title={initial ? 'Изменить' : 'Новое в очереди'}
       width={440}
       onClose={onCancel}
@@ -161,7 +165,9 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
             <img
               src={cover.trim()}
               alt=""
-              style={{ width: 44, height: 66, objectFit: 'cover', borderRadius: 8, flex: 'none', border: `1px solid ${C.line}` }}
+              onClick={() => photo.open(cover.trim())}
+              title="Посмотреть целиком"
+              style={{ width: 44, height: 66, objectFit: 'cover', borderRadius: 8, flex: 'none', border: `1px solid ${C.line}`, cursor: 'zoom-in' }}
             />
           )}
         </div>
@@ -178,6 +184,7 @@ export function ShowModal({ usedColors, shows, initial, prefill, customKinds = [
 
       {dup && <InlineNotice text={dup} onClose={() => setDup(null)} />}
       {error && <div style={errText}>{error}</div>}
-    </Modal>
+      </Modal>
+    </>
   )
 }

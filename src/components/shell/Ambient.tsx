@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react'
 import type { Ambient as Kind } from '../../logic/season'
 import { useAmbientKind, reducedMotion } from '../../hooks/useAmbientKind'
 import { useDisplay } from '../../themes'
-import { SnowPlay } from './SnowPlay'
 
 /**
  * Погода и время года за стеклом приложения.
@@ -46,14 +45,14 @@ interface Look {
 
 const LOOKS: Record<Kind, Look> = {
   snow: {
-    // снежинок много, но каждая мелкая: крупные хлопья поверх текста
-    // быстро начинают мешать читать
-    count: 560,
-    size: 1.2,
+    // снег мелкий и негустой: в записи, на которую равняемся, это редкие
+    // крупинки, а не метель из крупных кристаллов поверх текста
+    count: 260,
+    size: 0.85,
     fall: 1.8,
     sway: 1.1,
-    colors: ['#ffffff', '#dbeafe', '#eef5ff'],
-    opacity: 0.8,
+    colors: ['#fffdf8', '#f4efe4', '#ffffff'],
+    opacity: 0.75,
     crystal: true,
     windy: 2.6,
     swirl: 10,
@@ -93,7 +92,9 @@ function flakeTexture(): HTMLCanvasElement {
   c.height = 64
   const g = c.getContext('2d')!
   g.translate(32, 32)
-  g.strokeStyle = '#ffffff'
+  // лучи едва намечены: на экране снежинка размером в несколько пикселей,
+  // и чёткий кристалл читался бы как нарисованная звёздочка
+  g.strokeStyle = 'rgba(255,255,255,.5)'
   g.lineCap = 'round'
   for (let i = 0; i < 6; i++) {
     g.rotate(Math.PI / 3)
@@ -112,12 +113,13 @@ function flakeTexture(): HTMLCanvasElement {
       g.stroke()
     }
   }
-  const core = g.createRadialGradient(0, 0, 0, 0, 0, 11)
-  core.addColorStop(0, 'rgba(255,255,255,.95)')
+  const core = g.createRadialGradient(0, 0, 0, 0, 0, 15)
+  core.addColorStop(0, 'rgba(255,255,255,1)')
+  core.addColorStop(0.45, 'rgba(255,255,255,.7)')
   core.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = core
   g.beginPath()
-  g.arc(0, 0, 11, 0, Math.PI * 2)
+  g.arc(0, 0, 15, 0, Math.PI * 2)
   g.fill()
   return c
 }
@@ -330,7 +332,6 @@ export function Ambient() {
           фон темы, и его не было видно вовсе. */}
       <canvas ref={host} aria-hidden="true" style={layer} />
       {flash && <div aria-hidden="true" style={lightning} />}
-      {kind === 'snow' && <SnowPlay />}
     </>
   )
 }

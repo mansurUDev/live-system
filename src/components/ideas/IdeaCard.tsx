@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { fs, btnCancelSm, btnDeleteConfirm, btnDeleteLink, btnEdit, C, chipDot, plainCard } from '../../theme'
-import { Lightbox } from './Lightbox'
+import { Lightbox } from '../shell/Lightbox'
 import type { Idea } from '../../types'
 import { Icon } from '../shell/Icon'
 

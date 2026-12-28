@@ -15,6 +15,7 @@ import { fs,
 } from '../../theme'
 import type { Show } from '../../types'
 import { Icon } from '../shell/Icon'
+import { usePhoto } from '../../hooks/usePhoto'
 import { Poster } from '../watch/Poster'
 import { SaveButton } from '../SaveButton'
 
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, onUnfinish, onDelete, onDrop, premium }: Props) {
+  const photo = usePhoto()
   const now = useNow()
   const [season, setSeason] = useState(String(show.season || ''))
   const [episode, setEpisode] = useState(String(show.episode || ''))
@@ -76,13 +78,19 @@ export function ShowCard({ show, open, onToggle, onSave, onCopyLink, onFinish, o
 
   return (
     <div style={{ ...plainCard({ padding: '13px 15px' }), ...(premium ? premiumCard(premium) : null) }}>
+      {photo.view}
       <div
         className="show-row"
         onClick={onToggle}
         style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}
       >
-        {/* мини-обложка вместо цветного квадрата: запись узнаётся по виду, а не по строке */}
-        <span className="poster-wrap" style={{ perspective: '460px', flex: 'none' }}>
+        {/* мини-обложка вместо цветного квадрата: запись узнаётся по виду, а не по строке.
+            Нажатие на саму обложку показывает картинку целиком и не раскрывает запись */}
+        <span
+          className="poster-wrap"
+          onClick={show.cover ? (e) => { e.stopPropagation(); photo.open(show.cover!) } : undefined}
+          style={{ perspective: '460px', flex: 'none', cursor: show.cover ? 'zoom-in' : undefined }}
+        >
           <Poster show={show} width={42} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>

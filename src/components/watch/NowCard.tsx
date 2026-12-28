@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { showKindLabel } from '../../constants'
 import { fs, C, btnAccent, btnGhostSm, card, MONO } from '../../theme'
 import type { Show } from '../../types'
+import { usePhoto } from '../../hooks/usePhoto'
 import { Poster } from './Poster'
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
  * попасть в поле и сохранить — ради одного числа это слишком долго.
  */
 export function NowCard({ show, onBump, onOpen, isMobile }: Props) {
+  const photo = usePhoto()
   const isFilm = show.kind === 'film'
   const [fly, setFly] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -42,7 +44,15 @@ export function NowCard({ show, onBump, onOpen, isMobile }: Props) {
 
   return (
     <article style={{ ...card({ padding: isMobile ? 12 : 14 }), display: 'flex', gap: isMobile ? 12 : 16, minWidth: 0 }}>
-      <button className="poster-wrap h-press" onClick={onOpen} aria-label={`Открыть «${show.title}»`} style={posterBtn}>
+      {photo.view}
+      {/* обложка показывает картинку целиком; саму запись открывает «Поправить»,
+          так что ничего не теряется */}
+      <button
+        className="poster-wrap h-press"
+        onClick={show.cover ? () => photo.open(show.cover!) : onOpen}
+        aria-label={show.cover ? `Посмотреть обложку «${show.title}»` : `Открыть «${show.title}»`}
+        style={{ ...posterBtn, cursor: show.cover ? 'zoom-in' : 'pointer' }}
+      >
         <Poster show={show} width={isMobile ? 84 : 104} idle />
       </button>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>

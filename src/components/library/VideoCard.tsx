@@ -1,6 +1,7 @@
 import { fs, btnAccent, btnCancelSm, btnDeleteConfirm, btnDeleteLink, C, chipSquare, plainCard } from '../../theme'
 import type { Video } from '../../types'
 import { Icon } from '../shell/Icon'
+import { usePhoto } from '../../hooks/usePhoto'
 
 interface Props {
   video: Video
@@ -23,14 +24,17 @@ export function VideoCard({
   onCancelDelete,
   onDelete,
 }: Props) {
+  const photo = usePhoto()
   return (
     <div style={plainCard({ padding: '13px 15px' })}>
+      {photo.view}
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         {video.thumbnail ? (
           <img
             src={video.thumbnail}
             alt=""
-            style={{ width: 88, height: 50, objectFit: 'cover', borderRadius: 8, flex: 'none' }}
+            onClick={() => photo.open(video.thumbnail!)}
+            style={{ width: 88, height: 50, objectFit: 'cover', borderRadius: 8, flex: 'none', cursor: 'zoom-in' }}
           />
         ) : (
           <span style={{ ...chipSquare(video.color), width: 50, height: 50, borderRadius: 8 }} />
