@@ -15,6 +15,7 @@ const SLUGS = [
   'docker', 'githubactions', 'vitest', 'testinglibrary', 'sentry', 'eslint',
   'react', 'nextdotjs', 'reactquery', 'reacthookform', 'lighthouse', 'pwa',
   'claude', 'modelcontextprotocol', 'leetcode', 'go', 'graphql', 'kubernetes',
+  'threedotjs', 'webgl', 'xstate', 'itchdotio',
 ]
 
 const bySlug = new Map(

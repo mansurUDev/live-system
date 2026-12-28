@@ -69,10 +69,20 @@ describe('роадмап — содержимое', () => {
     const base = ROADMAP.find((p) => p.id === 'base')!
     const ai = ROADMAP.find((p) => p.id === 'ai')!
     const always = ROADMAP.find((p) => p.id === 'always')!
+    const game = ROADMAP.find((p) => p.id === 'game')!
     expect(isPhaseNow(base, 1)).toBe(true)
     expect(isPhaseNow(base, 4)).toBe(false)
     expect(isPhaseNow(ai, 20)).toBe(true)
     expect(isPhaseNow(always, 20)).toBe(false)
+    // игра идёт параллельно и не перебивает главную линию ни на одной неделе
+    for (const w of [1, 10, 24, 40]) expect(isPhaseNow(game, w)).toBe(false)
+  })
+
+  it('игра не предлагается как следующая тема, пока есть незакрытое по главной линии', () => {
+    expect(nextTopic({}, 1)!.phase).not.toBe('game')
+    const done: Record<string, string> = {}
+    for (const t of ROADMAP_TOPICS.filter((t) => t.phase !== 'game')) done[t.id] = NOW_ISO
+    expect(nextTopic(done, 1)!.phase).toBe('game')
   })
 
   it('следующая тема — первая неотмеченная из текущих фаз', () => {
