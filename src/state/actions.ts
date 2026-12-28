@@ -222,6 +222,10 @@ export const A = {
   /** обложка ставится отдельно от saveShow: она не правка позиции и не должна
    *  поднимать запись наверх списка — иначе подбор обложек перетасует всю полку */
   setShowCover: (id: string, cover: string): Action => ({ type: 'setShowCover', id, cover, now: Date.now() }),
+  /** Переименование из «Навести порядок»: тоже не правка позиции, список не ворошим */
+  renameShow: (id: string, title: string): Action => ({ type: 'renameShow', id, title, now: Date.now() }),
+  /** Слить дубль: на месте первой записи остаётся собранная из двух, вторая уходит */
+  mergeShows: (keep: Show, dropId: string): Action => ({ type: 'mergeShows', keep, dropId, now: Date.now() }),
   toggleSection: (courseId: string, sectionId: string): Action => ({
     type: 'toggleSection',
     courseId,

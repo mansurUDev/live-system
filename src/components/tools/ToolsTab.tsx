@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { askDevices } from '../../devices'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -12,6 +13,9 @@ import { askInstallHelp } from '../InstallPrompt'
 import { Icon } from '../shell/Icon'
 import { ScreenHeader } from '../shell/ScreenHeader'
 import { SyncBadge } from '../SyncBadge'
+import { copyAge } from '../../logic/copies'
+import { useWeeklyCopy } from '../../hooks/useWeeklyCopy'
+import { CopiesModal } from '../modals/CopiesModal'
 
 interface Props {
   sync: SyncState
@@ -38,6 +42,8 @@ export function ToolsTab({ sync, onGo, onExport, onImport, onHistory, onChangeCo
   const doc = state.doc
   const look = themeById(display.themeId)
   const textStep = TEXT_STEPS.find((s) => s.id === display.text)
+  const { last } = useWeeklyCopy()
+  const [copiesOpen, setCopiesOpen] = useState(false)
 
   const summary: Record<string, string> = {
     wheel: doc.sectors.length ? `${doc.sectors.length} ${plural(doc.sectors.length, 'цель', 'цели', 'целей')}` : 'пусто',
@@ -49,6 +55,11 @@ export function ToolsTab({ sync, onGo, onExport, onImport, onHistory, onChangeCo
   }
 
   const service: { label: string; hint: string; onClick: () => void; danger?: boolean; hidden?: boolean }[] = [
+    {
+      label: 'Свои копии',
+      hint: last ? `последняя — ${copyAge(last)}` : 'заведётся сама, раз в неделю',
+      onClick: () => setCopiesOpen(true),
+    },
     { label: 'Экспорт в JSON', hint: 'скачать копию всех данных', onClick: onExport },
     { label: 'Импорт из JSON', hint: 'заменить данные файлом', onClick: onImport },
     { label: 'История версий', hint: 'откатиться к прошлому сохранению', onClick: onHistory, hidden: sync === 'off' || sync === 'denied' },
@@ -61,7 +72,9 @@ export function ToolsTab({ sync, onGo, onExport, onImport, onHistory, onChangeCo
   ]
 
   return (
-    <main style={{ maxWidth: 'calc(1000px * var(--fs, 1))', margin: '0 auto', padding: isMobile ? '0 12px 24px' : '0 24px 40px' }}>
+    <>
+      {copiesOpen && <CopiesModal onClose={() => setCopiesOpen(false)} />}
+      <main style={{ maxWidth: 'calc(1000px * var(--fs, 1))', margin: '0 auto', padding: isMobile ? '0 12px 24px' : '0 24px 40px' }}>
       <ScreenHeader title="Ещё" sub="разделы второго плана, оформление и данные" right={<SyncBadge state={sync} compact />} />
 
       <div className={`rise ${LABEL}`} style={{ ...sectionLabel, margin: '4px 4px 12px' }}>
@@ -121,7 +134,8 @@ export function ToolsTab({ sync, onGo, onExport, onImport, onHistory, onChangeCo
             </button>
           ))}
       </div>
-    </main>
+      </main>
+    </>
   )
 }
 

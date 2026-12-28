@@ -17,6 +17,7 @@ import type { CtxEntry } from '../ContextMenu'
 import { FinishModal } from '../modals/FinishModal'
 import { KindModal } from '../modals/KindModal'
 import { ShowModal } from '../modals/ShowModal'
+import { TidyModal } from '../modals/TidyModal'
 import { Empty, Shelf } from '../library/LibraryParts'
 import { ShowCard } from '../library/ShowCard'
 import { NowCard } from './NowCard'
@@ -95,6 +96,7 @@ export function WatchTab() {
   // частоту. Экран можно закрыть в любой момент: ссылка на живость обрывает
   // цикл, недобранные обложки найдутся в следующий заход.
   const [hunt, setHunt] = useState<{ done: number; total: number } | null>(null)
+  const [tidyOpen, setTidyOpen] = useState(false)
   const alive = useRef(true)
   useEffect(() => () => {
     alive.current = false
@@ -108,10 +110,10 @@ export function WatchTab() {
     let found = 0
     for (let i = 0; i < list.length && alive.current; i++) {
       const s = list[i]!
-      const cover = await fetchCover(code, s.title, s.kind)
+      const hit = await fetchCover(code, s.title, s.kind)
       if (!alive.current) return
-      if (cover) {
-        dispatch(A.setShowCover(s.id, cover))
+      if (hit) {
+        dispatch(A.setShowCover(s.id, hit.cover))
         found += 1
       }
       setHunt({ done: i + 1, total: list.length })
@@ -299,17 +301,28 @@ export function WatchTab() {
               </button>
             </div>
 
-          {withoutCover.length > 0 && (
-            <button
-              className="h-ghost h-press"
-              style={{ ...btnGhostSm, alignSelf: 'flex-start', fontSize: fs(13) }}
-              disabled={hunt !== null}
-              onClick={() => void huntCovers()}
-            >
-              {hunt
-                ? `Ищу обложки… ${hunt.done} из ${hunt.total}`
-                : `Подобрать обложки (${withoutCover.length})`}
-            </button>
+          {lib.shows.length > 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {withoutCover.length > 0 && (
+                <button
+                  className="h-ghost h-press"
+                  style={{ ...btnGhostSm, fontSize: fs(13) }}
+                  disabled={hunt !== null}
+                  onClick={() => void huntCovers()}
+                >
+                  {hunt
+                    ? `Ищу обложки… ${hunt.done} из ${hunt.total}`
+                    : `Подобрать обложки (${withoutCover.length})`}
+                </button>
+              )}
+              <button
+                className="h-ghost h-press"
+                style={{ ...btnGhostSm, fontSize: fs(13) }}
+                onClick={() => setTidyOpen(true)}
+              >
+                Навести порядок
+              </button>
+            </div>
           )}
 
           {heroes.length > 0 && (
@@ -489,6 +502,8 @@ export function WatchTab() {
           }}
         />
       )}
+
+      {tidyOpen && <TidyModal onClose={() => setTidyOpen(false)} />}
     </main>
   )
 }

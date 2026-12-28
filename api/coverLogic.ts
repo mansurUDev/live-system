@@ -39,21 +39,34 @@ const https = (url: unknown): string | null =>
 const poster = (url: string | null): string | null =>
   url && !/\.svg(\?|$)/i.test(url) ? url : null
 
+/** Что нашлось в каталоге: постер и то, как произведение называется на самом деле */
+export interface Found {
+  cover: string
+  /** название из каталога — по нему видно, ту ли вещь нашли */
+  title: string | null
+}
+
 /** Постер из ответа Shikimori: в каталоге он лежит относительным путём */
-export function pickShikimori(body: unknown): string | null {
+export function pickShikimori(body: unknown): Found | null {
   const first = Array.isArray(body) ? body[0] : null
   const image = (first as { image?: { original?: string } })?.image?.original
   if (typeof image !== 'string' || !image.startsWith('/')) return null
-  return 'https://shikimori.one' + image
+  const named = first as { russian?: unknown; name?: unknown }
+  const title = typeof named.russian === 'string' && named.russian ? named.russian
+    : typeof named.name === 'string' ? named.name : null
+  return { cover: 'https://shikimori.one' + image, title }
 }
 
 /** Постер из ответа TMDB: путь к файлу плюс адрес их раздачи картинок */
-export function pickTmdb(body: unknown): string | null {
+export function pickTmdb(body: unknown): Found | null {
   const results = (body as { results?: unknown })?.results
   if (!Array.isArray(results)) return null
   for (const item of results) {
-    const path = (item as { poster_path?: unknown }).poster_path
-    if (typeof path === 'string' && path.startsWith('/')) return 'https://image.tmdb.org/t/p/w500' + path
+    const row = item as { poster_path?: unknown; name?: unknown; title?: unknown }
+    if (typeof row.poster_path === 'string' && row.poster_path.startsWith('/')) {
+      const title = typeof row.name === 'string' ? row.name : typeof row.title === 'string' ? row.title : null
+      return { cover: 'https://image.tmdb.org/t/p/w500' + row.poster_path, title }
+    }
   }
   return null
 }
@@ -63,16 +76,16 @@ export function pickTmdb(body: unknown): string | null {
  * которой картинка вообще есть: у первой по счёту её часто нет (значения,
  * списки, дизамбиги), и из-за этого раньше терялась половина находок.
  */
-export function pickWiki(body: unknown): string | null {
+export function pickWiki(body: unknown): Found | null {
   const pages = (body as { query?: { pages?: Record<string, unknown> } })?.query?.pages
   if (!pages || typeof pages !== 'object') return null
   const ordered = Object.values(pages).sort(
     (a, b) => ((a as { index?: number }).index ?? 99) - ((b as { index?: number }).index ?? 99),
   )
   for (const page of ordered) {
-    const p = page as { original?: { source?: string }; thumbnail?: { source?: string } }
+    const p = page as { title?: unknown; original?: { source?: string }; thumbnail?: { source?: string } }
     const url = poster(https(p.original?.source)) ?? poster(https(p.thumbnail?.source))
-    if (url) return url
+    if (url) return { cover: url, title: typeof p.title === 'string' ? p.title : null }
   }
   return null
 }

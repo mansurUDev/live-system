@@ -9,6 +9,7 @@ import { ToastProvider } from './state/ToastProvider'
 import { useIsMobile } from './hooks/useIsMobile'
 import { NAV_H, RAIL_W } from './theme'
 import { useBackup } from './hooks/useBackup'
+import { useWeeklyCopy } from './hooks/useWeeklyCopy'
 import { readTab, writeTab } from './state/storage'
 import { guessShowKind, stashShare, takeShareFromUrl, takeStashedShare, type ShareKind, type SharePayload } from './logic/share'
 import { hasOldModules } from './logic/reset'
@@ -60,6 +61,8 @@ function Shell({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   const toast = useToast()
   const isMobile = useIsMobile()
   const backup = useBackup()
+  // копия раз в неделю: заводится сама, в «Ещё» её только видно
+  useWeeklyCopy()
   const [changingCode, setChangingCode] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [versionsOpen, setVersionsOpen] = useState(false)

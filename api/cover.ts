@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { Found } from './coverLogic.js'
 import {
   pickShikimori,
   pickTmdb,
@@ -57,7 +58,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   try {
-    const steps: (() => Promise<string | null>)[] = []
+    const steps: (() => Promise<Found | null>)[] = []
     // у аниме русские названия знает именно Shikimori, и он же даёт постер
     if (kind === 'anime') {
       steps.push(async () => pickShikimori(await ask(shikimoriUrl(title), { 'User-Agent': 'SistemaZhizni' })))
@@ -67,15 +68,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     steps.push(async () => pickWiki(await ask(wikiUrl(title, 'en'))))
 
     for (const step of steps) {
-      const cover = await step()
-      if (cover) {
-        res.status(200).json({ cover })
+      const found = await step()
+      if (found) {
+        // название отдаём рядом с обложкой: по нему видно, ту ли вещь нашли,
+        // и из него же собирается подсказка «а не переименовать ли запись»
+        res.status(200).json({ cover: found.cover, title: found.title })
         return
       }
     }
-    res.status(200).json({ cover: null })
+    res.status(200).json({ cover: null, title: null })
   } catch (e) {
     console.error('Поиск обложки не удался:', e)
-    res.status(200).json({ cover: null })
+    res.status(200).json({ cover: null, title: null })
   }
 }

@@ -162,6 +162,8 @@ export type Action =
   | { type: 'saveVideo'; video: Video; now: number }
   | { type: 'saveShow'; show: Show; now: number }
   | { type: 'setShowCover'; id: string; cover: string; now: number }
+  | { type: 'renameShow'; id: string; title: string; now: number }
+  | { type: 'mergeShows'; keep: Show; dropId: string; now: number }
   | { type: 'finishShow'; id: string; quote: string; now: number }
   | { type: 'unfinishShow'; id: string; now: number }
   | { type: 'moveBook'; id: string; index: number; now: number }
@@ -689,6 +691,27 @@ function coreReducer(doc: Doc, action: Action): Doc {
           ...doc.lib,
           // updatedAt намеренно не трогаем: обложка — оформление, а не просмотр
           shows: doc.lib.shows.map((s) => (s.id === action.id ? { ...s, cover: action.cover } : s)),
+        },
+      }
+
+    case 'renameShow':
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          // updatedAt не трогаем: исправленная опечатка — не повод всплыть наверх
+          shows: doc.lib.shows.map((s) => (s.id === action.id ? { ...s, title: action.title } : s)),
+        },
+      }
+
+    case 'mergeShows':
+      return {
+        ...doc,
+        lib: {
+          ...doc.lib,
+          shows: doc.lib.shows
+            .filter((s) => s.id !== action.dropId)
+            .map((s) => (s.id === action.keep.id ? action.keep : s)),
         },
       }
 

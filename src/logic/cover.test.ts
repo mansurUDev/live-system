@@ -25,16 +25,20 @@ describe('название в поиск обложки', () => {
 
 describe('разбор ответов каталогов', () => {
   it('Shikimori: относительный путь достраивается до адреса', () => {
-    expect(pickShikimori([{ image: { original: '/system/animes/original/33.jpg' } }])).toBe(
-      'https://shikimori.one/system/animes/original/33.jpg',
-    )
+    expect(pickShikimori([{ image: { original: '/system/animes/original/33.jpg' }, russian: 'Хоримия', name: 'Horimiya' }])).toEqual({
+      cover: 'https://shikimori.one/system/animes/original/33.jpg',
+      title: 'Хоримия',
+    })
+    // русского названия может не быть — тогда годится оригинальное
+    expect(pickShikimori([{ image: { original: '/a.jpg' }, name: 'Horimiya' }])?.title).toBe('Horimiya')
     expect(pickShikimori([])).toBeNull()
     expect(pickShikimori({ image: { original: '/x.jpg' } })).toBeNull()
   })
 
   it('TMDB: берётся первый результат с постером', () => {
     const body = { results: [{ poster_path: null }, { poster_path: '/abc.jpg' }] }
-    expect(pickTmdb(body)).toBe('https://image.tmdb.org/t/p/w500/abc.jpg')
+    expect(pickTmdb(body)).toEqual({ cover: 'https://image.tmdb.org/t/p/w500/abc.jpg', title: null })
+    expect(pickTmdb({ results: [{ poster_path: '/a.jpg', name: 'Силачка До Бон Сун' }] })?.title).toBe('Силачка До Бон Сун')
     expect(pickTmdb({ results: [] })).toBeNull()
   })
 
@@ -43,11 +47,11 @@ describe('разбор ответов каталогов', () => {
       query: {
         pages: {
           '1': { index: 1, title: 'Список серий' },
-          '2': { index: 2, original: { source: 'https://upload.wikimedia.org/poster.jpg' } },
+          '2': { index: 2, title: 'Игра престолов', original: { source: 'https://upload.wikimedia.org/poster.jpg' } },
         },
       },
     }
-    expect(pickWiki(body)).toBe('https://upload.wikimedia.org/poster.jpg')
+    expect(pickWiki(body)).toEqual({ cover: 'https://upload.wikimedia.org/poster.jpg', title: 'Игра престолов' })
     expect(pickWiki({ query: { pages: { '1': { index: 1 } } } })).toBeNull()
   })
 
@@ -60,7 +64,7 @@ describe('разбор ответов каталогов', () => {
         },
       },
     }
-    expect(pickWiki(body)).toBe('https://upload.wikimedia.org/poster.jpg')
+    expect(pickWiki(body)?.cover).toBe('https://upload.wikimedia.org/poster.jpg')
     expect(pickWiki({ query: { pages: { '1': { index: 1, original: { source: 'https://a/b.svg?x=1' } } } } })).toBeNull()
   })
 
